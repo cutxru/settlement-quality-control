@@ -1,0 +1,14 @@
+.qc-issue-card{position:relative}.qc-issue-card .qc-issue-title{padding-right:88px}.qc-feedback-menu{position:absolute;top:18px;right:14px}.qc-feedback-menu>.el-button{padding:3px 0;font-size:13px}.qc-issue-feedback{margin-top:12px;padding-top:10px;border-top:1px dashed #e1e8f1;cursor:default}.qc-feedback-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#8a9bb0}.qc-feedback-heading b{font-weight:500;color:#409eff;margin-left:4px}.qc-feedback-heading b.qc-feedback-low{color:#e6a23c}.qc-feedback-count{margin:4px 0 0;font-size:13px;color:#98a7b9}.qc-rule-confidence{min-width:115px;font-size:13px}.qc-rule-confidence strong{font-weight:500;color:#409eff}.qc-rule-confidence small{display:block;color:#98a7b9;margin-top:4px;white-space:nowrap}.qc-rule-confidence.low strong{color:#e6a23c}
+.qc-issue-feedback{margin-top:0;padding-top:0;border-top:0}
+.qc-confidence-tag.text{font-size:11px;font-weight:600;line-height:18px;padding:0 6px;border-radius:9px;white-space:nowrap;flex-shrink:0;cursor:default}
+.qc-confidence-tag.icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;flex-shrink:0;cursor:default}
+.qc-confidence-tag.icon svg{display:none;width:14px;height:14px}
+.qc-confidence-tag.high{background:#eaf7ee;color:#3e9457;border:1px solid #bfe3ca}
+.qc-confidence-tag.mid{background:#fff5e6;color:#c98520;border:1px solid #f6dba9}
+.qc-confidence-tag.low{background:#fdeeee;color:#d45b5b;border:1px solid #f6c6c6}
+.qc-confidence-tag.none{background:#f3f5f8;color:#8a9bb0;border:1px solid #dfe5ec}
+.qc-confidence-tag.icon.high .ic-high,.qc-confidence-tag.icon.mid .ic-mid,.qc-confidence-tag.icon.low .ic-low,.qc-confidence-tag.icon.none .ic-none{display:block}
+.qc-confidence-tip.el-tooltip__popper{transition:none!important;animation:none!important;max-width:280px;white-space:normal;line-height:1.5;font-size:12px}
+.qc-issue-card .qc-confidence-tag.text{flex:0 0 36px;width:36px;padding:0 3px;text-align:center;box-sizing:border-box}
+.qc-issue-card .qc-issue-title{gap:6px}
+.qc-tag-square .qc-confidence-tag.text{border-radius:0}

@@ -1,0 +1,34 @@
+/* Universal floor, including Vant controls and text in popups. Larger authored sizes retain priority through their specific selectors. */
+*{font-size:16px!important}
+body{line-height:1.5}
+button,input,select,textarea{font-family:inherit}
+.u-all-scheme-head,.u-scheme-title,.u-scheme-result,.u-scheme-sortbar,.u-patient-actions,.patient-name,.u-list-footer,.patient-pagination{flex-wrap:wrap}
+.u-all-scheme-head>small{line-height:24px}
+.u-all-scheme-head .u-scheme-special-tag{line-height:24px;white-space:normal}
+.u-clinical-title{height:auto;min-height:46px}
+.u-all-scheme-clinical p,.u-all-scheme-group p,.u-all-scheme-meta span,.u-all-scheme-meta b,.u-scheme-field p{line-height:25px}
+.u-all-scheme-group{flex-wrap:wrap}
+.u-all-scheme-group>div{flex:1;min-width:180px}
+.u-all-scheme-meta{gap:8px 14px}
+.u-all-scheme-meta>div{flex-wrap:wrap}
+.u-all-scheme-amounts>div{min-width:0}
+.u-all-scheme-amounts{gap:8px}
+.u-all-scheme-amounts b{white-space:normal;overflow-wrap:anywhere}
+.u-all-scheme-amounts .u-scheme-outcome{line-height:24px}
+.u-all-scheme-amounts .u-scheme-outcome>i{width:18px;height:18px;line-height:18px}
+.u-scheme-popup .u-scheme-result{flex-wrap:wrap}
+.u-scheme-sortbar>div{flex-wrap:wrap}
+.u-list-footer{gap:10px}
+.u-list-footer>div{flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.u-page-jump{flex-wrap:wrap}
+.u-tabs button{padding:12px 5px;line-height:25px}
+.u-case-header .u-meta-fields>span{white-space:normal;line-height:25px}
+.u-case-header .patient-details .patient-name>.u-updated-time{white-space:normal;line-height:25px}
+.u-patient-actions>button{height:auto;min-height:38px;line-height:24px;white-space:normal;padding:6px 4px}
+.u-scheme-pair .u-scheme-code-line{line-height:25px}
+.u-scheme-pair .u-scheme-role-tag{line-height:23px}
+.u-clinical-section-title{line-height:25px}
+.u-clinical-code,.u-clinical-item-text p{line-height:25px}
+.u-clinical-item{gap:8px}
+.u-strength{white-space:nowrap}
+@media(max-width:390px){.u-all-scheme-clinical{grid-template-columns:1fr}.u-all-scheme-clinical>div+div{border-left:0;border-top:1px solid #edf1f6;padding:8px 0 0}.u-all-scheme-amounts{grid-template-columns:1fr}.u-all-scheme-amounts>div+div{border-left:0;border-top:1px solid var(--outcome-border);padding:8px 0 0}.u-all-scheme-amounts>div:first-child{padding:0}}

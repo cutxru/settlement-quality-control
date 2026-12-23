@@ -1,0 +1,22 @@
+{
+  "name": "settlement-quality-control",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "element-ui": "2.15.14",
+    "exceljs": "4.4.0",
+    "jszip": "3.10.2",
+    "vant": "2.12.7",
+    "vue": "2.6.14",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "vite": "5.4.20"
+  },
+  "type": "module"
+}

@@ -1,0 +1,62 @@
+<div class="qc-element-page quality-task-page" v-loading="busy&&!active">
+<template v-if="!active">
+<section class="panel qc-filter-bar"><el-form inline size="small" @submit.native.prevent="search">
+<el-form-item label="创建时间："><el-date-picker v-model="planTimeRange" type="daterange" value-format="yyyy-MM-dd" start-placeholder="开始日期" end-placeholder="结束日期" range-separator="至" clearable/></el-form-item>
+<el-form-item><el-button type="primary" icon="el-icon-search" @click="search">查询</el-button><el-button @click="reset">重置</el-button></el-form-item></el-form></section>
+<section class="panel">
+<div class="qc-action-bar"><el-button type="primary" icon="el-icon-plus" @click="importError='';importOpen=true">创建计划</el-button></div>
+<el-table :data="rows" border size="small" class="qc-data-table" empty-text="暂无质控计划">
+<el-table-column label="计划名称" min-width="210"><template slot-scope="s"><el-button type="text" @click="openDetail(s.row)">{{s.row.name}}</el-button></template></el-table-column>
+<el-table-column v-for="col in [{key:'cases',label:'病例数'},{key:'matched',label:'已匹配清单'},{key:'missing',label:'缺少清单'},{key:'success',label:'质控成功'},{key:'failed',label:'质控失败'}]" :key="col.key" :label="col.label" min-width="94" align="center"><template slot-scope="s"><span :class="{'qc-task-success':col.key==='success','qc-task-danger':col.key==='failed'&&stats(s.row)[col.key],'qc-task-warning':['missing','conflicts'].includes(col.key)&&stats(s.row)[col.key]}">{{stats(s.row)[col.key]}}</span></template></el-table-column>
+<el-table-column label="状态" width="105" align="center"><template slot-scope="s"><el-tag size="mini" :type="color(stats(s.row).state)">{{stats(s.row).state}}</el-tag></template></el-table-column>
+<el-table-column prop="time" label="创建时间" width="155"/>
+<el-table-column label="操作" fixed="right" width="210"><template slot-scope="s"><el-button type="text" @click="openDetail(s.row)">查看明细</el-button></template></el-table-column>
+</el-table><div class="qc-pagination"><el-pagination background :current-page.sync="page" :page-size.sync="size" :page-sizes="[10,20,50]" :total="filtered.length" layout="total, sizes, prev, pager, next" @size-change="page=1"/></div>
+</section>
+</template>
+<template v-else>
+<section class="panel qc-task-detail-heading"><h2>{{active.name}}</h2><el-button type="text" icon="el-icon-arrow-left" :disabled="busy" @click="activeId=null">返回计划列表</el-button></section>
+
+<section class="panel">
+<input ref="supplementSettlements" hidden type="file" multiple accept=".json" @change="supplement($event,'settlements')"><input ref="supplementCases" hidden type="file" multiple accept=".json" @change="supplement($event,'cases')">
+
+<div class="qc-filter-bar qc-task-detail-filters"><el-form inline size="small" @submit.native.prevent="searchDetail">
+<el-form-item><el-input v-model="detailKeyword" placeholder="患者/病案号" clearable @keyup.enter.native.prevent="searchDetail"/></el-form-item>
+<el-form-item><el-select v-model="matchFilter" clearable placeholder="全部匹配状态"><el-option v-for="s in ['已匹配','未匹配']" :key="s" :label="s==='failed'?'失败 / 不完整':s" :value="s"/></el-select></el-form-item>
+<el-form-item><el-select v-model="qcFilter" clearable placeholder="全部质控状态"><el-option v-for="s in ['待补充清单','待确认','待质控','质控中','质控成功','failed','质控失败','质控不完整','导入失败']" :key="s" :label="s==='failed'?'失败 / 不完整':s" :value="s"/></el-select></el-form-item>
+<el-form-item><el-select v-model="deptFilter" clearable placeholder="全部科室"><el-option v-for="s in departments" :key="s" :label="s==='failed'?'失败 / 不完整':s" :value="s"/></el-select></el-form-item>
+<el-form-item label="入院时间："><el-date-picker v-model="admissionRange" type="daterange" value-format="yyyy-MM-dd" start-placeholder="开始日期" end-placeholder="结束日期" range-separator="至" clearable/></el-form-item>
+<el-form-item label="出院时间："><el-date-picker v-model="dischargeRange" type="daterange" value-format="yyyy-MM-dd" start-placeholder="开始日期" end-placeholder="结束日期" range-separator="至" clearable/></el-form-item>
+<el-form-item><el-button type="primary" icon="el-icon-search" @click="searchDetail">查询</el-button><el-button @click="clearDetailFilters">重置</el-button></el-form-item>
+</el-form></div>
+<div class="qc-task-retry-bar"><el-button type="primary" icon="el-icon-refresh" :loading="busy" :disabled="busy" @click="run('failed')">重试失败项</el-button></div>
+<el-table ref="detailTable" :key="active.id+'-'+detailPage+'-'+JSON.stringify(detailQuery)" :data="detailPageRows" border size="small" class="qc-data-table" empty-text="暂无符合条件的病例" @selection-change="selected=$event">
+<el-table-column prop="name" label="患者" min-width="95" show-overflow-tooltip/>
+<el-table-column prop="caseNo" label="病案号" min-width="155"><template slot-scope="s">{{s.row.caseNo||'未识别'}}</template></el-table-column>
+<el-table-column prop="dept" label="科室" min-width="105"><template slot-scope="s">{{s.row.dept||'未识别'}}</template></el-table-column>
+<el-table-column prop="type" label="医疗类型" min-width="105"><template slot-scope="s">{{s.row.type||'未识别'}}</template></el-table-column>
+<el-table-column label="清单匹配状态" min-width="112"><template slot-scope="s"><el-tag size="mini" :type="color(s.row.matchState)">{{s.row.matchState==='匹配异常'?'未匹配':s.row.matchState}}</el-tag></template></el-table-column>
+<el-table-column label="质控状态" min-width="120"><template slot-scope="s"><el-tag size="mini" :type="color(s.row.status)">{{s.row.status}}</el-tag></template></el-table-column>
+<el-table-column label="问题数" width="75" align="center"><template slot-scope="s"><span :class="{'qc-task-danger':s.row.issues>0}">{{s.row.status==='质控成功'?s.row.issues:'—'}}</span></template></el-table-column>
+<el-table-column prop="reason" label="异常原因" min-width="240" show-overflow-tooltip><template slot-scope="s">{{s.row.reason||'—'}}</template></el-table-column>
+<el-table-column label="操作" fixed="right" width="205"><template slot-scope="s">
+<el-button v-if="s.row.status==='质控成功'" type="text" :disabled="busy" @click="viewResult(s.row)">查看结果</el-button>
+<el-button v-if="retryable(s.row)" type="text" :disabled="busy" @click="run('failed',s.row)">重新质控</el-button>
+<el-button v-if="['待补充清单','待确认'].includes(s.row.status)" type="text" :disabled="busy" @click="showMatch(s.row)">{{s.row.status==='待确认'?'确认匹配':'补充清单'}}</el-button>
+<el-button v-if="s.row.status==='待质控'" type="text" :disabled="busy" @click="run('pending',s.row)">开始质控</el-button>
+<el-button v-if="s.row.status==='导入失败'" type="text" :disabled="busy" @click="$refs.supplementCases.click()">补充病历</el-button>
+
+</template></el-table-column></el-table>
+<div class="qc-pagination"><el-pagination background :current-page.sync="detailPage" :page-size="10" :total="detailRows.length" layout="total, prev, pager, next"/></div>
+</section>
+</template>
+<settlement-import v-model="importOpen" require-task-name require-visit-type :busy="busy" :import-error="importError" @confirm="saveTask"/>
+<el-dialog title="匹配医保结算清单" :visible.sync="matchOpen" width="600px" :close-on-click-modal="false">
+<template v-if="matchRow"><p><b>病历信息：</b>{{matchRow.name}} · {{matchRow.caseNo}} · {{matchRow.type}}</p><p class="qc-task-muted"><b>清单信息：</b>选择相同就诊号和医疗类型的已导入清单。</p><el-radio-group v-model="chosenPatient" class="qc-task-candidates"><el-radio v-for="p in candidates" :key="p.id" :label="p.id">{{p.listNo}} · {{p.name}} · {{p.dept}}</el-radio></el-radio-group>
+<el-empty v-if="!candidates.length" description="尚无对应清单，请先补充清单文件" :image-size="60"/></template>
+<span slot="footer"><el-button @click="matchOpen=false">取消</el-button><el-button @click="matchOpen=false;$refs.supplementSettlements.click()">补充清单</el-button><el-button type="primary" :disabled="!chosenPatient" @click="confirmMatch">确认匹配</el-button></span>
+</el-dialog>
+
+</div>
+
+

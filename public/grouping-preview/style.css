@@ -1,0 +1,316 @@
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px Arial,"Microsoft YaHei",sans-serif!important;color:#080808;background:white}button{font:inherit!important;cursor:pointer}button:focus-visible{outline:2px solid #1989fa}#app{height:100%}.plugin{height:100dvh;max-height:1032px;width:500px;max-width:100vw;border:1px solid #888;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}.plugin.wide{width:100%;max-height:none}header{height:57px;min-height:57px;background:linear-gradient(110deg,#2859e7,#3e39d5);color:white;display:flex;align-items:center;padding:0 14px;justify-content:space-between}header b{font-size:18px!important}header span{display:flex;gap:20px;font-size:18px!important}header .van-icon{cursor:pointer}main{flex:1;min-height:0;overflow-y:auto;padding:20px 8px 14px;scrollbar-width:thin;scrollbar-color:#a3a3a8 transparent}section{border:1px solid #ececec;margin-bottom:20px;border-radius:5px 5px 0 0;overflow:hidden}.title{height:44px;background:#d5e3ff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:relative;font-weight:bold;cursor:pointer}.title:before{content:'';height:14px;width:6px;background:#423bea;position:absolute;left:-1px}.title .van-icon{color:#8a9a9e}.content{padding:0 10px 20px}h3{font-size:16px!important;margin:12px 0 10px}h3 small{font-weight:400;font-size:16px!important;color:#607697;background:#f3f4f6;border-radius:20px;padding:5px 15px;margin-left:8px}.kv{display:flex;line-height:31px}.kv>span{color:#738aa9;width:122px;flex-shrink:0}.path{margin:13px 0 18px}.van-collapse-item{margin-bottom:9px;border-radius:6px;box-shadow:0 0 5px #00000012;overflow:hidden;border:1px solid #f3f3f3}.van-collapse-item:last-child{margin-bottom:0}.van-collapse .van-cell{padding:12px 10px}.van-collapse .van-cell__title{display:flex;align-items:center;gap:12px;font-size:16px!important;color:#000}.van-cell__title>.van-icon{font-size:20px!important}.van-cell__right-icon{color:#8b9eae}.diagnoses{padding:19px 10px}.diagnoses button{display:flex;align-items:center;justify-content:space-between;width:100%;height:43px;background:white;border:1px solid #f2f2f2;box-shadow:0 0 5px #0000000d;margin-bottom:8px;padding:0 16px;white-space:nowrap}.diagnoses button:last-child{margin-bottom:0}.diagnoses b{font-size:16px!important}em{font-style:normal;display:inline-block;padding:1px 4px;border-radius:2px;background:#007bff;color:#fff;margin-left:6px;line-height:17px}.diagnoses span{display:flex;align-items:center;gap:4px}.diagnoses i{font-style:normal;font-size:19px!important}.diagnoses strong{font-size:24px!important;font-weight:400;margin-left:3px}.ai{background:#f6f5fd}.ai-body{padding:10px}.selectors{background:white;border-radius:4px}.selectors button{display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;border:0;background:transparent;padding:0 16px;font-size:16px!important;color:#333}.selectors button:first-child{border-bottom:1px solid #fafafa}.selectors em{padding:4px}.selectors a{white-space:nowrap}a{color:#0086ff}.compare{display:flex;gap:10px;margin:20px 0}.card{background:#d7e3fa;border-radius:11px;width:calc((100% - 20px)/3);padding:16px 10px;position:relative;line-height:21px;min-height:114px}.card.original{background:#dedfeb}.card label{position:absolute;right:0;top:0;background:#ff4d55;color:#fff;padding:4px;border-radius:0 10px 0 0;line-height:20px}.card a{display:block}orange{color:#ff9c28}.difference{flex:1;text-align:center;padding-top:24px;white-space:nowrap}.difference p{font-size:20px!important;color:#007bff;margin-top:22px}.reason{border-left:2px solid #6198df;background:white;padding:17px 20px 12px;line-height:23px}.reason b{color:#0064d7}.reason p{margin:3px 0 0}.other{font-size:18px!important;margin:22px 0 12px}table{width:100%;border-collapse:collapse;background:#fff;font-size:16px!important;border:1px solid #ddd}th,td{border-bottom:1px solid #ddd;height:45px;text-align:center;font-weight:400}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:#eff8ff}.note{border:1px solid #ddd;border-top:0;color:#999;font-size:16px!important;line-height:24px;background:#fff;padding:16px 10px 8px}.end{border-top:1px solid #ddd;color:#999;font-size:16px!important;padding:14px 0 20px}main>.van-button{width:140px;color:#33415d;border-radius:4px}footer{height:52px;min-height:52px;border-top:1px solid #f3f3f3;display:flex;gap:4px;align-items:center;padding:0 11px}footer button{border:0;border-radius:4px;background:#dbe8ff;color:#183554;font-size:16px!important;white-space:nowrap;height:32px;padding:0 8px;display:flex;gap:3px;align-items:center}footer .van-icon{font-size:16px!important}.evidence{width:470px;max-width:100vw;height:100%;color:#333;display:flex;flex-direction:column}.ev-header{height:48px;min-height:48px;border-bottom:1px solid #f5f5f5;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:16px!important}.ev-header small{font-size:16px!important;color:#aaa}.ev-header button{margin-left:auto;border:0;background:white;font-size:23px!important;display:flex;padding:0 9px}.ev-body{overflow:auto;padding:10px 16px 0}.ev-select{border:1px solid #dce0eb;border-radius:24px;height:40px;background:white;width:100%;text-align:left;padding:0 16px;color:#777;display:flex;align-items:center;justify-content:space-between}.ev-select .van-icon{color:#c0c8d1}.timeline{margin:18px 9px 0 5px}.event{border-left:2px solid #e7e9ed;position:relative;padding:0 0 25px 22px}.event:before{content:'';position:absolute;background:#008565;width:12px;height:12px;border-radius:50%;left:-7px;top:2px}.event:last-child{padding-bottom:20px}.time{font-size:16px!important;margin-bottom:9px}.event article{border:1px solid #ddd;border-radius:5px;padding:11px 10px;min-height:70px}.event article>div{display:flex;justify-content:space-between;align-items:center;gap:6px}.badge{border-radius:15px;background:#ffdacb;font-size:16px!important;padding:1px 12px;white-space:nowrap}.badge.strong{background:#d7e3ff}.badge.aux{background:#eff1ff}.event article p{margin:11px 0 0;font-size:16px!important;line-height:20px}@media(max-width:480px){.diagnoses button{padding:0 10px}.diagnoses b{font-size:16px!important}.selectors button{padding:0 10px;font-size:16px!important}footer{padding:0 6px;gap:3px}footer button{padding:0 5px}.card{padding-left:8px}.diagnoses span{font-size:16px!important}}
+/* Match the four small, white window controls in the supplied screenshot. */
+header .window-tools{display:flex;align-items:center;gap:17px;margin-right:8px;flex-shrink:0}
+header .window-tools button{display:flex;align-items:center;justify-content:center;width:20px;height:24px;padding:0;border:0;background:transparent;color:#fff;border-radius:2px}
+header .window-tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+header .window-tools button:hover{background:rgba(255,255,255,.14)}
+/* 入组分析路径：按参考图单独设置文字排版。 */
+.path{font-family:SimSun,"宋体",serif;font-size:16px!important;font-weight:700;line-height:22px;margin:13px 0 16px}
+.entry-path .van-cell__title{font-family:SimSun,"宋体",serif;font-size:16px!important;line-height:20px;gap:12px}
+.entry-path .van-cell__title b{font-weight:700}
+.entry-path .van-cell__title>.van-icon{font-size:18px!important;flex-shrink:0}
+.entry-path .van-cell{padding:12px 10px;line-height:20px}
+.entry-path .van-collapse-item__content{padding:0 18px 10px 40px;font-family:Arial,"Microsoft YaHei",sans-serif;font-size:16px!important;font-weight:400;line-height:21px;color:#969799;overflow-wrap:break-word}
+.entry-path .van-cell:after{display:none}
+.entry-path .van-collapse-item{margin-bottom:8px;border-radius:6px;border:1px solid #f3f3f3;box-shadow:0 0 5px #00000012}
+.entry-path .van-collapse-item:last-child{margin-bottom:0}
+/* Unified controls: real icons instead of text glyphs. */
+.selectors .select-link{display:inline-flex;align-items:center;gap:8px;line-height:20px}
+.selectors .select-link .van-icon{font-size:16px!important;line-height:20px}
+.diagnoses button>span{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+.diagnoses .support-text{display:inline;line-height:20px}
+.status-symbol{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.status-symbol .status-fill{fill:currentColor;stroke:none}
+.detail-arrow{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;margin-left:2px;flex-shrink:0}
+/* Horizontally centered path labels; independent right-side disclosure. */
+.path{text-align:center}
+.entry-path .van-cell__title{justify-content:center;color:#080808;font-size:16px!important;font-weight:700;line-height:20px}
+.entry-path .van-cell{position:relative;padding-left:34px;padding-right:34px}
+.entry-path .van-cell__right-icon{position:absolute;right:18px;top:12px;font-size:16px!important;line-height:20px;margin:0;color:#8b9eae}
+.entry-path .van-collapse-item__content{text-align:left}
+/* Centered modal, with a scrollable body and no side-entry animation. */
+.evidence.van-popup--center{height:min(838px,calc(100dvh - 32px));width:470px;max-width:calc(100vw - 32px);border-radius:8px;box-shadow:0 8px 40px #0003}
+.evidence .ev-body{flex:1;min-height:0}
+/* Compact primary labels aligned with the adjacent text. */
+.selectors button>span{display:inline-flex;align-items:center;line-height:14px}
+.selectors em{display:inline-flex;align-items:center;justify-content:center;height:14px;line-height:14px;padding:0 3px;margin-left:8px;font-size:16px!important;font-weight:400;border-radius:0;flex-shrink:0}
+/* Reference layout: left-aligned labels and aligned explanatory text. */
+.path{text-align:left;font-family:SimSun,"宋体",serif;font-size:16px!important;font-weight:700;line-height:22px;margin:13px 0 16px}
+.entry-path .van-cell{padding:12px 28px 12px 10px;min-height:44px}
+.entry-path .van-cell__title{justify-content:flex-start;gap:12px;font-family:SimSun,"宋体",serif;font-size:16px!important;line-height:20px;color:#080808}
+.entry-path .van-cell__title b{font-family:SimSun,"宋体",serif;font-size:16px!important;line-height:20px;font-weight:700;color:#080808}
+.entry-path .van-cell__title>.van-icon{width:18px;font-size:18px!important;line-height:20px}
+.entry-path .van-cell__right-icon{right:24px;top:12px;font-size:16px!important;line-height:20px}
+.entry-path .van-collapse-item__content{padding:0 18px 10px 40px;text-align:left;font-family:Arial,"Microsoft YaHei",sans-serif;font-size:16px!important;font-weight:400;line-height:21px;color:#969799}
+.entry-path .van-collapse-item{background:#fff;border:1px solid #f3f3f3;border-radius:6px;margin-bottom:8px;box-shadow:0 0 5px #00000012}
+/* Fixed-position Vant layers are contained by the plugin, not the viewport. */
+.plugin{position:relative;transform:translateZ(0);isolation:isolate}
+.plugin>.van-overlay{position:absolute;inset:0;width:100%;height:100%}
+.plugin>.evidence.van-popup--center{position:absolute;left:50%;top:50%;width:calc(100% - 30px);max-width:470px;height:calc(100% - 32px);max-height:838px;transform:translate(-50%,-50%);border-radius:8px}
+/* Balance the scrollbar gutter so the content is centered in the plugin. */
+main{scrollbar-gutter:stable both-edges}
+/* Home screen from the reference; the merged entry opens the result view. */
+[v-cloak]{display:none}
+.home-page{flex:1;min-height:0;overflow:auto;padding-top:103px;background:#fff}
+.assistant-intro{display:flex;flex-direction:column;align-items:center}
+.assistant-logo{width:80px;height:80px;border-radius:18px;background:url('assets/home-reference.png') -210px -161px / 500px 1032px no-repeat;flex-shrink:0}
+.assistant-intro p{font-size:16px!important;line-height:22px;font-weight:400;margin:16px 0 0}
+.home-actions{display:flex;flex-direction:column;align-items:flex-start;gap:15px;width:240px;max-width:calc(100% - 40px);margin:39px auto 24px}
+.home-actions .van-button{height:32px;line-height:30px;padding:0 20px;border:1px solid #ddd;border-radius:4px;font-size:16px!important;font-weight:400;color:#444;background:#fff}
+.home-footer{height:52px;min-height:52px;flex-shrink:0}
+@media(max-height:700px){.home-page{padding-top:50px}}
+/* Patient selection: a single radio group gates entry into the result. */
+.patient-page{flex:1;min-height:0;display:flex;flex-direction:column;background:#f7f9fc}
+.patient-heading{display:flex;align-items:center;gap:8px;background:#fff;padding:15px 14px 10px}
+.patient-heading button{border:0;background:transparent;padding:4px 0;color:#667995;display:flex;font-size:17px!important}
+.patient-heading h2{margin:0;font-size:16px!important;line-height:24px}
+.patient-heading>span{margin-left:auto;font-size:16px!important;color:#8392a8}
+.patient-page .van-search{padding:8px 14px 14px}
+.patient-list{flex:1;min-height:0;overflow:auto;padding:0 14px 16px;scrollbar-width:thin;scrollbar-gutter:stable both-edges}
+.patient-hint{display:flex;justify-content:space-between;color:#72839b;font-size:16px!important;line-height:20px;margin:12px 0}
+.patient-hint span{color:#999}
+.patient-list .van-cell-group{background:transparent}
+.patient-list .patient-row{border:1px solid #e8edf5;border-radius:6px;margin-bottom:10px;padding:14px 12px;background:#fff;align-items:center}
+.patient-list .patient-row:after{display:none}
+.patient-list .patient-row.chosen{border-color:#1989fa;background:#f1f7ff}
+.patient-name{font-size:16px!important;font-weight:700;color:#1f304b;line-height:22px}
+.patient-name span{font-size:16px!important;font-weight:400;color:#7a889a;margin-left:12px}
+.patient-meta{font-size:16px!important;color:#7a889a;line-height:21px;margin-top:4px}
+.patient-row .van-radio{margin-left:12px}
+.patient-confirm{padding:12px 16px 16px;background:#fff;border-top:1px solid #edf0f5}
+.patient-confirm>div{font-size:16px!important;color:#7a889a;line-height:20px;margin-bottom:8px}
+.patient-confirm .van-button{border-radius:4px;height:38px}
+.current-patient{display:flex;align-items:center;justify-content:space-between;background:#f1f6ff;border:1px solid #dae6fa;border-radius:5px;padding:10px 12px;margin-bottom:14px;gap:8px}
+.current-patient b{font-size:16px!important;color:#263950}
+.current-patient span{font-size:16px!important;color:#73859d;margin-left:10px}
+.current-patient small{display:block;font-size:16px!important;color:#8a98ac;margin-top:5px;line-height:18px}
+.current-patient button{display:flex;align-items:center;gap:3px;white-space:nowrap;border:0;background:transparent;color:#1989fa;font-size:16px!important;padding:4px 0}
+.patient-meta{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:0}
+.patient-meta>span{white-space:nowrap}
+.patient-pagination{padding:10px 16px 12px;background:#fff;border-top:1px solid #edf0f5;flex-shrink:0}
+.patient-total{font-size:16px!important;color:#8a98ac;margin-bottom:8px;text-align:center}
+.patient-pagination .van-pagination{height:32px;font-size:16px!important}
+.patient-pagination .van-pagination__item{min-width:30px}
+/* Compact pager for the narrow plugin panel. */
+.patient-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#fff;border-top:1px solid #edf0f5}
+.patient-pagination .patient-total{margin:0;text-align:left;font-size:16px!important;color:#8a98ac;line-height:28px}
+.compact-pagination{display:flex;align-items:center;gap:8px}
+.compact-pagination button{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #e5eaf1;border-radius:5px;background:#fff;color:#536a88;padding:0;transition:background .15s,border-color .15s}
+.compact-pagination button:hover:not(:disabled){background:#f0f6ff;border-color:#bad6fc;color:#1989fa}
+.compact-pagination button:disabled{color:#cbd2dc;background:#fafbfd;border-color:#edf0f5;cursor:default}
+.compact-pagination .van-icon{font-size:16px!important;line-height:1}
+.page-indicator{display:flex;align-items:center;justify-content:center;gap:6px;min-width:43px;font-size:16px!important;line-height:28px;color:#8a98ac;font-variant-numeric:tabular-nums}
+.page-indicator b{font-weight:500;color:#2f4666}
+.page-indicator>span{color:#c6cdd7}
+.patient-confirm{display:flex;gap:12px;align-items:center}
+.patient-confirm>.van-button{flex:1;min-width:0;margin:0;height:38px}
+.patient-confirm>.patient-back{background:#fff;border-color:#dce3ed;color:#536a88}
+/* Patient-list typography: larger details, matching the result's 12px minimum. */
+.patient-heading h2{font-size:18px!important;line-height:26px}
+.patient-page .van-search .van-field__control,.patient-page .van-search .van-field__left-icon{font-size:16px!important}
+.patient-name{font-size:16px!important;line-height:24px}
+.patient-name span{font-size:16px!important;line-height:24px}
+.patient-meta{font-size:16px!important;line-height:23px;margin-top:5px}
+.patient-hint,.patient-pagination .patient-total,.page-indicator{font-size:16px!important}
+.patient-confirm>.van-button{font-size:16px!important}
+.page-jump{display:flex;align-items:center;gap:5px;margin-right:6px;font-size:16px!important;line-height:28px;color:#8a98ac}
+.page-jump input{width:34px;height:28px;padding:0 3px;border:1px solid #e5eaf1;border-radius:4px;background:#fff;color:#2f4666;text-align:center;font:inherit!important;line-height:26px;outline:none}
+.page-jump input:focus{border-color:#1989fa}
+.compact-pagination .page-jump .jump-submit{width:auto;padding:0 7px;font-size:16px!important;background:#f7faff;color:#536a88}
+@media(max-width:380px){.patient-pagination{padding-left:10px;padding-right:10px;gap:4px}.compact-pagination{gap:4px}.page-jump{margin-right:2px;gap:3px}}
+/* Reference patient card: surname avatar, prominent name and blue department tag. */
+.patient-list .patient-row{padding:13px 12px;border-color:#e5e9ef;border-radius:9px;box-shadow:0 1px 3px #1c32540a}
+.patient-profile{display:flex;align-items:center;gap:14px;min-width:0}
+.patient-avatar{display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex-shrink:0;border-radius:50%;background:#eaf4ff;color:#3194dc;font-size:24px!important;font-weight:500;line-height:1}
+.patient-details{flex:1;min-width:0}
+.patient-details .patient-name{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;font-size:17px!important;line-height:24px;font-weight:700;color:#303c4c}
+.patient-details .patient-name span{margin:0;font-size:16px!important;line-height:24px;color:#909aa7;font-weight:400}
+.patient-department{display:flex;align-items:center;margin-top:4px}
+.patient-department>span{display:inline-block;margin:0;padding:1px 5px;border-radius:3px;background:#edf6ff;color:#3699dc;font-size:16px!important;font-weight:500;line-height:20px}
+.patient-details .patient-meta{display:block;margin:4px 0 0;font-size:16px!important;font-weight:400;line-height:20px;color:#909aa7}
+.patient-list .patient-row.chosen{border-color:#1989fa;background:#f5faff}
+.current-patient{background:#fff;border-color:#e5e9ef;border-radius:9px;padding:13px 12px;box-shadow:0 1px 3px #1c32540a}
+.current-patient .patient-profile{flex:1}
+.current-patient .patient-name span{margin:0;font-size:16px!important}
+.current-patient .patient-department>span{margin:0;font-size:16px!important;color:#3699dc}
+@media(max-width:380px){.patient-profile{gap:10px}.patient-avatar{width:42px;height:42px;font-size:22px!important}.patient-details .patient-name{font-size:16px!important;gap:0 6px}}
+.patient-details .patient-name{align-items:center;column-gap:7px;row-gap:4px}
+.patient-details .patient-name .department-inline{display:inline-block;padding:1px 5px;border-radius:3px;background:#edf6ff;color:#3699dc;font-size:16px!important;font-weight:500;line-height:20px;white-space:nowrap}
+.patient-page .patient-hint{font-size:16px!important;line-height:22px}
+.patient-filters{display:flex;align-items:center;gap:10px;background:#fff;padding:8px 14px 14px;flex-shrink:0;position:relative;z-index:5}
+.patient-page .patient-filters .van-search{padding:0;flex:1;min-width:0}
+.patient-filters .department-filter{width:116px;flex-shrink:0}
+.department-filter .van-dropdown-menu__bar{height:34px;background:#f7f8fa;border-radius:3px;box-shadow:none}
+.department-filter .van-dropdown-menu__title{font-size:16px!important;color:#63738a;padding:0 15px 0 4px;max-width:105px;line-height:22px}
+.department-filter .van-dropdown-menu__title--active{color:#1989fa}
+.department-filter .van-dropdown-menu__title:after{right:3px}
+.department-filter .van-dropdown-item__content{border:1px solid #e8edf5;border-radius:0 0 6px 6px;box-shadow:0 5px 12px #23385812}
+.department-filter .van-cell{font-size:16px!important;padding:11px 16px}
+.patient-page .patient-filters .van-search,.patient-filters .department-filter{flex:1 1 0;width:0;min-width:0}
+.patient-respiratory{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px;font-size:16px!important;line-height:20px;color:#909aa7;font-weight:400}
+.current-patient .patient-respiratory .critical-tag{display:inline-flex;align-items:center;margin:0;padding:0 5px;border-radius:3px;background:#fff0ee;color:#e65b53;font-size:16px!important;line-height:20px;font-weight:500}
+.result-actions{flex-shrink:0;padding:12px 16px 16px;background:#fff;border-top:1px solid #edf0f5}
+.result-actions>.van-button{height:38px;border-radius:4px;border-color:#dce3ed;color:#536a88;font-size:16px!important}
+/* Patient summary uses the same 14px baseline as the result details. */
+.current-patient .patient-details .patient-name span,
+.current-patient .patient-details .patient-name .department-inline,
+.current-patient .patient-details .patient-meta,
+.current-patient .patient-respiratory,
+.current-patient .patient-respiratory .critical-tag,
+.current-patient>button{font-size:16px!important;line-height:22px}
+.current-patient .patient-details .patient-name .department-inline{padding:0 5px}
+.current-patient .patient-respiratory .critical-tag{padding:0 5px}
+.result-actions{display:flex;justify-content:flex-end;align-items:center;padding:9px 16px}
+.result-actions>.van-button{width:80px;height:32px;flex:none;font-size:16px!important;line-height:30px}
+/* Inline drawers beneath the main diagnosis and surgery rows. */
+.selectors .selector-row{height:auto;min-height:44px;gap:8px}
+.selectors .selector-row>span{flex:1;min-width:0;flex-wrap:wrap;gap:4px 0;line-height:20px;text-align:left;padding:10px 0}
+.selectors .selector-row+.selector-row{border-top:1px solid #f4f5f7}
+.selectors .inline-options{margin:0 12px 8px;padding:4px 0;background:#f7faff;border:1px solid #e9eff8;border-radius:4px;overflow:hidden}
+.selectors .inline-options .inline-option{height:auto;min-height:38px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;font-size:16px!important;line-height:20px;text-align:left;color:#65748a;background:transparent;border:0;border-bottom:1px solid #edf1f7}
+.selectors .inline-options .inline-option:last-child{border-bottom:0}
+.selectors .inline-options .inline-option.chosen{color:#1989fa;background:#edf5ff}
+.inline-option .van-icon{font-size:16px!important;flex-shrink:0}
+.inline-drawer-enter-active,.inline-drawer-leave-active{transition:opacity .15s,max-height .18s;max-height:220px}
+.inline-drawer-enter,.inline-drawer-leave-to{opacity:0;max-height:0}
+/* Filters belong to the gray patient-list area, aligned with its cards. */
+.patient-list .patient-filters{padding:0;margin:14px 0 0;background:transparent;gap:10px}
+.patient-list .patient-filters .van-search{background:transparent}
+.patient-list .patient-filters .van-search__content{background:#fff;border:1px solid #e5e9ef;border-radius:4px}
+.patient-list .department-filter .van-dropdown-menu__bar{height:36px;background:#fff;border:1px solid #e5e9ef;border-radius:4px}
+.patient-list .patient-filters{margin-bottom:14px}
+/* Two-column evidence menu anchored below the filter field. */
+.evidence-filter{position:relative;z-index:10}
+.evidence-filter .ev-select{gap:8px;font-size:16px!important}
+.evidence-filter .ev-select .van-icon{flex-shrink:0}
+.evidence-filter .ev-select.is-open{border-color:#1989fa}
+.evidence-dropdown{position:absolute;left:0;right:0;top:calc(100% + 10px);display:flex;min-height:188px;border:1px solid #e5e9f1;border-radius:3px;background:#f9f9ff;box-shadow:0 3px 12px #22355320}
+.evidence-dropdown:before{content:'';position:absolute;top:-5px;left:35px;width:8px;height:8px;background:#f0f3ff;border-top:1px solid #e5e9f1;border-left:1px solid #e5e9f1;transform:rotate(45deg)}
+.evidence-categories{flex:0 0 42%;background:#f0f3ff;padding:6px 0;position:relative}
+.evidence-categories button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:34px;padding:8px 12px 8px 24px;border:0;background:transparent;color:#4e6889;font-size:16px!important;line-height:18px;text-align:left}
+.evidence-categories button.active{background:#0862c8;color:#fff;font-weight:700}
+.evidence-categories .van-icon{font-size:16px!important;flex-shrink:0}
+.evidence-options{flex:1;min-width:0;padding:6px 0;max-height:240px;overflow-y:auto}
+.evidence-options button{position:relative;display:flex;align-items:center;width:100%;min-height:34px;padding:8px 8px 8px 27px;border:0;background:transparent;color:#4e6889;font-size:16px!important;line-height:18px;text-align:left}
+.evidence-options button.selected{background:#e4ecff;color:#005cc8;font-weight:700}
+.evidence-options button:hover:not(.selected){background:#edf2ff}
+.evidence-options .van-icon{position:absolute;left:10px;top:10px;font-size:16px!important}
+.evidence-menu-enter-active,.evidence-menu-leave-active{transition:opacity .12s,transform .12s;transform-origin:top}
+.evidence-menu-enter,.evidence-menu-leave-to{opacity:0;transform:translateY(-3px)}
+@media(max-width:380px){.evidence-categories{flex-basis:40%}.evidence-categories button{padding-left:10px;font-size:16px!important}.evidence-options button{font-size:16px!important;padding-left:22px}}
+/* Evidence modal matches the rounded recommendation-and-support layout. */
+.plugin>.evidence.van-popup--center{width:calc(100% - 12px);max-width:none;height:81%;max-height:none;border-radius:16px;box-shadow:0 8px 40px #0003;background:#fff}
+.evidence .ev-header{height:55px;min-height:55px;padding:0 16px;gap:9px;color:#080808;border-bottom:1px solid #f4f4f4}
+.evidence-header-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.evidence .ev-header button{padding:0 12px 0 0;font-size:23px!important;color:#080808}
+.evidence .ev-header small{font-size:16px!important;color:#aaa}
+.evidence .ev-body{padding:10px 24px 22px;background:#fff;scrollbar-width:thin}
+.evidence .ev-select{height:41px;padding:0 16px;border-color:#dce0eb;color:#64758b}
+.evidence-recommendation{margin:20px 0 22px;padding:10px 10px;border:1px solid #e1e1e1;border-left:4px solid #4057ff;border-radius:3px;background:#f7f8fa;font-size:16px!important;line-height:20px;color:#080808}
+.evidence-recommendation>span{color:#4057ff}
+.support-heading{width:100%;display:flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:#080808;font-size:16px!important;line-height:20px;text-align:left}
+.support-square{display:block;width:20px;height:20px;background:#72b700;border-radius:6px;flex-shrink:0}
+.support-heading b{font-weight:700;white-space:nowrap}
+.support-rule{height:1px;background:#ddd;flex:1;margin-left:3px}
+.support-heading .van-icon{font-size:16px!important;color:#8b9eae;margin-left:4px}
+.evidence .evidence-timeline{margin:18px 4px 0 9px}
+.evidence-timeline .event{border-left:2px solid #e8ebf0;padding:0 0 30px 16px}
+.evidence-timeline .event:before{background:#72b700;top:0;left:-7px;width:12px;height:12px}
+.evidence-timeline .time{font-size:16px!important;color:#7f91aa;line-height:18px;margin-bottom:8px;position:relative;top:-3px}
+.evidence-timeline .event article{min-height:0;border:0;border-radius:0;padding:10px;background:#f7f8fa;color:#617c9c;font-size:16px!important;line-height:21px}
+.evidence-timeline .event article .evidence-source{display:block;font-weight:400}
+.evidence-timeline .event article p{margin:0;line-height:21px}
+.evidence-timeline .event:last-child{padding-bottom:0;border-left-color:transparent}
+@media(max-width:380px){.evidence .ev-body{padding-left:16px;padding-right:16px}.evidence .ev-header{gap:6px;padding-left:12px;padding-right:8px}.evidence .ev-header small{font-size:16px!important}}
+.result-actions{justify-content:space-between}
+.case-navigation{display:flex;gap:8px}
+.case-navigation .van-button{height:32px;padding:0 10px;font-size:16px!important;border-radius:4px;color:#536a88;border-color:#dce3ed}
+.case-navigation .van-icon{font-size:16px!important;margin:0 2px}
+.coding-body{padding:0 6px 6px;background:#fff}
+.coding-body>p{margin:12px 4px;font-size:16px!important}
+.coding-diagnosis{border:1px solid #e6eaff;border-radius:5px;padding:0 5px 5px}
+.coding-category{display:flex;align-items:center;gap:5px;width:100%;height:35px;padding:0 5px;border:0;background:#f5f7ff;text-align:left;color:#162e56}
+.coding-category>.van-icon{margin-left:auto;color:#899bb3}
+.diagnosis-square{background:#5679f0;color:#fff;font-size:17px!important;border-radius:4px;width:24px;line-height:24px;text-align:center}
+.coding-category small,.coding-group-title small{font-size:16px!important;color:#8d9ab0}
+.coding-group-title{display:flex;align-items:center;width:100%;gap:5px;min-height:49px;border:0;background:#fff;padding:8px 5px;text-align:left;font-size:16px!important;color:#172b4d}
+.coding-group-title i{display:block;width:20px;height:20px;border-radius:5px;flex-shrink:0}
+.group-color-0{background:#4165ec}.group-color-1{background:#ced8ff}.group-color-2{background:#d8d8d8}
+.coding-group-title>span{height:1px;flex:1;background:#ddd;margin-right:8px}
+.coding-group-title>.van-icon{color:#899bb3}
+.coding-items{border:1px solid #e5e9ff;border-radius:5px;padding:3px 5px}
+.coding-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 10px;border-bottom:1px solid #e6eaff;line-height:22px;font-size:16px!important}
+.coding-item:last-child{border-bottom:0}
+.coding-item>div>div{display:flex;align-items:center;gap:5px}
+.coding-item button{padding:0;border:0;background:transparent;color:#1989fa;font-size:16px!important}
+.coding-item .coding-support{white-space:nowrap;color:#79b800;font-size:16px!important}
+.coding-item .coding-support.pending{color:#aaa}
+.coding-support span{font-size:19px!important;vertical-align:-1px}
+.drg-kv{align-items:baseline;line-height:24px;padding:4px 0}
+.drg-kv>div{min-width:0}
+.zhou-evidence-menu{position:absolute;top:calc(100% + 8px);left:0;right:0;background:#f9faff;border:1px solid #e1e7f2;box-shadow:0 4px 12px #22355320;max-height:260px;overflow:auto;border-radius:4px}
+.zhou-evidence-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;text-align:left;border:0;background:transparent;color:#637a99;font-size:16px!important}
+.zhou-evidence-menu button.selected{background:#e4ecff;color:#005cc8}
+.result-actions>.van-button{order:-1}
+/* Small, equal-width filters with an anchored department menu. */
+.patient-list .patient-filters{gap:10px;align-items:stretch;z-index:5}
+.patient-page .patient-filters .van-search,.patient-filters .department-select{flex:1 1 0;width:0;min-width:0}
+.patient-list .patient-filters .van-search__content{height:38px;align-items:center;border:1px solid #dfe6ef;border-radius:6px;background:#fff;padding-left:10px}
+.patient-filters .van-search .van-cell{padding:0 8px 0 0;background:transparent;line-height:22px;align-items:center}
+.patient-filters .van-search .van-field__control{font-size:16px!important;line-height:22px;color:#33445d}
+.patient-filters .van-field__left-icon{color:#8a99ad;margin-right:6px}
+.patient-filters .van-field__control::placeholder{color:#a5afbd}
+.department-select{position:relative}
+.department-trigger{width:100%;height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:1px solid #dfe6ef;border-radius:6px;background:#fff;color:#596d88;font-size:16px!important;text-align:left}
+.department-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.department-trigger>.van-icon{font-size:16px!important;color:#8a99ad;flex-shrink:0}
+.department-trigger.is-open{border-color:#1989fa;box-shadow:0 0 0 2px #1989fa0d}
+.department-trigger.is-filtered{color:#1989fa}
+.department-options{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:20;padding:4px;background:#fff;border:1px solid #e5eaf2;border-radius:7px;box-shadow:0 5px 18px #2338581a;max-height:245px;overflow-y:auto;scrollbar-width:thin}
+.department-options button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:34px;padding:7px 9px;border:0;border-radius:4px;background:transparent;color:#53647b;font-size:16px!important;line-height:20px;text-align:left}
+.department-options button:hover{background:#f5f8fc}
+.department-options button.selected{background:#edf5ff;color:#1989fa}
+.department-options .van-icon{font-size:16px!important;flex-shrink:0}
+/* Card presentation for the original insurance-preview result pages. */
+main.legacy-results{background:#f6f8fc}
+.legacy-results section{background:#fff;border:1px solid #e5eaf2;border-radius:10px;box-shadow:0 2px 6px #213b5d05;margin-bottom:16px;overflow:hidden}
+.legacy-results section>.title{height:49px;background:#fff;border-bottom:1px solid #eef1f6;padding:0 16px;font-size:16px!important;font-weight:600;color:#2e425e}
+.legacy-results section>.title:before{display:none}
+.legacy-results section>.title .van-icon{font-size:16px!important;color:#91a0b5}
+.legacy-results .content{padding:14px 12px 16px}
+.legacy-results .content>h3{font-size:16px!important;color:#30445f;margin:21px 0 12px}
+.group-overview{padding:14px;background:#fff;border:1px solid #e3eaf5;border-radius:8px}
+.group-overview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.group-kind{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:4px;background:#edf4ff;color:#347acb;font-size:16px!important;font-weight:600;line-height:20px}
+.group-region{font-size:16px!important;line-height:20px;color:#8a9bb3}
+.group-code{font-size:23px!important;font-weight:600;line-height:32px;color:#2d75cd;margin:13px 0 6px;overflow-wrap:anywhere}
+.group-description{font-size:16px!important;line-height:22px;color:#687d98;margin:0 0 13px}
+.group-mdc{font-size:16px!important;line-height:20px;color:#92a0b4;margin:0 0 10px}
+.group-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #edf1f7;padding-top:12px}
+.group-metrics>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.group-metrics>div+div{border-left:1px solid #edf1f7;padding-left:14px}
+.group-metrics span{font-size:16px!important;line-height:18px;color:#92a0b4}
+.group-metrics b{font-size:16px!important;line-height:21px;font-weight:500;color:#456384;overflow-wrap:anywhere}
+.legacy-results .optimization,.legacy-results .ai{background:#fff}
+.legacy-results .ai-body{background:#f8faff;padding:12px}
+.legacy-results .coding-body{padding-top:1px}
+.legacy-settlement{background:#fff;border:1px solid #e5eaf2;border-radius:6px;overflow:hidden}
+.legacy-settlement .settlement-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;font-size:16px!important;line-height:20px}
+.legacy-settlement .settlement-line>span{color:#8698b1;flex-shrink:0}
+.legacy-settlement .settlement-line>b{font-size:16px!important;font-weight:400;color:#30445f;text-align:right}
+.legacy-settlement .settlement-payment{padding:12px;border-bottom:1px solid #eff2f7}
+.legacy-settlement .settlement-status{padding-top:10px;padding-bottom:12px;border-top:1px solid #eff2f7;margin-top:4px}
+.legacy-settlement b.settlement-tone-loss{color:#df5a60;font-weight:500}
+.legacy-settlement b.settlement-tone-profit{color:#249d76;font-weight:500}
+.legacy-settlement b.settlement-tone-balanced{color:#5f7d9f;font-weight:500}
+.legacy-settlement b.settlement-tone-pending{color:#9aa7b8}
+.legacy-settlement .settlement-badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:64px;padding:3px 9px;border-radius:5px;font-size:16px!important;line-height:20px}
+.legacy-settlement .settlement-badge.settlement-tone-loss{background:#fff0f0}
+.legacy-settlement .settlement-badge.settlement-tone-profit{background:#eaf8f1}
+.legacy-settlement .settlement-badge.settlement-tone-balanced{background:#eef3f9}
+.legacy-settlement .settlement-badge.settlement-tone-pending{background:#f3f5f8}
+.legacy-settlement .settlement-badge .van-icon{font-size:16px!important}
+.settlement-symbol{width:15px;height:15px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* The current workbench replaces the legacy enrollment entry in the home action list. */
+.home-actions>a.home-workbench-entry{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}

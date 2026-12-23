@@ -1,0 +1,19 @@
+// Fictional records for the patient-view prototype only. No policy conclusions or real patient data.
+const examples=[
+ {kind:'检查',item:'血常规（五分类）',ruleName:'同日同项目重复收费',price:28,quantity:2,violationQty:1,violationAmount:28,basis:'核对同日相同项目的收费流水与检验执行次数。',evidence:'示例：同日两条收费记录各 1 次，检验执行记录仅 1 次。',amountNote:'示例计算：重复收费 1 次 × 28.00 元。'},
+ {kind:'治疗',item:'静脉输液',ruleName:'治疗收费次数与执行记录不一致',price:12,quantity:5,violationQty:1,violationAmount:12,basis:'核对治疗收费次数与实际执行记录，排除退费、撤销及补记。',evidence:'示例：收费 5 次，执行单记录 4 次，未发现对应退费。',amountNote:'示例计算：差额 1 次 × 12.00 元。'},
+ {kind:'护理',item:'二级护理',ruleName:'护理收费天数与医嘱不一致',price:18,quantity:7,violationQty:2,violationAmount:36,basis:'核对护理级别医嘱起止时间、执行记录及收费天数。',evidence:'示例：二级护理医嘱覆盖 5 天，收费 7 天。',amountNote:'示例计算：多计 2 天 × 18.00 元。'},
+ {kind:'耗材',item:'一次性使用输液器',ruleName:'耗材收费数量与使用记录不一致',price:5.6,quantity:6,violationQty:2,violationAmount:11.2,basis:'核对耗材收费、领用、使用及退费记录。',evidence:'示例：收费 6 套，使用记录 4 套，未发现对应退费。',amountNote:'示例计算：差额 2 套 × 5.60 元。'},
+ {kind:'药品',item:'注射用头孢唑林钠',ruleName:'药品收费数量与给药记录不一致',price:8.5,quantity:12,violationQty:2,violationAmount:17,basis:'核对发药、退药、给药执行记录与收费数量。',evidence:'示例：收费 12 支，给药 10 支，未找到另 2 支的退药退费记录。',amountNote:'示例计算：差额 2 支 × 8.50 元。'},
+ {kind:'诊疗记录',item:'诊疗记录完整性',ruleName:'治疗执行记录缺少签名',price:null,quantity:null,violationQty:null,violationAmount:null,amountMode:'none',basis:'院内记录完整性示例，不作为医保资金违规认定依据。',evidence:'示例：治疗执行记录已填写执行时间，但缺少执行人员签名。',amountNote:'记录完整性问题，不直接对应可计算的违规金额。'},
+ {kind:'检查',item:'胸部 CT 平扫',ruleName:'检查报告与收费记录关联待核',price:240,quantity:1,violationQty:null,violationAmount:null,amountMode:'pending',status:'待审核',basis:'关联收费流水、检查申请、影像报告及撤销记录后再核定。',evidence:'示例：收费记录存在，当前导入数据未关联到报告；可能涉及报告补传或接口关联问题。',amountNote:'240.00 元为收费金额，不能直接认定为违规金额，待人工核实。'},
+ {kind:'耗材',item:'一次性使用血管内导管',ruleName:'耗材规格与收费项目匹配待核',price:320,quantity:1,violationQty:null,violationAmount:null,amountMode:'pending',basis:'核对实际使用规格、收费项目与适用的价格资料，差额尚未核定。',evidence:'示例：耗材使用单与收费明细的规格描述存在差异，示例审核确认需更正关联关系。',amountNote:'尚缺适用价格资料及规格对应关系，暂不能计算资金影响。'},
+ {kind:'床位',item:'普通病房床位费',ruleName:'床位收费记录重复提示',price:45,quantity:1,violationQty:0,violationAmount:0,status:'排除违规',basis:'核对转科、转床时点与退费流水。',evidence:'示例：重复记录已全额退费，净收费与实际床位使用一致。',amountNote:'已排除违规，违规金额为 0.00 元。'}
+];
+export function withPatientExamples(state){
+ const source=state.issues.filter(i=>i.taskId==='ZC202610001'),patients=[...new Map(source.map(i=>[i.encounter,i])).values()];
+ const other=state.issues.filter(i=>i.taskId!=='ZC202610001');
+ const rows=patients.flatMap((p,n)=>examples.filter((e,index)=>n===5?index===5||index===7:true).map((e,index)=>({...p,...e,id:'PATIENT-DEMO-'+n+'-'+index,ruleId:'DEMO-'+String(examples.indexOf(e)+1).padStart(3,'0'),itemCode:e.price===null?'—':'示例项目-'+(examples.indexOf(e)+1),chargeDate:'2026-10-'+String(3+index).padStart(2,'0'),amount:e.price===null?null:Math.round(e.price*e.quantity*100)/100,categoryLevel1:'院内演示规则',categoryLevel2:e.kind,status:e.status||'确认违规',reviewer:e.status==='待审核'?'':'示例审核员',reviewedAt:e.status==='待审核'?'':'2026-10-16 10:00:00',reviewNote:e.status==='待审核'?'等待补充关联资料后核实。':e.status==='排除违规'?'示例核对：已核实退费流水，排除违规。':'示例核对：已核对所列资料，仅用于页面展示。',example:true}))); 
+ const multi=patients.flatMap((p,n)=>['限适应症','限性别','限年龄'].map((name,index)=>({...p,id:'MULTI-DEMO-'+n+'-'+index,chargeRecordId:'MULTI-CHARGE-'+n,ruleId:'HYPOTHETICAL-'+index,item:'999感冒灵颗粒',itemCode:'假设项目-999',kind:'药品',categoryLevel1:'假设规则',categoryLevel2:'多规则展示',price:16,quantity:2,amount:32,violationQty:null,violationAmount:null,amountMode:'pending',chargeDate:'2026-10-03',ruleName:name,status:'确认违规',example:true,basis:'仅为多规则展示构造的假设条件，不代表该药实际存在此项医保限制，真实判定需核验适用政策、目录与患者资料。',evidence:['假设场景：患者诊断与所设适应症条件不匹配。','假设场景：患者性别与所设性别条件不匹配。','假设场景：患者年龄不在所设年龄范围内。'][index],amountNote:'三条问题关联同一笔 32.00 元收费。资金影响尚未核定，不能将收费金额分别计入三条问题后相加。',reviewNote:'假设场景展示，未作实际医保违规认定。',reviewer:'示例审核员',reviewedAt:'2026-10-16 10:00:00'})));
+ return {...state,issues:[...other,...multi,...rows]};
+}

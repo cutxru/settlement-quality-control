@@ -1,0 +1,22 @@
+<div class="suspicion-task-page qc-element-page">
+ <section class="panel qc-filter-bar">
+  <el-form inline size="small" @submit.native.prevent="search"><el-form-item label="计划名称："><el-input v-model="keyword" placeholder="请输入计划名称" clearable @keyup.enter.native="search"/></el-form-item><el-form-item><el-button type="primary" icon="el-icon-search" @click="search">查询</el-button><el-button @click="reset">重置</el-button></el-form-item></el-form>
+ </section>
+ <section class="panel"><div class="qc-action-bar"><el-button size="small" type="primary" icon="el-icon-plus" @click="openImport()">创建计划</el-button></div>
+ <el-table :data="rows" border size="small" class="qc-data-table" empty-text="暂无符合条件的计划">
+  <el-table-column label="序号" width="65" align="center"><template slot-scope="s">{{(page-1)*size+s.$index+1}}</template></el-table-column>
+  <el-table-column prop="name" label="计划名称" min-width="220" show-overflow-tooltip/>
+  <el-table-column label="导入病例数" width="115" align="center"><template slot-scope="s">{{stats(s.row).cases}}</template></el-table-column>
+  <el-table-column label="核查病例数" width="115" align="center"><template slot-scope="s">{{stats(s.row).checkedCases}}</template></el-table-column>
+  <el-table-column label="疑点数" width="115" align="center"><template slot-scope="s"><span class="qc-count-danger">{{stats(s.row).count}}</span></template></el-table-column>
+  <el-table-column label="疑点项目总金额（元）" width="185" align="right"><template slot-scope="s"><span class="qc-count-danger">{{money(stats(s.row).amount)}}</span></template></el-table-column>
+  <el-table-column label="自查合规数" width="145" align="center"><template slot-scope="s"><span class="qc-count-success">{{stats(s.row).ok}}</span></template></el-table-column>
+  <el-table-column label="自查合规总金额（元）" width="185" align="right"><template slot-scope="s"><span class="qc-count-success">{{money(stats(s.row).okAmount)}}</span></template></el-table-column>
+  <el-table-column label="状态" width="130" align="center"><template slot-scope="s"><el-tag size="mini" :type="taskStatus(s.row)==='已完成'?'success':taskStatus(s.row)==='核查中'?'primary':'info'">{{taskStatus(s.row)}}</el-tag></template></el-table-column>
+  <el-table-column prop="time" label="导入时间" width="165" align="center"/>
+  <el-table-column label="操作" fixed="right" width="200" align="center"><template slot-scope="s"><el-button type="text" size="small" :disabled="!canOpenResults(s.row)" @click="openTask(s.row,'list')">疑点核查明细</el-button><el-button type="text" size="small" class="qc-delete" @click="remove(s.row)">删除</el-button></template></el-table-column>
+ </el-table>
+ <div class="qc-pagination"><el-pagination background :current-page.sync="page" :page-size.sync="size" :page-sizes="[10,20,50]" :total="filtered.length" layout="total, sizes, prev, pager, next" @size-change="page=1"/></div></section>
+<settlement-import v-model="importOpen" require-task-name plan-title="创建疑点核查计划" archive-label="病历与违规单压缩包" :busy="busy" :import-error="error" @confirm="createPlan"/>
+ <suspicion-rule-picker v-if="ruleTask" :selected="ruleSelections[ruleTask.id]||ruleSelections[ruleTask.name]||[]" :records="recordsForTask(ruleTask)" :task="ruleTask.name" @close="ruleTask=null" @confirm="saveTaskRules"/>
+</div>

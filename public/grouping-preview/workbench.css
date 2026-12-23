@@ -1,0 +1,1490 @@
+[v-cloak]{display:none}body{background:#fff}.u-home{display:flex;border:0;background:transparent;color:white;padding:4px;font-size:20px!important}.u-list-head{padding:17px 18px;background:white;display:flex;align-items:center;justify-content:space-between}.u-list-head h2{font-size:18px!important;margin:0}.u-list-head>span{font-size:16px!important;color:#92a0b3}.u-patient-list{flex:1;min-height:0;overflow:auto;background:#f5f7fb;padding:14px 16px;scrollbar-width:thin}.u-filters{display:flex;gap:10px}.u-filters .van-search{flex:1;padding:0;min-width:0;background:transparent}.u-filters .van-search__content{background:#fff;border:1px solid #e2e8f1;border-radius:6px}.u-filters select{width:43%;padding:0 8px;height:36px;border:1px solid #e2e8f1;background:#fff;color:#53647b;border-radius:6px;font-size:16px!important}.u-stage-filter{display:flex;gap:4px;background:#eaf0f7;border-radius:6px;padding:3px;margin:14px 0}.u-stage-filter button{flex:1;white-space:nowrap;padding:8px 2px;border:0;border-radius:4px;background:transparent;color:#77879b;font-size:16px!important}.u-stage-filter .active{background:#fff;color:#2468ca;box-shadow:0 1px 3px #1c32540d}.u-stage-filter small{font-size:16px!important;margin-left:2px}.u-patient-card{width:100%;display:flex;align-items:center;gap:10px;padding:15px 12px;border:1px solid #e3e9f1;border-radius:8px;background:#fff;margin-bottom:10px;text-align:left;color:#273a53}.u-avatar{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex-shrink:0;background:#eaf4ff;color:#3194dc;border-radius:50%;font-size:22px!important}.u-patient-info{flex:1;min-width:0;font-size:16px!important}.u-muted{color:#909daf;font-size:16px!important;font-weight:400}.u-patient-info small{display:block;margin-top:6px;color:#8d9bb0;font-size:16px!important;line-height:18px}.u-status{border-radius:4px;padding:3px 5px;white-space:nowrap;font-size:16px!important;font-weight:400;line-height:18px}.u-status.warning{background:#fff3df;color:#b7802b}.u-status.blue{background:#edf4ff;color:#3876c2}.u-patient-card>.van-icon{font-size:16px!important;color:#92a0b3}.u-list-footer{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #edf0f5;font-size:16px!important;color:#91a0b4}.u-list-footer>div{display:flex;align-items:center;gap:10px}.u-list-footer button{background:white;border:1px solid #e3e9f1;border-radius:4px;padding:6px;color:#647a97;font-size:16px!important}.u-list-footer button:disabled{opacity:.4}.u-case-header{padding:14px 16px 10px;background:#fff;border-bottom:1px solid #edf0f5;flex-shrink:0}.u-case-top{display:flex;align-items:center;gap:10px}.u-case-top>div{flex:1}.u-case-top b{font-size:16px!important}.u-case-top small{display:block;color:#8a99ac;font-size:16px!important;line-height:20px}.u-case-meta{font-size:16px!important;color:#8a99ac;line-height:22px;padding-top:6px}.u-critical{color:#df7065;background:#fff0ee;padding:1px 4px;border-radius:3px}.u-flow-note{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:9px 16px;background:#f0f6ff;color:#587ba8;font-size:16px!important;line-height:18px}.u-flow-note .van-icon{font-size:16px!important}.u-tabs{display:flex;border-bottom:1px solid #e6ebf2;flex-shrink:0;background:#fff}.u-tabs button{position:relative;flex:1;padding:14px 4px;border:0;background:white;color:#7f8ea2;font-size:16px!important;font-weight:500}.u-tabs button.active{color:#236bcc}.u-tabs button.active:after{content:'';position:absolute;width:24px;height:3px;border-radius:3px;bottom:0;left:50%;transform:translateX(-50%);background:#2877df}.u-tabs small{display:inline-block;background:#fff0df;color:#be8849;border-radius:10px;font-size:16px!important;margin-left:4px;padding:0 4px;line-height:14px}.u-content{padding:14px 16px 16px;flex:1;min-height:0;overflow:auto;background:#f7f9fc;scrollbar-width:thin;scrollbar-gutter:stable both-edges}.u-content h3{font-size:16px!important;margin:14px 0 10px;color:#2b3c54}.u-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.u-section-heading h3{margin:0;font-size:16px!important}.u-section-heading>span{font-size:16px!important;color:#8d9bb0}.u-link{border:0;padding:2px 0;background:transparent;color:#2877d4;font-size:16px!important;line-height:20px;cursor:pointer}.u-link:disabled{color:#b2bbc8;cursor:default}.u-source-note{font-size:16px!important;line-height:20px;color:#8b9aaf;margin-bottom:10px}.u-empty{text-align:center;padding:18px 10px;background:white;border:1px dashed #dce4f0;border-radius:6px;color:#8596ad;font-size:16px!important;line-height:20px}.u-empty>.van-icon{font-size:26px!important;color:#a7bedb}.u-empty p{margin:6px 0;font-size:16px!important}.u-empty>span{font-size:16px!important}.u-code-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:#fff;border:1px solid #e5eaf2;border-radius:6px;margin-bottom:8px;font-size:16px!important}.u-code-row b{color:#2b3c54;font-size:16px!important}.u-code-row p{margin:4px 0;line-height:20px;color:#536680}.u-code-row small{font-size:16px!important;color:#98a5b7}.u-primary{display:inline-block;vertical-align:1px;margin-left:6px;padding:0 4px;color:#2877df;background:#edf4ff;font-size:16px!important;line-height:17px;border-radius:3px}.u-row-actions{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}.muted{color:#a1adbd}.u-copy-hint{font-size:16px!important;color:#8798ae;line-height:20px;padding:5px 0}.recommendation-heading{margin-top:22px}.u-content .van-collapse-item{box-shadow:none;border-color:#e7ecf4;margin-bottom:8px}.u-content .van-cell{font-size:16px!important;padding:12px;color:#2b3c54}.u-content .van-collapse-item__content{padding:0 12px;color:#7c8ca3}.u-recommend-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #eff2f7;padding:12px 0;font-size:16px!important}.u-item-main{flex:1;min-width:0;color:#33455d}.u-item-main p{margin:5px 0 0;line-height:20px}.u-copy-icon{padding:0 0 0 5px;color:#638ec6;background:transparent;border:0;font-size:16px!important}.u-candidate-actions{display:flex;align-items:flex-end;flex-direction:column;gap:7px;flex-shrink:0}.u-evidence-link{display:flex;align-items:center;gap:3px;background:transparent;border:0;color:#44ad86;font-size:16px!important;padding:0}.u-evidence-link.pending,.pending{color:#a1adbd!important}.u-add{font-size:16px!important;padding:4px 7px;border:1px solid #dce9fc;color:#377acb;border-radius:4px;background:#f4f8ff}.u-add:disabled{border-color:#edf0f5;color:#aab6c5;background:#fafbfd}.u-full-link{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:12px;border:1px solid #dce7f6;border-radius:5px;background:#fff;color:#477fbf;font-size:16px!important;margin-top:14px}.u-preview-note{display:flex;align-items:flex-start;gap:5px;font-size:16px!important;color:#718bad;background:#edf4ff;border-radius:5px;padding:9px 10px;line-height:19px;margin-bottom:12px}.u-preview-note>.van-icon{font-size:16px!important;margin-top:2px;flex-shrink:0}.u-group-card{padding:14px;background:#fff;border:1px solid #e4ebf4;border-radius:8px}.u-group-card .u-section-heading{align-items:flex-start}.u-group-code{font-size:23px!important;font-weight:600;color:#2874d5;line-height:32px;margin-top:12px}.u-group-name{font-size:16px!important;color:#51647e;line-height:22px;margin:6px 0 12px}.u-group-meta{display:flex;flex-wrap:wrap;gap:8px 20px;padding-top:10px;border-top:1px solid #eff3f8;font-size:16px!important;line-height:20px;color:#8a9bb3}.u-finance{background:#fff;border:1px solid #e5eaf2;border-radius:6px;overflow:hidden}.u-finance .van-cell{border-bottom:1px solid #eff2f7}.u-kv{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:16px!important;line-height:20px}.u-kv>span{color:#8698b1}.u-kv>b{font-weight:400;color:#30445f}.u-comparison{display:flex;align-items:center;gap:10px}.u-comparison>div{flex:1;padding:12px 9px;border:1px solid #dfe8f6;border-radius:6px;background:#edf4ff;min-width:0}.u-comparison>div:first-child{background:#f0f2f7;border-color:#e4e7ef}.u-comparison span,.u-comparison small,.u-comparison b{display:block;font-size:16px!important;line-height:21px;word-break:break-word}.u-comparison span{color:#8595ad}.u-comparison b{color:#3b5f91;font-weight:500;margin:6px 0}.u-comparison small{color:#a47d40}.u-comparison>.van-icon{color:#91a9c9}.u-delta{text-align:right;font-size:16px!important;color:#8fa0b6;line-height:24px;margin-top:8px}.u-delta b{font-size:16px!important;font-weight:500;color:#2874d5;margin-left:10px}.u-reason{background:#fff;border-left:3px solid #528be1;padding:12px;margin:14px 0;font-size:16px!important;line-height:21px}.u-reason b{color:#2874d5;font-size:16px!important}.u-reason p{color:#667b96;margin:5px 0 0}.u-combinations{background:#fff;border:1px solid #e5eaf2;border-radius:6px;overflow:hidden}.u-combinations button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;background:transparent;border:0;border-bottom:1px solid #edf1f6;text-align:left;color:#657c9c;font-size:16px!important;line-height:21px}.u-combinations button:last-child{border:0}.u-combinations b{font-size:16px!important;color:#334b6b;font-weight:500}.u-combinations small{display:block;color:#99a6b8;font-size:16px!important}.u-combinations button>span:last-child{display:flex;align-items:center;gap:5px}.u-footnote,.u-local-note{font-size:16px!important;line-height:20px;color:#9aa6b7}.u-local-note{border-top:1px solid #e5eaf2;padding-top:12px;margin-top:20px}.u-check-row{display:flex;align-items:flex-start;gap:10px;background:#fff9ee;border:1px solid #f1e7d4;border-radius:6px;margin-bottom:8px;padding:12px;font-size:16px!important}.u-check-row>.van-icon{color:#d8a24c;font-size:17px!important;margin-top:2px}.u-check-row>div{flex:1}.u-check-row b{font-size:16px!important;color:#8e7141;font-weight:500}.u-check-row p{font-size:16px!important;color:#ad9772;margin:5px 0 0;line-height:20px}.u-check-row button{font-size:16px!important}.u-check-ok{padding:12px;color:#479d7b;background:#eff8f4;border-radius:6px;font-size:16px!important}.u-support-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:#fff;border:1px solid #e6ebf2;border-radius:6px;margin-bottom:8px;width:100%;text-align:left;font-size:16px!important;color:#4b6688}.u-support-row small{display:block;line-height:20px;color:#8e9fb6;font-size:16px!important;margin-top:4px}.u-support-row>span:last-child{display:flex;align-items:center;gap:3px;color:#48ad87;font-size:16px!important;white-space:nowrap}.u-detail-footer{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;flex-shrink:0;border-top:1px solid #e7edf5;background:#fff}.u-detail-footer>div{display:flex;gap:8px}.u-detail-footer .van-button{height:32px;border-radius:4px;color:#607b9b;border-color:#dde5ef;padding:0 12px;font-size:16px!important}.u-copy-popup{width:calc(100% - 36px);max-width:430px;padding:24px 18px}.u-copy-popup h3{margin-top:0}.u-copy-popup p{font-size:16px!important;color:#8a99ad;line-height:20px}.u-copy-popup textarea{width:100%;min-height:210px;border:1px solid #e2e8f2;border-radius:4px;padding:10px;line-height:25px;font-size:16px!important;color:#4a6588;resize:vertical;margin:10px 0}.u-evidence .zhou-evidence-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;border:1px solid #e2e8f1;border-radius:4px;background:#fff;max-height:230px;overflow:auto;box-shadow:0 4px 15px #22355320}.u-evidence .zhou-evidence-menu button{display:block;border:0;background:white;padding:10px;width:100%;text-align:left;font-size:16px!important;color:#637d9f}.u-evidence .zhou-evidence-menu button:hover{background:#edf4ff}@media(max-width:390px){.u-status{font-size:16px!important}.u-list-head>span{display:none}.u-content{padding-left:10px;padding-right:10px}.u-patient-card{gap:7px;padding-left:9px;padding-right:9px}.u-patient-info{font-size:16px!important}}
+.u-patient-list .u-filters{margin-bottom:14px}
+.u-page-jump{display:flex;align-items:center;gap:4px;font-size:16px!important;color:#91a0b4}
+.u-page-jump input{width:32px;height:28px;padding:0 3px;border:1px solid #e3e9f1;border-radius:4px;background:#fff;color:#536b8b;text-align:center;font-size:16px!important;outline:none}
+.u-page-jump input:focus{border-color:#1989fa}
+.u-list-footer .u-page-jump button{height:28px;padding:0 6px}
+.u-list-footer>div{gap:7px}
+@media(max-width:380px){.u-list-footer{padding-left:10px;padding-right:10px}.u-list-footer>div{gap:4px}}
+/* Match the existing entry's patient information card. */
+.u-case-header{padding:20px 18px 14px;border-bottom:0}
+.u-case-header .current-patient{margin:0}
+.u-return-home{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:3px 0;color:#587da9;font-size:16px!important;line-height:22px}
+.u-return-home .van-icon{font-size:16px!important}
+.u-finance .u-payment-summary{padding:12px;border-bottom:1px solid #eff2f7}
+.u-finance .u-settlement-row{padding-top:10px;padding-bottom:12px;border-top:1px solid #eff2f7;margin-top:4px}
+.u-finance .u-kv>b.settlement-loss{color:#df5a60;font-weight:500}
+.u-finance .u-kv>b.settlement-profit{color:#249d76;font-weight:500}
+.u-finance .u-kv>b.settlement-balanced{color:#5f7d9f;font-weight:500}
+.u-finance .u-kv>b.settlement-pending{color:#9aa7b8}
+.u-finance .u-settlement-badge{display:inline-flex;align-items:center;gap:5px;min-width:64px;justify-content:center;padding:3px 9px;border-radius:5px;font-size:16px!important;line-height:20px}
+.u-settlement-badge.settlement-loss{background:#fff0f0}
+.u-settlement-badge.settlement-profit{background:#eaf8f1}
+.u-settlement-badge.settlement-balanced{background:#eef3f9}
+.u-settlement-badge.settlement-pending{background:#f3f5f8}
+.u-settlement-badge .van-icon{font-size:16px!important}
+.u-scheme-popup{position:absolute;width:calc(100% - 24px);max-width:470px;height:74%;display:flex;flex-direction:column;border-radius:12px;background:#f7f9fc}
+.u-scheme-header{display:flex;justify-content:space-between;align-items:center;padding:16px;background:#fff;border-bottom:1px solid #e8edf4;flex-shrink:0}
+.u-scheme-header h3{margin:0;font-size:16px!important;color:#30445f}
+.u-scheme-header button{padding:0;border:0;background:transparent;color:#8b9bb0;font-size:20px!important;display:flex}
+.u-scheme-list{flex:1;min-height:0;overflow:auto;padding:12px;scrollbar-width:thin}
+.u-scheme-card{background:#fff;border:1px solid #e2e9f3;border-radius:7px;padding:13px;margin-bottom:12px}
+.u-scheme-card:last-child{margin-bottom:0}
+.u-scheme-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.u-scheme-title b{font-size:16px!important;color:#334b6b}
+.u-scheme-title>span{font-size:16px!important;color:#478bc8}
+.u-scheme-field{display:flex;gap:12px;padding:7px 0;font-size:16px!important;line-height:20px}
+.u-scheme-field>span{color:#8a9bb1;flex-shrink:0;width:45px}
+.u-scheme-field>div{min-width:0;flex:1;color:#4a6384}
+.u-scheme-field b{font-weight:500}
+.u-scheme-field p{margin:3px 0 0;color:#8497b0;font-size:16px!important;line-height:20px}
+.u-scheme-result{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #eef2f7;margin-top:6px;padding-top:11px;font-size:16px!important;color:#869bb6}
+.u-scheme-result b{color:#387bcb;font-size:16px!important;font-weight:500}
+.u-scheme-apply{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:7px;margin-top:12px;border:1px solid #d8e6fa;border-radius:4px;background:#f3f8ff;color:#397dce;font-size:16px!important}
+.u-group-scheme-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:0 1px}
+.u-group-scheme-bar>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.u-group-scheme-bar span{font-size:16px!important;color:#91a0b4;line-height:18px}
+.u-group-scheme-bar b{font-size:16px!important;line-height:20px;font-weight:500;color:#526b8d}
+.u-group-scheme-bar>.u-link{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:16px!important}
+.u-group-scheme-bar .van-icon{font-size:16px!important}
+.u-strength{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:0;background:transparent;padding:5px 0;font-size:16px!important;line-height:20px}
+.u-strength-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.u-strength .van-icon{font-size:16px!important;margin-left:2px}
+.strength-strong{color:#24a477!important}.strength-supported{color:#1989fa!important}.strength-partial{color:#8c77d7!important}.strength-pending{color:#a1adbd!important}
+.u-coding-relationship{margin-top:12px}
+.u-coding-relationship b{font-size:16px!important;font-weight:500}
+.u-scheme-code-group>h3{display:flex;align-items:center;justify-content:space-between;margin:15px 0 9px;font-size:16px!important;color:#748ba8;font-weight:500}
+.u-scheme-code-group>h3>span{font-size:16px!important;font-weight:400;color:#a1adbd}
+.u-no-operation{background:#fff;border:1px solid #e6ebf3;border-radius:6px;padding:13px;color:#95a3b5;font-size:16px!important;line-height:20px;margin-bottom:12px}
+.u-code-row>.u-strength{flex-shrink:0}
+.u-group-scheme-bar{justify-content:flex-end}
+.u-copyable-name .u-copy-icon{display:inline-flex;align-items:center;vertical-align:middle;padding:2px 3px 2px 5px;font-size:16px!important;line-height:18px;border-radius:3px}
+.u-copyable-name .u-copy-icon:hover{color:#1989fa;background:#edf5ff}
+.u-case-header .current-patient{display:block}
+.u-case-header .patient-profile{width:100%}
+.u-patient-actions{display:flex;align-items:stretch;margin-top:12px;border:1px solid #e0e9f5;border-radius:6px;background:#f7faff;overflow:hidden}
+.u-patient-actions>button{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:35px;padding:0 4px;border:0;background:transparent;color:#6383ab;font-size:16px!important;line-height:20px;white-space:nowrap}
+.u-patient-actions>button+button{border-left:1px solid #e0e9f5}
+.u-patient-actions .van-icon{font-size:16px!important;flex-shrink:0}
+.u-patient-actions>button:hover{background:#edf5ff;color:#2877d4}
+@media(max-width:390px){.u-patient-actions>button{font-size:16px!important;gap:3px}.u-patient-actions .van-icon{font-size:16px!important}}
+.u-tabs button{white-space:nowrap}
+.u-pack-overview{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;background:#fff;border:1px solid #e3eaf4;border-radius:7px;padding:14px}
+.u-pack-overview>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.u-pack-overview span{font-size:16px!important;color:#90a0b5}
+.u-pack-overview b{font-size:16px!important;font-weight:500;color:#466384;line-height:20px;overflow-wrap:anywhere}
+.u-pack-material{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e5eaf2;border-radius:6px;padding:14px 12px;margin-bottom:8px}
+.u-pack-material .van-checkbox{flex:1}
+.u-pack-material .van-checkbox__label{display:flex;flex-direction:column;gap:5px;margin-left:10px;font-size:16px!important;color:#415b7b}
+.u-pack-material b{font-weight:500}
+.u-pack-material small{font-size:16px!important;font-weight:400;color:#95a4b7}
+.u-pack-material .u-link{display:flex;align-items:center;gap:3px}
+.u-pack-statement{width:100%;min-height:110px;padding:12px;border:1px solid #e2e9f3;border-radius:6px;background:#fff;font:16px/22px Arial,'Microsoft YaHei',sans-serif!important;color:#4b6485;resize:vertical;outline:none}
+.u-pack-statement:focus{border-color:#1989fa}
+.u-pack-statement::placeholder{color:#a6b1c0}
+.u-pack-export{height:38px;border-radius:5px;margin-top:14px;font-size:16px!important}
+@media(max-width:390px){.u-tabs button{font-size:16px!important}}
+/* Two outer recommendations, each with distinct clinical subgroups. */
+.u-recommendation-label{font-size:16px!important;line-height:22px;color:#33465f;margin:0 0 10px}
+.u-clinical-block{background:#fff;border:1px solid #e4e9ff;border-radius:6px;margin:0 0 12px;overflow:hidden}
+.u-clinical-title{display:flex;align-items:center;gap:5px;width:100%;height:36px;border:0;background:#f4f6ff;padding:0 9px;color:#243c60;text-align:left;font-size:16px!important}
+.u-clinical-title b{font-weight:500}
+.u-clinical-title small{font-size:16px!important;color:#92a0b4}
+.u-clinical-title>.van-icon{margin-left:auto;font-size:16px!important;color:#8ea0b8}
+.u-clinical-symbol{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:4px;background:#5679ef;color:#fff;font-size:16px!important;line-height:24px;flex-shrink:0}
+.u-clinical-body{padding:0 6px 6px}
+.u-clinical-section-title{display:flex;align-items:center;gap:6px;width:100%;min-height:49px;padding:9px 5px;border:0;background:#fff;color:#243c60;font-size:16px!important;line-height:21px;text-align:left}
+.u-clinical-section-title>i:not(.van-icon){display:block;width:20px;height:20px;border-radius:5px;flex-shrink:0}
+.u-clinical-section-title>span{flex-shrink:1}
+.u-clinical-section-title>em{height:1px;min-width:8px;background:#dce1e9;flex:1;margin-right:7px}
+.u-clinical-section-title>.van-icon{font-size:16px!important;color:#8ea0b8;flex-shrink:0}
+.marker-primary{background:#4165ed}.marker-associated{background:#cdd7ff}.marker-complication{background:#f69b20}.marker-differential{background:#d6d7d9}
+.u-clinical-items{padding:0 5px;border:1px solid #e5eaff;border-radius:5px;background:#fff}
+.u-clinical-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:73px;padding:12px 10px;border-bottom:1px solid #e8ecfa}
+.u-clinical-item:last-child{border-bottom:0}
+.u-clinical-item-text{min-width:0;flex:1;color:#223650;font-size:16px!important;line-height:21px}
+.u-clinical-code{display:flex;align-items:center;gap:2px}
+.u-clinical-code b{font-size:16px!important;font-weight:700}
+.u-clinical-item-text p{margin:2px 0 0;font-size:16px!important;font-weight:500;line-height:21px}
+.u-clinical-item .u-strength{font-size:16px!important;gap:1px;padding:5px 0;flex-shrink:0}
+.u-evidence-chevrons{font-size:19px!important;line-height:20px}
+.u-clinical-empty{padding:11px 10px;font-size:16px!important;line-height:21px;color:#a2adbd;background:#fcfdff}
+.strength-weak{color:#ef963c!important}
+@media(max-width:390px){.u-clinical-section-title{font-size:16px!important}.u-clinical-item{padding-left:6px;padding-right:6px}.u-clinical-title{padding-left:7px}.u-clinical-body{padding-left:4px;padding-right:4px}}
+.u-content>.u-pack-heading{margin:0 0 12px}
+.u-pack-material{display:block;padding:13px 12px}
+.u-pack-material-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.u-pack-material-head .u-link{flex-shrink:0}
+.u-pack-records{margin:14px 0 0 8px;border-top:1px solid #edf1f7;padding-top:12px}
+.u-pack-record{position:relative;border-left:2px solid #e7edf5;padding:0 0 16px 14px}
+.u-pack-record:last-child{padding-bottom:0;border-left-color:transparent}
+.u-pack-record:before{content:'';width:8px;height:8px;border-radius:50%;background:#75b94d;position:absolute;left:-5px;top:5px}
+.u-pack-record time{display:block;font-size:16px!important;line-height:19px;color:#91a2b8;margin-bottom:6px}
+.u-pack-record>div{background:#f7f9fc;padding:9px 10px;border-radius:4px}
+.u-pack-record b{font-size:16px!important;line-height:20px;font-weight:500;color:#607b9d}
+.u-pack-record p{font-size:16px!important;line-height:21px;color:#7e91aa;margin:3px 0 0}
+/* Highlight the payment reference above the ordinary settlement rows. */
+.u-finance .u-payment-summary{padding:16px 14px;background:linear-gradient(110deg,#edf5ff,#f5f9ff);border-bottom:1px solid #dce9fa;position:relative}
+.u-finance .u-payment-summary:before{content:'';position:absolute;left:0;top:16px;bottom:16px;width:3px;background:#4c8cdf;border-radius:0 2px 2px 0}
+.u-finance .u-payment-summary>span{font-size:16px!important;font-weight:500;color:#4b75a8}
+.u-finance .u-payment-summary>b{font-size:23px!important;line-height:30px;font-weight:600;color:#2874d1;letter-spacing:.2px}
+.u-finance .u-payment-summary.payment-profit{background:linear-gradient(110deg,#eaf8f1,#f4fbf7);border-bottom-color:#d5eddf}
+.u-finance .u-payment-summary.payment-profit:before{background:#249d76}
+.u-finance .u-payment-summary.payment-profit>span,.u-finance .u-payment-summary.payment-profit>b{color:#249d76}
+.u-finance .u-payment-summary.payment-loss{background:linear-gradient(110deg,#fff0f0,#fff7f7);border-bottom-color:#f3dcdc}
+.u-finance .u-payment-summary.payment-loss:before{background:#df5a60}
+.u-finance .u-payment-summary.payment-loss>span,.u-finance .u-payment-summary.payment-loss>b{color:#df5a60}
+.u-finance .u-payment-summary.payment-balanced{background:linear-gradient(110deg,#eef3f9,#f7f9fc);border-bottom-color:#dde6f0}
+.u-finance .u-payment-summary.payment-balanced:before{background:#5f7d9f}
+.u-finance .u-payment-summary.payment-balanced>span,.u-finance .u-payment-summary.payment-balanced>b{color:#5f7d9f}
+.u-finance .u-payment-summary.payment-pending{background:#f3f5f8;border-bottom-color:#e8ecf2}
+.u-finance .u-payment-summary.payment-pending:before{background:#a5b0be}
+.u-finance .u-payment-summary.payment-pending>span,.u-finance .u-payment-summary.payment-pending>b{color:#9aa7b8}
+.u-group-card .u-section-heading>.u-group-scheme-tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:12px;background:#edf3fc;color:#7793b8;font-size:16px!important;line-height:20px;white-space:nowrap}
+.u-group-identity{display:flex;align-items:baseline;gap:12px;min-width:0;margin:14px 0}
+.u-group-identity .u-group-code{flex-shrink:0;max-width:58%;margin:0;font-size:20px!important;line-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-group-identity .u-group-name{flex:1;min-width:0;margin:0;font-size:16px!important;line-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-pack-material-title{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;font-size:16px!important;color:#415b7b;line-height:20px}
+.u-pack-material-title b{font-weight:500}
+.u-pack-material-title small{font-size:16px!important;font-weight:400;color:#95a4b7}
+/* The clinical group name is primary; the identifier is supporting information. */
+.u-group-identity{align-items:flex-start;gap:10px;margin:14px 0 16px}
+.u-group-identity .u-group-code{flex:0 1 auto;max-width:40%;margin:0;padding:2px 6px;border-radius:4px;background:#f1f4f8;color:#8092a9;font-size:16px!important;line-height:22px;font-weight:500;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;letter-spacing:0}
+.u-group-identity .u-group-name{flex:1;min-width:0;margin:0;color:#334f73;font-size:16px!important;line-height:26px;font-weight:600;white-space:normal;overflow:visible;overflow-wrap:break-word;text-overflow:clip}
+.u-group-identity .u-group-code{padding:2px 0;background:transparent;border:0;border-radius:0;color:#8493a7;font-family:Consolas,'Courier New',monospace;font-size:16px!important;font-weight:400;line-height:22px}
+.u-group-identity .u-group-code{flex:0 1 auto;max-width:40%;padding:1px 6px;border:1px solid #ceddf0;border-radius:2px;background:#fff;color:#6684a9;font-family:Arial,'Microsoft YaHei',sans-serif;font-size:16px!important;font-weight:500;line-height:21px;letter-spacing:0}
+.u-group-identity{gap:10px;align-items:flex-start}
+/* Group result: distinctive identity row and a separate two-column metric band. */
+.u-content .u-group-card{position:relative;padding:0;overflow:hidden;border:1px solid #d6e4f7;border-radius:10px;background:linear-gradient(115deg,#f0f6ff 0%,#fff 72%);box-shadow:0 4px 12px #315a920a}
+.u-group-card:before{content:'';position:absolute;left:0;top:0;width:3px;height:100%;background:#6c9ee4}
+.u-group-card .u-section-heading{margin:0;padding:14px 16px 12px;align-items:center}
+.u-group-card .u-section-heading h3{font-size:16px!important;font-weight:500;color:#6682a7;letter-spacing:.2px}
+.u-group-card .u-section-heading>.u-group-scheme-tag{background:#fff;border:1px solid #dfe9f7;color:#7b94b3;padding:1px 8px;font-size:16px!important;line-height:20px;letter-spacing:0}
+.u-group-card .u-group-identity{margin:0;padding:3px 16px 18px;gap:12px;align-items:center}
+.u-group-card .u-group-identity .u-group-code{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:38px;max-width:38%;flex:0 1 auto;padding:7px 9px;border:0;border-radius:6px;background:#3778cb;color:#fff;font:600 16px/21px Arial,'Microsoft YaHei',sans-serif!important;box-shadow:0 3px 6px #3778cb18;overflow-wrap:anywhere;white-space:normal}
+.u-group-card .u-group-identity .u-group-name{font-size:17px!important;line-height:26px;font-weight:600;color:#2c4668;margin:0;letter-spacing:.2px}
+.u-group-card .u-group-meta{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0;padding:13px 16px;background:#f4f8fe;border-top:1px solid #e3ecf8}
+.u-group-meta>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.u-group-meta>div+div{padding-left:17px;border-left:1px solid #dce7f6}
+.u-group-meta>div>span{font-size:16px!important;line-height:18px;color:#8da1ba}
+.u-group-meta>div>b{font-size:16px!important;line-height:23px;font-weight:500;color:#52769f}
+.u-group-meta small{font-size:16px!important;font-weight:400;color:#97a9bf;white-space:nowrap}
+.u-group-card>.u-empty{margin:0 14px 14px}
+/* Results share a consistent card hierarchy and internal heading. */
+.u-content>.u-result-card{border:1px solid #dce6f3;border-radius:10px;overflow:hidden;margin:0 0 14px;background:#fff;box-shadow:0 3px 10px #315a9206}
+.u-result-card-header,.u-group-card .u-section-heading{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:13px 16px;border-bottom:1px solid #eaf0f7;background:transparent}
+.u-result-card-header h3,.u-group-card .u-section-heading h3{margin:0;color:#344e70;font-size:16px!important;font-weight:600;line-height:22px;letter-spacing:0}
+.u-group-card .u-group-identity{padding-top:16px}
+.u-finance-card .u-finance{border:0;border-radius:0;background:transparent}
+.u-finance-card .u-finance .u-payment-summary{padding:16px}
+.u-finance-card .u-finance .u-kv:not(.u-payment-summary){padding-left:16px;padding-right:16px}
+.u-path-card-body{padding:12px}
+.u-path-card .van-collapse-item{margin:0 0 8px;border:1px solid #e5ecf6;border-radius:6px;box-shadow:none}
+.u-path-card .van-collapse-item:last-child{margin-bottom:0}
+.u-path-card .van-cell{padding:12px;font-size:16px!important;background:#fbfcff}
+.u-path-card .van-cell__title{display:flex;align-items:center;gap:7px;line-height:22px;color:#4a6383}
+.u-path-card .van-cell__title>.van-icon{font-size:18px!important;flex-shrink:0}
+.u-path-card .van-collapse-item__content{padding:10px 12px;font-size:16px!important;line-height:21px;color:#8a9cb4}
+.u-case-header .current-patient{position:relative}
+.u-updated-time{text-align:right;font-size:16px!important;line-height:18px;color:#98a6b8;margin:-2px 0 4px;white-space:nowrap}
+.u-drg-payment{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#f4f8fe;border-top:1px solid #e3ecf8;color:#8da1ba;font-size:16px!important;line-height:20px}
+.u-drg-payment>b{font-size:16px!important;font-weight:500;color:#52769f}
+.current-patient .patient-respiratory .u-updated-time{display:inline-flex;align-items:center;margin:0 0 0 auto;padding:0;flex-shrink:0;font-size:16px!important;line-height:20px;color:#98a6b8;white-space:nowrap}
+.u-tabs button{font-size:16px!important;line-height:24px}
+@media(max-width:390px){.u-tabs button{font-size:16px!important}}
+.u-special-summary{padding:12px 13px;border-radius:7px;border:1px solid #deeadf;background:#eff8f3;color:#37966f;line-height:21px}
+.u-special-summary>div{display:flex;align-items:center;gap:7px;font-size:16px!important}
+.u-special-summary>div>.van-icon{font-size:18px!important}
+.u-special-summary>div>b{font-weight:500}
+.u-special-summary>span{display:block;padding-left:25px;margin-top:4px;font-size:16px!important}
+.u-special-summary.special-unmet{border-color:#e3e9f2;background:#f0f4f9;color:#8193ab}
+.u-special-summary.special-pending{border-color:#efe2c9;background:#fff9ee;color:#b18b48}
+.u-special-or{font-size:16px!important;line-height:20px;color:#92a2b6;margin:9px 2px 14px}
+.u-content>.u-rule-card{border:1px solid #e2e9f3;background:#fff;border-radius:8px;padding:13px;margin:0 0 12px;overflow:hidden}
+.u-rule-header{display:flex;align-items:center;gap:7px}
+.u-rule-header h3{margin:0;flex:1;color:#36516f;font-size:16px!important;line-height:24px}
+.u-rule-number{font-size:16px!important;line-height:23px;width:24px;text-align:center;background:#f0f4fa;color:#8ba0b9;border-radius:4px}
+.u-rule-status{font-size:16px!important;line-height:20px;color:#94a2b6;background:#f1f4f8;padding:1px 7px;border-radius:4px}
+.rule-met .u-rule-status{background:#eaf7f0;color:#299b73}.rule-pending .u-rule-status{background:#fff5e4;color:#c29346}
+.u-rule-condition{font-size:16px!important;line-height:20px;color:#7a90ad;padding-top:9px}
+.u-rule-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#f8fafd;padding:11px 10px;border-radius:5px;margin-top:10px}
+.u-rule-facts>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.u-rule-facts span{font-size:16px!important;color:#9aa8bb;line-height:18px}
+.u-rule-facts b{font-size:16px!important;font-weight:500;color:#577594;line-height:21px;overflow-wrap:anywhere}
+.u-rule-formula{font-size:16px!important;color:#91a2b7;line-height:21px;margin:9px 0 12px;overflow-wrap:anywhere}
+.rule-met .u-rule-formula{color:#389b77}
+.rule-pending .u-rule-formula{color:#b18b48}
+.u-rule-evidence-heading{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 0 0;border:0;border-top:1px solid #edf1f6;background:#fff;font-size:16px!important;line-height:20px;color:#6e86a5;text-align:left}
+.u-rule-evidence-heading small{font-size:16px!important;color:#a1aec0;margin-left:4px}
+.u-rule-card .u-pack-records{margin-top:10px;padding-top:2px;border-top:0}
+.u-rule-card .u-pack-record b{font-size:16px!important}
+.u-scheme-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.u-scheme-pair .u-scheme-field{display:flex;flex-direction:column;gap:5px;min-width:0;padding-top:5px}
+.u-scheme-pair .u-scheme-field>span{width:auto;font-size:16px!important;line-height:18px}
+.u-scheme-pair .u-scheme-field>div{width:100%;overflow-wrap:anywhere}
+.u-compare-selector{padding:12px 13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #edf1f7}
+.u-compare-selector>span{flex-shrink:0;font-size:16px!important;color:#91a2b9}
+.u-compare-selector>select{flex:1;min-width:0;padding:6px 8px;border:1px solid #dfe8f4;border-radius:4px;color:#526f94;background:#f8fbff;font-size:16px!important;line-height:20px}
+.u-compare-column-head,.u-compare-line{display:grid;grid-template-columns:68px minmax(0,1fr) minmax(0,1fr)}
+.u-compare-column-head{background:#f4f7fc;color:#8095b0;font-size:16px!important;line-height:20px}
+.u-compare-column-head>*{padding:9px 10px;font-weight:500}
+.u-compare-column-head>b:last-child{background:#edf4ff;color:#5381bb}
+.u-compare-line{font-size:16px!important;line-height:20px;border-top:1px solid #edf1f7}
+.u-compare-line>*{padding:11px 10px;min-width:0;overflow-wrap:anywhere}
+.u-compare-line>.u-compare-label{color:#8fa1b9;font-size:16px!important}
+.u-compare-line>div{border-left:1px solid #edf1f7}
+.u-compare-line b{display:block;font-size:16px!important;font-weight:500;color:#506d92}
+.u-compare-line p{margin:4px 0 0;font-size:16px!important;line-height:19px;color:#94a4b9}
+.u-compare-line small{display:inline-block;margin-top:4px;font-size:16px!important;color:#a7b3c3}
+.u-compare-line.has-change>div:last-child{background:#fffaf0}
+.u-change-mark{display:inline-block;padding:0 4px;border-radius:3px;font-size:16px!important;line-height:16px;background:#fff0d5;color:#bf924d;margin-bottom:4px}
+.u-compare-payment{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-top:1px solid #e7edf6;background:#f9fbfe;font-size:16px!important;color:#91a2b9}
+.u-compare-payment>b{font-size:16px!important;font-weight:500;color:#6a85a7}
+.u-compare-payment>b.increase{color:#249d76}.u-compare-payment>b.decrease{color:#df5a60}
+.u-compare-reason{padding:12px 13px 0;font-size:16px!important;color:#7690b0;line-height:21px}
+.u-compare-reason b{font-size:16px!important;font-weight:500;color:#667f9f}
+.u-compare-reason p{margin:4px 0 0}
+.u-compare-action{display:flex;justify-content:flex-end;padding:12px 13px}
+.u-compare-action>button{display:flex;align-items:center;gap:4px;border:1px solid #cadef8;border-radius:4px;background:#f0f6ff;color:#387dcb;padding:7px 10px;font-size:16px!important;line-height:18px}
+.u-comparison-empty{padding:18px;color:#9caabc;text-align:center;font-size:16px!important;line-height:21px}
+@media(max-width:390px){.u-compare-column-head,.u-compare-line{grid-template-columns:57px minmax(0,1fr) minmax(0,1fr)}.u-compare-line>*{padding-left:7px;padding-right:7px}}
+.u-code-source-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.u-code-source-heading small{font-size:16px!important;line-height:20px;background:#edf5ff;color:#5484bd;padding:1px 6px;border-radius:4px;font-weight:400}
+.u-group-card .u-group-meta>div{flex-direction:row;align-items:baseline;gap:7px;flex-wrap:nowrap}
+.u-group-card .u-group-meta>div>span{white-space:nowrap;line-height:22px}
+.u-group-card .u-group-meta>div>span:after{content:'：'}
+.u-group-card .u-group-meta>div>b{font-size:16px!important;line-height:22px;white-space:nowrap}
+/* Isolated grouping/settlement trial for Chen Yulan (DEMO002). */
+.pilot-patient-header{padding:12px 18px;background:#fff;flex-shrink:0;border-bottom:1px solid #edf1f6}
+.pilot-patient-row{display:flex;align-items:center;gap:9px;min-height:24px}
+.pilot-patient-row>b{font-size:16px!important;color:#304962;flex-shrink:0}
+.pilot-patient-row>span{font-size:16px!important;line-height:20px;color:#93a2b6;min-width:0;flex:1}
+.pilot-patient-row>button{display:flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;color:#7f96b3;font-size:16px!important;flex-shrink:0}
+.pilot-patient-row .van-icon{font-size:16px!important}
+.pilot-patient-header .u-patient-actions{margin-top:9px}
+.pilot-patient-header .u-patient-actions>button{height:31px;font-size:16px!important}
+.pilot-patient-extra{display:flex;flex-wrap:wrap;gap:4px 12px;padding-top:8px;font-size:16px!important;color:#8fa0b6;line-height:20px}
+.pilot-patient-extra>span:first-child{width:100%}
+.pilot-patient-extra em{font-style:normal;border-radius:3px;padding:1px 4px;background:#fff0ee;color:#e06b61}
+.pilot-patient-extra small{margin-left:auto;font-size:16px!important}
+.pilot-workspace{min-width:0}
+.pilot-overview{border:1px solid #dce6f4;border-radius:9px;background:#fff;overflow:hidden;box-shadow:0 2px 8px #315a9205}
+.pilot-overview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px 8px;font-size:16px!important;line-height:19px;color:#8298b6}
+.pilot-region{font-size:16px!important;padding:0 6px;border-radius:10px;border:1px solid #e1eaf7;white-space:nowrap}
+.pilot-overview-identity{display:flex;gap:9px;align-items:flex-start;padding:0 13px 12px}
+.pilot-overview-identity>span{font-size:16px!important;color:#6684aa;background:#eef4fd;border-radius:4px;padding:2px 5px;line-height:19px;max-width:37%;overflow-wrap:anywhere;flex-shrink:0}
+.pilot-overview-identity>b{font-size:16px!important;line-height:23px;color:#334f72;font-weight:600;overflow-wrap:break-word;flex:1;min-width:0}
+.pilot-overview-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;background:#f5f8fd;border-top:1px solid #e9eff7;padding:11px 8px}
+.pilot-overview-metrics>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:0 7px}
+.pilot-overview-metrics>div+div{border-left:1px solid #e1e8f3}
+.pilot-overview-metrics span{font-size:16px!important;line-height:18px;color:#94a4ba;white-space:nowrap}
+.pilot-overview-metrics b{font-size:16px!important;font-weight:500;line-height:24px;color:#59799f;white-space:nowrap;letter-spacing:-.4px}
+.pilot-tone-loss .pilot-overview-metrics>div:first-child>b,.pilot-tone-loss .pilot-overview-metrics>div:last-child>b{color:#d95e65}
+.pilot-tone-profit .pilot-overview-metrics>div:first-child>b,.pilot-tone-profit .pilot-overview-metrics>div:last-child>b{color:#249d76}
+.pilot-tone-balanced .pilot-overview-metrics>div:first-child>b,.pilot-tone-balanced .pilot-overview-metrics>div:last-child>b{color:#5f7d9f}
+.pilot-no-result{padding:3px 13px 12px;font-size:16px!important;color:#8d9fb6}
+.pilot-detail-nav{position:sticky;top:-14px;z-index:4;display:flex;gap:3px;padding:12px 0;background:#f7f9fc}
+.pilot-detail-nav>button{flex:1;border:1px solid transparent;border-radius:5px;background:transparent;color:#8c9cb2;font-size:16px!important;line-height:21px;padding:7px 2px}
+.pilot-detail-nav>button.active{background:#fff;border-color:#e1e9f5;box-shadow:0 1px 4px #315a9207;color:#347aca}
+.pilot-detail-panel>.u-result-card{margin:0;background:#fff;border:1px solid #dce6f3;border-radius:9px;overflow:hidden}
+.pilot-detail-panel .u-scheme-comparison{margin-bottom:0}
+.pilot-finance .u-kv{padding:11px 13px}
+.pilot-group-facts{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #edf1f7;background:#fafcff;padding:12px 13px}
+.pilot-group-facts>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pilot-group-facts span{font-size:16px!important;color:#97a7bc;line-height:18px}
+.pilot-group-facts b{font-size:16px!important;color:#6986aa;font-weight:400;line-height:21px}
+.pilot-group-facts small{font-size:16px!important;color:#a1afc1;white-space:nowrap}
+@media(max-width:390px){.pilot-overview-metrics b{font-size:16px!important}.pilot-patient-header{padding-left:12px;padding-right:12px}.pilot-overview-metrics>div{padding-left:4px;padding-right:4px}}
+/* Result hierarchy is scoped to the DEMO002 pilot; patient information stays original. */
+.pilot-workspace .pilot-overview{border:1px solid #315b95;border-radius:11px;background:linear-gradient(115deg,#284f88,#3b70b7);box-shadow:0 6px 16px #244c8821}
+.pilot-workspace .pilot-overview-top{padding:13px 15px 9px;color:#d7e6fb;font-size:16px!important;line-height:20px}
+.pilot-workspace .pilot-region{border-color:#ffffff35;background:#ffffff0f;color:#dceafd;padding:1px 7px;font-size:16px!important}
+.pilot-workspace .pilot-overview-identity{padding:0 15px 17px;gap:10px}
+.pilot-workspace .pilot-overview-identity>span{padding:2px 5px;background:#ffffff14;border:1px solid #ffffff36;border-radius:4px;color:#d7e6ff;font-size:16px!important;line-height:19px}
+.pilot-workspace .pilot-overview-identity>b{font-size:17px!important;line-height:26px;color:#fff;font-weight:600;letter-spacing:.2px}
+.pilot-workspace .pilot-overview-metrics{padding:14px 7px;background:#fff;border-top:0}
+.pilot-workspace .pilot-overview-metrics>div{gap:7px;padding-left:8px;padding-right:8px}
+.pilot-workspace .pilot-overview-metrics span{color:#94a5bd;font-size:16px!important;line-height:18px}
+.pilot-workspace .pilot-overview-metrics b{font-size:17px!important;line-height:27px;font-weight:500;color:#526e91}
+.pilot-workspace .pilot-overview-metrics>div:first-child>b{font-size:21px!important;font-weight:600;letter-spacing:-.6px}
+.pilot-workspace .pilot-overview-metrics>div+div{border-left:1px solid #e7edf5}
+.pilot-workspace .pilot-tone-loss .pilot-overview-metrics>div:first-child>b,.pilot-workspace .pilot-tone-loss .pilot-overview-metrics>div:last-child>b{color:#d95e65}
+.pilot-workspace .pilot-tone-profit .pilot-overview-metrics>div:first-child>b,.pilot-workspace .pilot-tone-profit .pilot-overview-metrics>div:last-child>b{color:#249d76}
+.pilot-workspace .pilot-detail-nav{top:0;gap:4px;padding:4px;margin:15px 0;background:#e8eef7;border:1px solid #e1e8f3;border-radius:8px;box-shadow:0 2px 5px #315a9205}
+.pilot-workspace .pilot-detail-nav>button{padding:8px 2px;border-radius:5px;border:0;color:#7b8fa9;font-size:16px!important;font-weight:500;line-height:21px}
+.pilot-workspace .pilot-detail-nav>button.active{background:#fff;color:#326fb7;box-shadow:0 2px 5px #25487916}
+.pilot-workspace .pilot-detail-panel>.u-result-card{border-color:#e0e7f1;border-radius:9px;box-shadow:0 3px 9px #315a9206}
+.pilot-workspace .u-result-card-header{background:#f0f4fa;border-bottom:1px solid #e4ebf5;min-height:43px;padding:10px 13px}
+.pilot-workspace .u-result-card-header h3{font-size:16px!important;font-weight:600;color:#4b6688}
+.pilot-workspace .pilot-finance .u-kv{padding:12px 13px;border-bottom:1px solid #f0f3f8}
+.pilot-workspace .pilot-group-facts{background:#f8faff;border-top:0;padding:13px}
+.pilot-workspace .u-path-card-body{background:#fff;padding:10px}
+.pilot-workspace .u-path-card .van-cell{background:#fff}
+@media(max-width:390px){.pilot-workspace .pilot-overview-metrics b{font-size:16px!important}.pilot-workspace .pilot-overview-metrics>div:first-child>b{font-size:18px!important}}
+/* User-requested compact demographics, with update time anchored to the second row. */
+.u-case-header .patient-details{width:100%;flex:1;min-width:0}
+.u-case-header .patient-name .u-critical-inline{display:inline-flex;align-items:center;margin:0;padding:0 5px;border-radius:3px;background:#fff0ee;color:#e65b53;font-size:16px!important;line-height:22px;font-weight:500}
+.u-case-header .patient-details .u-patient-second-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 10px;margin-top:7px}
+.u-case-header .u-meta-fields{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;min-width:0;font-size:16px!important;line-height:22px}
+.u-case-header .u-meta-fields>span{margin:0;font-size:16px!important;line-height:22px;color:#909aa7;white-space:nowrap}
+.u-case-header .u-patient-second-line>.u-updated-time{display:inline-block;margin:0;padding:0;font-size:16px!important;line-height:22px;color:#98a6b8;white-space:nowrap}
+/* The pilot uses the same light palette as adjacent result cards. */
+.pilot-workspace .pilot-overview{border:1px solid #dce6f3;background:#fff;border-radius:9px;box-shadow:0 3px 9px #315a9206}
+.pilot-workspace .pilot-overview-top{background:#f0f4fa;border-bottom:1px solid #e4ebf5;padding:11px 13px;color:#4b6688;font-size:16px!important;font-weight:600;line-height:22px}
+.pilot-workspace .pilot-region{background:#fff;border-color:#dfe8f4;color:#8b9db5;font-size:16px!important;font-weight:400}
+.pilot-workspace .pilot-overview-identity{background:#fff;padding:14px 13px;gap:10px}
+.pilot-workspace .pilot-overview-identity>span{border:1px solid #dbe7f7;background:#edf4fe;color:#6988b0;font-size:16px!important;font-weight:500;line-height:21px}
+.pilot-workspace .pilot-overview-identity>b{color:#334f72;font-size:16px!important;line-height:25px;font-weight:600;letter-spacing:0}
+.pilot-workspace .pilot-overview-metrics{background:#f8faff;border-top:1px solid #e8eef7;padding-top:12px;padding-bottom:12px}
+.u-case-header .patient-details .patient-name>.u-updated-time{margin-left:auto;padding:0;font-size:16px!important;line-height:22px;font-weight:400;color:#98a6b8;white-space:nowrap}
+.u-case-header .patient-details .u-patient-second-line{display:block}
+/* Tab content hierarchy: section bands, inset groups, and clear reading order. */
+.u-content{background:#f1f4f8;padding-top:16px}
+.u-content .u-code-source-heading{margin:0 0 12px;padding:0 2px;color:#3e526d;font-size:16px!important;font-weight:600;line-height:24px}
+.u-content .u-clinical-block{border-color:#dce4ef;border-radius:10px;margin-bottom:18px;box-shadow:0 3px 9px #30466308}
+.u-content .u-clinical-title{height:46px;padding:0 13px;background:#eaf0f9;border-bottom:1px solid #dce5f1;gap:8px;font-size:16px!important}
+.u-content .u-clinical-title b{font-weight:600;color:#304b70}
+.u-content .u-clinical-title small{margin-left:2px;color:#7588a3;font-size:16px!important}
+.u-content .u-clinical-symbol{width:26px;height:26px;background:#6589c6;border-radius:6px;font-size:16px!important}
+.u-content .u-clinical-body{padding:4px 12px 12px;background:#f8fafc}
+.u-content .u-clinical-section{margin-top:7px}
+.u-content .u-clinical-section+.u-clinical-section{margin-top:17px}
+.u-content .u-clinical-section-title{background:transparent;min-height:35px;padding:3px 1px 9px;gap:7px;color:#425873;font-size:16px!important;font-weight:600}
+.u-content .u-clinical-section-title>i:not(.van-icon){width:5px;height:16px;border-radius:3px}
+.u-content .u-clinical-section-title>em{background:#e0e6ee;margin-left:3px}
+.u-content .u-clinical-items{padding:0 12px;background:#fff;border:1px solid #e1e7f0;border-radius:7px}
+.u-content .u-clinical-item{padding:13px 1px;min-height:72px;border-bottom-color:#edf0f5}
+.u-content .u-clinical-code b{font-size:16px!important;font-weight:500;color:#72839b;line-height:20px}
+.u-content .u-clinical-item-text p{font-size:16px!important;line-height:24px;font-weight:600;color:#304661;margin-top:3px}
+.u-content .u-clinical-empty{background:transparent;font-size:16px!important;color:#9da8b7;padding:10px 0}
+.u-content .u-coding-relationship{border-color:#dde5ef;padding:15px;border-radius:9px;box-shadow:0 2px 6px #30466305}
+.u-content>.u-result-card{margin-bottom:18px;border-color:#dce4ef;box-shadow:0 3px 9px #30466308}
+.u-content .u-result-card-header,.u-content .u-group-card .u-section-heading{background:#edf2f8;border-bottom:1px solid #dfe7f1;min-height:45px;padding:11px 15px}
+.u-content .u-result-card-header h3,.u-content .u-group-card .u-section-heading h3{font-size:16px!important;line-height:24px;color:#344d6d;font-weight:600}
+.u-content .u-group-card{background:#fff}
+.u-content .u-group-card .u-group-identity{padding:19px 15px}
+.u-content .u-finance-card .u-finance{border:0;border-radius:0}
+.u-content .u-finance-card .u-kv:not(.u-payment-summary){padding:11px 15px;border-bottom:1px solid #f0f3f7}
+.u-content .u-finance-card .u-kv:last-child{border-bottom:0;background:#fafbfd}
+.u-content .u-path-card-body{padding:12px;background:#f8fafc}
+.u-content .u-path-card .van-collapse-item{border-color:#e2e8f0;background:#fff;border-radius:7px;margin-bottom:9px}
+.u-content .u-path-card .van-cell{background:#fff;padding:12px}
+.u-content .u-path-card .van-collapse-item__content{background:#f8fafc;padding:12px 14px;border-top:1px solid #edf1f6;line-height:23px;color:#7d8da3}
+.u-content>.u-rule-card{padding:0;border-color:#dce4ef;border-radius:10px;margin-bottom:18px;box-shadow:0 3px 9px #30466308}
+.u-content .u-rule-header{padding:13px;background:#edf2f8;border-bottom:1px solid #e0e7f0}
+.u-content .u-rule-header h3{font-size:16px!important;font-weight:600;color:#344d6d}
+.u-content .u-rule-number{background:#fff;color:#7690af;font-weight:600}
+.u-content .u-rule-condition{padding:12px 14px 0;color:#7c8da5}
+.u-content .u-rule-facts{margin:12px 14px 0;padding:13px;background:#f5f7fa;border:1px solid #e9edf3;border-radius:7px}
+.u-content .u-rule-facts b{font-size:17px!important;color:#3f5877;font-weight:600;line-height:25px}
+.u-content .u-rule-formula{margin:10px 14px 13px}
+.u-content .u-rule-evidence-heading{padding:11px 14px;background:#fafbfd;border-top:1px solid #e7ecf3;color:#586f8b;font-weight:500}
+.u-content .u-rule-card .u-pack-records{margin:0;padding:13px 15px 4px 26px;background:#fff}
+.u-content .u-special-summary{border-radius:9px;padding:14px}
+.u-content .u-special-summary>div>b{font-size:16px!important;font-weight:600}
+.u-content .u-special-or{margin:10px 2px 17px}
+.u-content .pilot-detail-nav{background:#e5ebf3}
+.u-content .pilot-overview-top{background:#edf2f8}
+/* DEMO002: secondary navigation is visibly attached to its detail panel. */
+.u-content .pilot-workspace .pilot-detail-nav{position:sticky;top:0;z-index:4;margin:16px 0 0;padding:5px 5px 0;gap:4px;background:#e7edf5;border:1px solid #d8e2ee;border-bottom:0;border-radius:9px 9px 0 0;box-shadow:none}
+.u-content .pilot-workspace .pilot-detail-nav>button{position:relative;min-height:42px;margin:0;padding:9px 3px 11px;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:transparent;color:#7c8fa8;font-size:16px!important;font-weight:500;line-height:22px;box-shadow:none}
+.u-content .pilot-workspace .pilot-detail-nav>button.active{background:#fff;border-color:#d8e2ee;color:#2f70bb;font-weight:600;box-shadow:0 -2px 5px #30466305}
+.u-content .pilot-workspace .pilot-detail-nav>button.active:before{content:'';position:absolute;top:0;left:13px;right:13px;height:3px;border-radius:0 0 3px 3px;background:#548bd2}
+.u-content .pilot-workspace .pilot-detail-nav>button.active:after{content:'';position:absolute;left:0;right:0;height:2px;bottom:-1px;background:#fff;z-index:1}
+.u-content .pilot-workspace .pilot-detail-panel{background:#fff;border:1px solid #d8e2ee;border-top:0;border-radius:0 0 9px 9px;padding:13px 11px 11px;box-shadow:0 3px 9px #30466308}
+.u-content .pilot-workspace .pilot-detail-panel>.u-result-card{border-color:#e5ebf2;border-radius:6px;box-shadow:none}
+.u-content .pilot-workspace .pilot-detail-panel .u-result-card-header{background:#f7f9fc;min-height:40px;padding:9px 12px}
+.u-content .pilot-workspace .pilot-detail-panel .u-result-card-header h3{font-size:16px!important;color:#5c718d}
+.u-scheme-pair .u-scheme-code-line{display:flex;align-items:center;flex-wrap:wrap;gap:5px;line-height:22px}
+.u-scheme-pair .u-scheme-role-tag{display:inline-flex;align-items:center;padding:0 4px;border-radius:3px;background:#edf4ff;color:#5186c6;font-size:16px!important;line-height:18px;font-weight:400;white-space:nowrap}
+.u-scheme-pair .u-scheme-code-line>b{font-size:16px!important;color:#466487;font-weight:600}
+.u-scheme-pair .u-scheme-field p{margin-top:5px}
+.u-scheme-list .u-scheme-card[role="button"]{cursor:pointer;transition:border-color .15s,background-color .15s}
+.u-scheme-list .u-scheme-card[role="button"]:hover{border-color:#abc7eb;background:#fbfdff}
+.u-scheme-list .u-scheme-card[role="button"]:focus-visible{outline:2px solid #548bd2;outline-offset:2px}
+.u-scheme-list .u-scheme-card[role="button"]:active{background:#f0f5fc;border-color:#7ca6db}
+.pilot-differences{padding:12px}
+.pilot-differences-heading{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#354f71;font-size:16px!important;font-weight:600}
+.pilot-differences-heading>span{font-size:16px!important;background:#eaf2ff;color:#5486c6;padding:1px 6px;border-radius:4px;font-weight:400}
+.pilot-difference-item{margin-bottom:12px;border:1px solid #dce6f3;border-radius:7px;overflow:hidden;background:#fff}
+.pilot-difference-title{background:#edf3fb;border-bottom:1px solid #e1e9f3;padding:8px 10px;color:#466385;font-size:16px!important;font-weight:600}
+.pilot-difference-pair{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);padding:12px 10px;gap:5px;align-items:start}
+.pilot-difference-pair>div{min-width:0}
+.pilot-difference-pair small{display:block;font-size:16px!important;line-height:19px;color:#8a9ab0;margin-bottom:7px}
+.pilot-difference-pair b{display:block;font-size:16px!important;line-height:22px;color:#6f8097;font-weight:500;overflow-wrap:anywhere}
+.pilot-difference-pair p{font-size:16px!important;line-height:22px;margin:4px 0 0;color:#71839b;overflow-wrap:anywhere}
+.pilot-difference-pair>div:last-child{border-left:2px solid #83a7d9;padding-left:10px}
+.pilot-difference-pair>div:last-child b,.pilot-difference-pair>div:last-child p{color:#345c91;font-weight:600}
+.pilot-difference-arrow{color:#99aec8;font-size:17px!important;padding-top:26px;text-align:center}
+.pilot-unchanged{border-top:1px solid #e7edf5;margin-top:15px;padding-top:11px}
+.pilot-unchanged summary{cursor:pointer;color:#8a9aaf;font-size:16px!important;line-height:24px;margin-bottom:10px}
+.pilot-unchanged summary>span{margin-left:5px}
+.pilot-unchanged .pilot-difference-title{background:#f5f7fa;color:#7b8da5}
+.pilot-unchanged .pilot-difference-pair>div:last-child{border:0}
+.pilot-unchanged .pilot-difference-pair>div:last-child b,.pilot-unchanged .pilot-difference-pair>div:last-child p{color:#71839b;font-weight:400}
+.u-scheme-title .u-scheme-confidence{font-size:16px!important;color:#6789b3;background:#eff5fc;padding:2px 7px;border-radius:4px;line-height:20px;font-weight:500}
+.u-fee-impact{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 13px;background:#eef3fa;border-bottom:1px solid #e1e8f2;color:#647f9f}
+.u-fee-impact>span{font-size:16px!important;line-height:21px}
+.u-fee-impact>b{font-size:23px!important;line-height:30px;white-space:nowrap}
+.u-fee-impact.impact-increase{background:#edf8f3;color:#249773;border-bottom-color:#d9eee4}
+.u-fee-impact.impact-decrease{background:#fff2f2;color:#d65d66;border-bottom-color:#f4dfe1}
+.u-fee-table-head,.u-fee-table-row{display:grid;grid-template-columns:78px minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.u-fee-table-head>*{padding:11px 9px;color:#8899af;font-size:16px!important;line-height:20px;font-weight:400}
+.u-fee-table-head>b:last-child{background:#f1f6fd;color:#4975ac}
+.u-fee-table-row{border-top:1px solid #eaf0f6}
+.u-fee-table-row>*{padding:13px 9px;min-width:0;line-height:23px}
+.u-fee-table-row>span{color:#7f91a9;font-size:16px!important}
+.u-fee-table-row>b{font-size:16px!important;color:#63768f;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.u-fee-table-row>b:last-child{color:#345d91;background:#f7faff;border-left:1px solid #e5edf7;font-weight:600}
+.u-fee-table-row.fee-row-balance>b{font-size:17px!important}
+.u-fee-shared-cost{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e6edf5;padding:11px 13px;background:#fafbfd;color:#93a1b4;font-size:16px!important;line-height:20px}
+.u-fee-shared-cost>b{color:#7d8da4;font-weight:400}
+.u-fee-code-changes{padding:12px 13px;border-top:1px solid #e6edf5}
+.u-fee-code-changes>div+div{margin-top:9px}
+.u-fee-code-changes span{font-size:16px!important;color:#8b9bb1}
+.u-fee-code-changes p{margin:4px 0 0;color:#8b9bb1;font-size:16px!important;line-height:21px}
+.u-fee-code-changes i{font-style:normal;padding:0 7px;color:#8ca5c6}
+.u-fee-code-changes b{font-weight:500;color:#587ba8}
+/* One reading order: select the alternative, inspect its change, compare amounts. */
+.pilot-workspace .u-scheme-comparison>.u-result-card-header{display:none}
+.u-scheme-comparison .u-compare-selector{padding:13px 12px;border-bottom:1px solid #e7ecf3;align-items:center}
+.u-scheme-comparison .u-compare-selector>select{background:#fff;padding:7px 8px;font-size:16px!important}
+.u-fee-adjustments{padding:12px;border-bottom:1px solid #e7ecf3;background:#fff}
+.u-fee-adjustments>div{display:flex;gap:10px;align-items:start}
+.u-fee-adjustments>div+div{margin-top:12px}
+.u-fee-adjustments>div>span{font-size:16px!important;line-height:22px;color:#8b9aaf;white-space:nowrap}
+.u-fee-adjustments>div>div{flex:1;min-width:0}
+.u-fee-adjustments p{margin:0;font-size:16px!important;line-height:22px;color:#4a6383;overflow-wrap:anywhere}
+.u-fee-adjustments p+p{margin-top:4px}
+.u-fee-adjustments p>small{display:inline-block;min-width:52px;margin-right:6px;color:#99a5b5;font-size:16px!important}
+.u-fee-clean-table{padding:0 12px;background:#fff}
+.u-fee-clean-table .u-fee-table-head{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)}
+.u-fee-clean-table .u-fee-table-head>*{background:transparent!important;text-align:right;padding:12px 0 9px;font-size:16px!important;color:#8797ad}
+.u-fee-clean-table .u-fee-table-row{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr);border-top:1px solid #edf0f5}
+.u-fee-clean-table .u-fee-table-row>*{padding:13px 0}
+.u-fee-clean-table .u-fee-table-row>span{font-size:16px!important;color:#7b8da5}
+.u-fee-clean-table .u-fee-table-row>b{background:transparent!important;border:0!important;font-size:16px!important;font-weight:400;color:#5b708e}
+.u-fee-clean-table .u-fee-table-row>b:last-child{color:#354f72;font-weight:500}
+.u-fee-clean-table .fee-row-balance>b{font-size:16px!important;font-weight:600}
+.u-fee-final-delta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid #dfe7f1;color:#6c819e;font-size:16px!important}
+.u-fee-final-delta>b{display:flex;align-items:center;gap:8px;font-size:17px!important;font-weight:600}
+.u-fee-final-delta small{font-size:16px!important;font-weight:400;color:#96a3b4}
+.u-fee-final-delta.delta-increase>b{color:#269a75}.u-fee-final-delta.delta-decrease>b{color:#d65d66}
+.u-fee-common-cost{padding:10px 12px;background:#fafbfd;border-top:1px solid #edf0f5;text-align:right;font-size:16px!important;color:#9aa6b6;line-height:20px}
+.u-compare-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;border:1px solid #dce6f3;background:#fff;padding:8px 10px;border-radius:5px;color:#5276a1;font-size:16px!important;text-align:left;line-height:21px;cursor:pointer}
+.u-compare-picker>.van-icon{color:#91a5bf;font-size:16px!important;flex-shrink:0}
+.u-scheme-result>b>small{font-size:16px!important;font-weight:400;color:#91a2b8}
+/* Recommendation chooser: title, clinical content, settlement footer. */
+.u-scheme-popup .u-scheme-header{background:#fff;border-bottom:1px solid #e1e7f0;padding:16px}
+.u-scheme-popup .u-scheme-header h3{font-size:17px!important;font-weight:600;color:#304c70}
+.u-scheme-popup .u-scheme-list{background:#f0f3f8;padding:14px 12px}
+.u-scheme-popup .u-scheme-card{padding:0;overflow:hidden;border:1px solid #dce5f0;border-radius:10px;background:#fff;margin-bottom:14px;box-shadow:0 3px 8px #30466308}
+.u-scheme-popup .u-scheme-title{margin:0;padding:11px 13px;background:#eaf0f8;border-bottom:1px solid #dfe7f1;min-height:23px}
+.u-scheme-popup .u-scheme-title>b{font-size:16px!important;font-weight:600;color:#405f86}
+.u-scheme-popup .u-scheme-title .u-scheme-confidence{background:#fff;border:1px solid #dce6f3;color:#6c89ad;font-size:16px!important;padding:0 6px;line-height:20px}
+.u-scheme-popup .u-scheme-pair{padding:15px 13px;gap:15px;background:#fff}
+.u-scheme-popup .u-scheme-pair .u-scheme-field{padding:0;gap:0}
+.u-scheme-popup .u-scheme-pair .u-scheme-field+.u-scheme-field{border-left:1px solid #e8edf4;padding-left:13px}
+.u-scheme-popup .u-scheme-code-line>b{font-size:16px!important;color:#7d8fa6;font-weight:500}
+.u-scheme-popup .u-scheme-pair .u-scheme-role-tag{font-size:16px!important;line-height:17px;background:#eff4fa;color:#7b96b8}
+.u-scheme-popup .u-scheme-pair .u-scheme-field p{margin:7px 0 0;font-size:16px!important;line-height:23px;font-weight:600;color:#344f70}
+.u-scheme-popup .u-scheme-result{margin:0;padding:11px 13px;border-top:1px solid #e5ebf3;background:#f7f9fc;align-items:center;gap:10px}
+.u-scheme-popup .u-scheme-result>span{color:#8194ad;font-size:16px!important}
+.u-scheme-popup .u-scheme-result>b{font-size:17px!important;font-weight:600;color:#4377b8;white-space:nowrap}
+.u-scheme-popup .u-scheme-result>b>small{display:inline-block;margin-right:4px;font-size:16px!important;font-weight:400;color:#90a1b7}
+.u-scheme-popup .u-scheme-card.is-selected{border-color:#7fa5d7;box-shadow:0 0 0 1px #7fa5d7,0 3px 8px #30466308}
+.u-scheme-popup .u-scheme-card.is-selected .u-scheme-title{background:#e2edfc}
+.u-scheme-popup .u-scheme-card.is-selected .u-scheme-title>b:after{content:'当前对比';display:inline-block;margin-left:8px;font-size:16px!important;font-weight:400;line-height:18px;padding:0 5px;border-radius:3px;background:#fff;color:#4a80c4}
+.u-content .u-scheme-comparison .u-compare-selector{background:#f4f7fb}
+.u-content .u-fee-adjustments{padding:14px 13px;background:#fff}
+.u-content .u-fee-adjustments p:first-child{color:#98a5b6}
+.u-content .u-fee-adjustments p+p{color:#385b89;font-weight:500}
+.u-content .u-fee-final-delta{background:#f1f5fb;margin:0 -12px;padding:13px 12px;border-top:1px solid #dce5f2}
+.u-content .u-fee-final-delta.delta-increase{background:#eef8f3}
+.u-content .u-fee-final-delta.delta-decrease{background:#fff3f3}
+.u-fee-clean-table .u-fee-table-row>b{font-size:16px!important;line-height:21px;padding-left:8px}
+.u-fee-clean-table .u-fee-table-row>b>small{display:block;text-align:left;font-weight:400;font-size:16px!important;line-height:20px;color:#8a9ab0;margin-top:5px}
+.u-fee-clean-table .fee-row-diagnosis>b,.u-fee-clean-table .fee-row-operation>b,.u-fee-clean-table .fee-row-group>b{text-align:left}
+.u-fee-clean-table .fee-row-payment{border-top:2px solid #dce5f1;background:#f8fafd}
+.u-fee-clean-table .fee-row-payment>*,.u-fee-clean-table .fee-row-balance>*{padding-top:15px;padding-bottom:15px}
+.u-fee-clean-table .fee-row-balance>b{font-size:17px!important;font-weight:600}
+.u-fee-clean-table .fee-has-change>b:last-child{color:#326caf;border-left:2px solid #a4bee0!important}
+.u-fee-clean-table .fee-has-change>b:last-child>small{color:#6389b8}
+/* Comparison: restrained two-column layout with a separate finance section. */
+.u-content .pilot-workspace .pilot-detail-panel:has(.u-scheme-comparison){padding:0;background:#fff}
+.u-content .pilot-workspace .pilot-detail-panel>.u-scheme-comparison{border:0;border-radius:0 0 9px 9px}
+.u-content .u-scheme-comparison .u-compare-selector{padding:15px 16px;background:#fff;border-bottom:1px solid #edf1f5;gap:12px}
+.u-content .u-scheme-comparison .u-compare-selector>span{font-size:16px!important;color:#74859c}
+.u-content .u-scheme-comparison .u-compare-picker{background:#f5f7fa;border:0;min-height:23px;padding:9px 11px;border-radius:6px;color:#456589}
+.u-content .u-fee-clean-table{padding:0 16px}
+.u-content .u-fee-clean-table .u-fee-table-head{grid-template-columns:66px minmax(0,1fr) minmax(0,1fr);margin-top:3px}
+.u-content .u-fee-clean-table .u-fee-table-head>*{text-align:left;padding:14px 0 11px;font-size:16px!important;color:#8998aa}
+.u-content .u-fee-clean-table .u-fee-table-head>b{padding-left:12px;color:#58718f;font-weight:500}
+.u-content .u-fee-clean-table .u-fee-table-head>b:last-child{color:#3f6eaa}
+.u-content .u-fee-clean-table .u-fee-table-row{grid-template-columns:66px minmax(0,1fr) minmax(0,1fr);background:#fff;border-top:1px solid #f0f3f6}
+.u-content .u-fee-clean-table .u-fee-table-row>*{padding-top:15px;padding-bottom:15px}
+.u-content .u-fee-clean-table .u-fee-table-row>span{font-size:16px!important;line-height:21px;color:#93a0b0;align-self:start}
+.u-content .u-fee-clean-table .u-fee-table-row>b{padding-left:12px;padding-right:8px;border:0!important;font-size:16px!important;line-height:22px;text-align:left;font-weight:500;color:#667a94;background:none!important}
+.u-content .u-fee-clean-table .u-fee-table-row>b:last-child{border-left:1px solid #edf1f6!important;color:#3e5675;padding-left:14px;padding-right:0}
+.u-content .u-fee-clean-table .u-fee-table-row>b>small{font-size:16px!important;line-height:20px;font-weight:400;color:#98a5b6;margin-top:4px}
+.u-content .u-fee-clean-table .fee-row-group>b>small{color:#8394a9}
+.u-content .u-fee-clean-table .fee-row-payment{margin-top:10px;border-top:1px solid #dce5ef;position:relative}
+.u-content .u-fee-clean-table .fee-row-payment>*{padding-top:21px}
+.u-content .u-fee-clean-table .fee-row-payment>b{font-size:17px!important;font-weight:600;letter-spacing:-.3px}
+.u-content .u-fee-clean-table .fee-row-ratio>*,.u-content .u-fee-clean-table .fee-row-type>*{padding-top:10px;padding-bottom:10px}
+.u-content .u-fee-clean-table .fee-row-type>b{font-size:16px!important;font-weight:400}
+.u-content .u-fee-clean-table .fee-row-balance{border-top:0;background:#f5f8fc;margin:7px -8px 0;padding:0 8px;border-radius:7px}
+.u-content .u-fee-clean-table .fee-row-balance>b{font-size:18px!important;font-weight:600;color:#526d90;line-height:27px}
+.u-content .u-fee-clean-table .fee-row-balance>b:last-child{border:0!important;color:#345c8c}
+.u-content .u-fee-clean-table .fee-has-change>b:last-child{border-left:1px solid #dce6f3!important;color:#376ba8}
+.u-content .u-fee-clean-table .fee-has-change>b:last-child>small{color:#6384ac}
+.u-content .u-fee-clean-table .u-fee-final-delta{margin:0;padding:12px 0;background:#fff;border-top:0;font-size:16px!important;color:#94a1b1}
+.u-content .u-fee-clean-table .u-fee-final-delta>b{font-size:16px!important;font-weight:500;color:#7187a2}
+.u-content .u-fee-clean-table .u-fee-final-delta.delta-increase>b{color:#269a75}
+.u-content .u-fee-clean-table .u-fee-final-delta.delta-decrease>b{color:#d65d66}
+.u-content .u-fee-common-cost{background:#fff;margin:0 16px;padding:10px 0 13px;border-top:1px solid #edf1f6;color:#a2adbb;font-size:16px!important}
+.u-content .u-all-schemes{margin:0 0 16px;min-width:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+.u-content .pilot-workspace .pilot-detail-panel:has(.u-all-schemes){padding:12px;background:#f1f4f8}
+.u-scheme-sortbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:16px!important;color:#8a9aaf;flex-wrap:wrap}
+.u-scheme-sortbar>div{display:flex;align-items:center;gap:3px}
+.u-scheme-sortbar button{border:0;background:transparent;border-radius:4px;padding:6px;color:#8a9aaf;font-size:16px!important;line-height:20px;cursor:pointer}
+.u-scheme-sortbar button.active{background:#fff;color:#3975bb;font-weight:600;box-shadow:0 1px 3px #30466308}
+.u-scheme-sortbar .u-sort-direction{margin-left:3px;display:flex;align-items:center;gap:3px}
+.u-all-scheme-card{border:1px solid #dce5ef;border-radius:9px;overflow:hidden;background:#fff;margin-bottom:14px;box-shadow:0 3px 8px #30466306}
+.u-all-scheme-head{display:flex;align-items:center;gap:7px;padding:11px 13px;background:#eaf0f8;border-bottom:1px solid #e0e7f1;color:#405d81}
+.u-all-scheme-head>b{font-size:16px!important;font-weight:600}
+.u-all-scheme-head>small{margin-left:auto;font-size:16px!important;color:#8a9db7}
+.u-baseline-chip{font-size:16px!important;padding:1px 5px;border-radius:3px;background:#fff;color:#6d8fb7;line-height:18px}
+.u-all-scheme-clinical{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px 13px}
+.u-all-scheme-clinical>div{min-width:0}
+.u-all-scheme-clinical>div+div{border-left:1px solid #edf1f6;padding-left:13px}
+.u-all-scheme-clinical span{display:inline-block;margin-right:6px;font-size:16px!important;color:#9aa8bb}
+.u-all-scheme-clinical b{font-size:16px!important;color:#7a8fa9;font-weight:500;overflow-wrap:anywhere}
+.u-all-scheme-clinical p{margin:6px 0 0;font-size:16px!important;line-height:22px;font-weight:600;color:#3a5373;overflow-wrap:anywhere}
+.u-all-scheme-group{display:flex;gap:10px;margin:0 13px;padding:11px 0;border-top:1px solid #edf1f6}
+.u-all-scheme-group>span{font-size:16px!important;color:#96a5b8;flex-shrink:0;line-height:21px}
+.u-all-scheme-group>div{min-width:0}
+.u-all-scheme-group b{font-size:16px!important;color:#6985a9;font-weight:500;line-height:21px;overflow-wrap:anywhere}
+.u-all-scheme-group p{font-size:16px!important;color:#8396ae;margin:2px 0 0;line-height:20px}
+.u-all-scheme-amounts{display:grid;grid-template-columns:1fr 1fr;background:#f7f9fc;border-top:1px solid #e8eef5;border-bottom:1px solid #e8eef5;padding:13px}
+.u-all-scheme-amounts>div+div{padding-left:15px;border-left:1px solid #e1e8f2}
+.u-all-scheme-amounts span{display:block;font-size:16px!important;color:#8a9db5;line-height:20px;margin-bottom:5px}
+.u-all-scheme-amounts b{font-size:20px!important;line-height:27px;color:#4878b4;font-weight:600;letter-spacing:-.4px}
+.u-all-scheme-amounts em{font-size:16px!important;font-style:normal;margin-left:4px;line-height:16px}
+.u-all-scheme-amounts .amount-profit b,.u-all-scheme-amounts .amount-profit em{color:#2b9e79}
+.u-all-scheme-amounts .amount-loss b,.u-all-scheme-amounts .amount-loss em{color:#d46b72}
+.u-all-scheme-meta{display:grid;grid-template-columns:1fr .8fr 1.4fr;gap:8px;padding:11px 13px}
+.u-all-scheme-meta span{display:block;font-size:16px!important;line-height:18px;color:#a0adbe}
+.u-all-scheme-meta b{display:block;margin-top:3px;font-size:16px!important;line-height:19px;color:#7f92ab;font-weight:400}
+/* Compact scheme cards for the narrow plugin viewport. */
+.u-all-scheme-card{margin-bottom:10px;border-radius:7px}
+.u-all-scheme-head{padding:7px 10px;gap:6px}
+.u-all-scheme-head>b{font-size:16px!important;line-height:20px}
+.u-all-scheme-head>small{font-size:16px!important}
+.u-all-scheme-clinical{padding:9px 10px;gap:10px}
+.u-all-scheme-clinical>div+div{padding-left:10px}
+.u-all-scheme-clinical span{font-size:16px!important;margin-right:4px}
+.u-all-scheme-clinical b{font-size:16px!important;line-height:18px}
+.u-all-scheme-clinical p{margin-top:3px;font-size:16px!important;line-height:19px;font-weight:500}
+.u-all-scheme-group{margin:0 10px;padding:7px 0;gap:7px;align-items:baseline}
+.u-all-scheme-group>span{font-size:16px!important;line-height:18px}
+.u-all-scheme-group>div{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.u-all-scheme-group b{font-size:16px!important;line-height:18px}
+.u-all-scheme-group p{flex:1;min-width:120px;margin:0;font-size:16px!important;line-height:18px}
+.u-all-scheme-amounts{padding:8px 10px}
+.u-all-scheme-amounts>div{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.u-all-scheme-amounts>div:first-child{padding-right:10px}
+.u-all-scheme-amounts>div+div{padding-left:10px}
+.u-all-scheme-amounts span{font-size:16px!important;line-height:20px;margin:0}
+.u-all-scheme-amounts b{font-size:17px!important;line-height:24px;letter-spacing:-.3px}
+.u-all-scheme-amounts em{font-size:16px!important;margin-left:2px}
+.u-all-scheme-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:7px 10px}
+.u-all-scheme-meta>div{display:flex;align-items:baseline;gap:4px;min-width:0}
+.u-all-scheme-meta span{display:inline;font-size:16px!important;line-height:17px}
+.u-all-scheme-meta b{display:inline;margin:0;font-size:16px!important;line-height:17px}
+/* Outcome is carried through the card using restrained semantic tints. */
+.u-all-scheme-card{--outcome:#7085a0;--outcome-border:#dce4ee;--outcome-header:#edf2f8;--outcome-soft:#f7f9fc;--outcome-badge:#e7edf5;border-color:var(--outcome-border)}
+.u-all-scheme-card.scheme-tone-loss{--outcome:#d47079;--outcome-border:#ebd5d9;--outcome-header:#fcf0f1;--outcome-soft:#fff8f8;--outcome-badge:#fae3e6}
+.u-all-scheme-card.scheme-tone-profit{--outcome:#309b7b;--outcome-border:#cfe7dd;--outcome-header:#eaf6f0;--outcome-soft:#f6fbf8;--outcome-badge:#dcefe6}
+.u-all-scheme-card.scheme-tone-balanced{--outcome:#7085a0;--outcome-border:#d6e0ed;--outcome-header:#edf2f8;--outcome-soft:#f7f9fc;--outcome-badge:#e3ebf5}
+.u-all-scheme-card .u-all-scheme-head{background:#edf2f8;border-bottom-color:#dfe7f1}
+.u-all-scheme-card .u-all-scheme-head>b{color:#405d81}
+.u-all-scheme-card .u-all-scheme-amounts{background:#fff;border-top-color:#e8eef5;border-bottom-color:#e8eef5}
+.u-all-scheme-card .u-all-scheme-amounts>div+div{border-left-color:var(--outcome-border)}
+.u-all-scheme-card .u-all-scheme-amounts>div:last-child>b{color:var(--outcome)}
+.u-all-scheme-card .u-all-scheme-amounts .u-scheme-outcome{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;background:var(--outcome-badge);color:var(--outcome);font-size:16px!important;line-height:16px;font-style:normal;font-weight:500;vertical-align:baseline;margin-left:4px}
+.u-scheme-outcome>i{font-size:16px!important;font-weight:600;line-height:14px;font-style:normal}
+.u-all-scheme-card .u-baseline-chip{color:var(--outcome)}
+.u-all-scheme-head{flex-wrap:wrap;gap:5px 7px}
+.u-all-scheme-head>small{margin-left:0;font-size:16px!important;color:#8396ae}
+.u-all-scheme-head .u-baseline-chip{font-size:16px!important;padding:0 4px}
+.u-all-scheme-head .u-scheme-special-tag{margin-left:auto;display:inline-flex;align-items:center;border:1px solid #e5d7b2;background:#fff9e9;color:#a1813f;border-radius:4px;padding:1px 5px;font-size:16px!important;line-height:18px;white-space:nowrap}
+.u-all-scheme-meta{gap:6px 9px;padding:9px 10px;align-items:center}
+.u-all-scheme-meta span{font-size:16px!important;line-height:20px;color:#8e9eb2}
+.u-all-scheme-meta b{font-size:16px!important;line-height:20px;color:#6d85a3}
+.u-all-scheme-meta .u-rate-badge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:4px;font-size:16px!important;line-height:19px;font-weight:500}
+.u-all-scheme-meta .rate-high{background:#fff0e7;color:#c87d3d;border:1px solid #f2d9c6}
+.u-all-scheme-meta .rate-low{background:#edf1ff;color:#7888bf;border:1px solid #dce3f8}
+.u-all-scheme-meta .rate-normal{padding-left:0;padding-right:0;color:#8192a9}
+/* Make the outcome badge readable at the same scale as other card metadata. */
+.u-all-scheme-card .u-all-scheme-amounts>div:last-child{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 7px}
+.u-all-scheme-card .u-all-scheme-amounts>div:last-child>span{display:contents}
+.u-all-scheme-card .u-all-scheme-amounts .u-scheme-outcome{justify-self:end;display:inline-flex;align-items:center;gap:4px;margin:0;padding:2px 6px;border:1px solid var(--outcome-border);border-radius:5px;background:var(--outcome-badge);color:var(--outcome);font-size:16px!important;line-height:19px;font-weight:600;white-space:nowrap}
+.u-all-scheme-card .u-all-scheme-amounts .u-scheme-outcome>i{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border:1px solid currentColor;border-radius:50%;font-size:16px!important;line-height:11px;font-weight:500;font-style:normal}
+.u-all-scheme-card .u-all-scheme-amounts>div:last-child>b{grid-column:1/-1;justify-self:end;font-size:19px!important;line-height:26px;font-weight:600;color:var(--outcome)}
+.u-all-scheme-card .u-all-scheme-amounts>div:first-child{align-self:stretch;align-content:space-between}
+.u-content .u-finance-card .u-finance .u-cost-loss{background:#fff7f7;border-left:3px solid #e49ba2;padding-left:12px}
+.u-content .u-finance-card .u-finance .u-cost-loss>span,.u-content .u-finance-card .u-finance .u-cost-loss>b{color:#ca747c}
+.u-content .u-finance-card .u-finance .u-cost-profit{background:#f2faf6;border-left:3px solid #7dc5aa;padding-left:12px}
+.u-content .u-finance-card .u-finance .u-cost-profit>span,.u-content .u-finance-card .u-finance .u-cost-profit>b{color:#359b7a}
+.u-content .u-finance-card .u-finance .u-cost-balanced{background:#f3f6fb;border-left:3px solid #9bb0ca;padding-left:12px}
+.u-content .u-finance-card .u-finance .u-cost-balanced>span,.u-content .u-finance-card .u-finance .u-cost-balanced>b{color:#6d88aa}
+.u-content .u-finance-card .u-finance .u-cost-pending{background:#f7f8fa;border-left:3px solid #bbc4d0;padding-left:12px}
+.u-content .u-finance-card .u-kv>.u-finance-rate{display:inline-flex;align-items:center;padding:3px 9px;border-radius:5px;font-size:16px!important;line-height:23px;font-weight:500}
+.u-content .u-finance-card .u-kv>.u-finance-rate.rate-high{border:1px solid #f0d0b9;background:#fff0e6;color:#c27b3d}
+.u-content .u-finance-card .u-kv>.u-finance-rate.rate-low{border:1px solid #d5ddf7;background:#edf1ff;color:#7285bb}
+.u-content .u-finance-card .u-kv>.u-finance-rate.rate-normal{color:#7b8ea8;padding-right:0}
+/* Give every patient and result card more of the plugin's available width. */
+.u-case-header{padding-top:10px;padding-bottom:6px;padding-left:10px;padding-right:10px}
+.u-content{padding-left:10px;padding-right:10px;scrollbar-gutter:stable}
+.u-case-header .current-patient{padding-left:11px;padding-right:11px}
+.u-content .pilot-workspace .pilot-detail-panel{padding-left:7px;padding-right:7px}
+.u-content .pilot-workspace .pilot-detail-panel:has(.u-all-schemes){padding-left:7px;padding-right:7px}
+.u-content .pilot-workspace .pilot-detail-panel>.u-all-schemes{margin-bottom:0}
+@media(max-width:390px){.u-case-header{padding-left:8px;padding-right:8px}.u-content{padding-left:8px;padding-right:8px}}
+.u-case-header .u-patient-actions{align-items:stretch}
+.u-case-header .u-patient-actions>button{height:auto;min-height:55px}
+.u-case-header .u-patient-actions>.u-refresh-with-time{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding-top:5px;padding-bottom:5px}
+.u-refresh-with-time>span{display:flex;align-items:center;justify-content:center;gap:4px;line-height:24px}
+.u-refresh-with-time>small{display:block;line-height:22px;font-size:16px!important;color:#8da1bb;font-weight:400}
+.u-scheme-sortbar{padding:8px 10px;box-sizing:border-box;gap:8px 12px;margin-bottom:12px}
+.u-scheme-sortbar>div{gap:5px;row-gap:7px}
+.u-scheme-sortbar button{padding:6px 8px}
+/* All patient actions share one compact baseline, including refresh time. */
+.u-case-header .u-patient-actions{display:grid;grid-template-columns:1fr 1.15fr 1.2fr;align-items:stretch;gap:0}
+.u-case-header .u-patient-actions>button,.u-case-header .u-patient-actions>.u-refresh-with-time{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:42px;height:42px;padding:7px 3px;line-height:26px;white-space:nowrap}
+.u-case-header .u-patient-actions>.u-refresh-with-time>span{display:inline;line-height:26px}
+.u-case-header .u-patient-actions>.u-refresh-with-time>small{display:inline;line-height:26px;font-size:16px!important;letter-spacing:-.5px;color:#8da1bb}
+.u-case-header .u-patient-actions>.u-refresh-with-time>.van-icon{flex-shrink:0}
+.u-case-header .u-patient-actions>.u-refresh-with-time>small{font-size:16px!important;line-height:22px;letter-spacing:0;color:#93a5bc}
+.u-case-header .u-patient-actions>.u-refresh-with-time{align-items:center;gap:5px}
+.u-case-header .u-patient-actions>.u-refresh-with-time>.u-refresh-label{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;gap:2px;line-height:24px;margin:0;padding:0}
+.u-case-header .u-patient-actions>.u-refresh-with-time>.u-refresh-label>.van-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:24px;line-height:24px;margin:0;padding:0}
+.u-case-header .u-patient-actions>.u-refresh-with-time>.u-refresh-label>span{display:inline-block;line-height:24px;margin:0;padding:0}
+.u-case-header .u-patient-actions>.u-refresh-with-time>small{align-self:center;line-height:24px;margin:0;padding:0}
+.u-case-header .current-patient{padding-bottom:7px}
+
+/* Only the active secondary panel scrolls; navigation stays outside it. */
+.u-content.u-pilot-scroll-layout{display:flex;flex-direction:column;overflow:hidden;scrollbar-gutter:auto}
+.u-content.u-pilot-scroll-layout>.pilot-workspace{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-nav{position:relative;top:auto;flex:0 0 auto;z-index:1}
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-panel{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-nav{margin-top:0}
+.u-content.u-pilot-scroll-layout .pilot-detail-panel>.pilot-overview{margin-bottom:12px}
+.u-content .pilot-workspace .pilot-overview-top{flex-wrap:wrap;gap:8px}
+.u-content .pilot-workspace .pilot-overview-top>.pilot-region{margin-left:auto}
+.pilot-overview-top>.pilot-analysis-button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:34px;padding:5px 8px;border:1px solid #d3e1f3;border-radius:5px;background:#fff;color:#3977bd;font-family:inherit;font-size:16px!important;font-weight:500;line-height:22px;white-space:nowrap;cursor:pointer}
+.pilot-overview-top>.pilot-analysis-button:hover{background:#f1f6fd}
+/* Outcome accents are limited to the outer border and balance indicator. */
+.u-content .pilot-workspace .pilot-settlement-card{--settlement-accent:#7085a0;--settlement-border:#d6e0ed;--settlement-badge:#e7edf5;--settlement-head:#edf2f8;--settlement-soft:#fff;border-color:var(--settlement-border);background:var(--settlement-soft);margin-bottom:0}
+.u-content .pilot-workspace .pilot-settlement-card.pilot-tone-profit{--settlement-accent:#309b7b;--settlement-border:#cfe7dd;--settlement-badge:#e5f4ec}
+.u-content .pilot-workspace .pilot-settlement-card.pilot-tone-loss{--settlement-accent:#ca6973;--settlement-border:#ebd5d9;--settlement-badge:#fbecef}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-overview-top{justify-content:flex-start;background:var(--settlement-head);border-color:#e4ebf5;color:#4b6688}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-top>.pilot-region{margin-left:0;font-size:15px!important;line-height:21px;padding:2px 6px;font-weight:400}
+.pilot-settlement-card .pilot-overview-top>.pilot-analysis-button{margin-left:auto}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-overview-identity{background:var(--settlement-soft)}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-overview-metrics{background:#fff;border-color:#e8eef7}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>div+div{border-color:#e1e8f3}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>div:first-child>b{color:#526e91}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>div:last-child>span{align-self:flex-start;padding:2px 7px;border-radius:4px;color:var(--settlement-accent);background:var(--settlement-badge)}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>div:last-child>b{color:var(--settlement-accent)}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-finance{border:0;border-radius:0;margin:0;background:var(--settlement-soft);box-shadow:none}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-finance>.u-result-card-header{background:#f7f9fc;border-top:1px solid #e4ebf5;border-bottom:1px solid #e4ebf5;border-radius:0}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-finance>.u-result-card-header h3{color:#5c718d}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-finance>.u-kv{background:var(--settlement-soft);border-color:#f0f3f8}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-group-facts{background:#f8faff}
+.pilot-settlement-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:13px 14px;border-top:1px solid #e4ebf5;gap:10px;background:#fff}
+.pilot-settlement-types>div{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.pilot-settlement-types>div+div{border-left:1px solid #e4ebf5;padding-left:10px}
+.pilot-settlement-types>div>span,.pilot-disease-score>span{color:#8b9eb7;line-height:25px}
+.pilot-settlement-types>div>b,.pilot-disease-score>b{color:#526e91;font-weight:500;line-height:25px;max-width:100%;overflow-wrap:anywhere}
+.pilot-settlement-types .pilot-rate-badge{display:inline-flex;padding:3px 8px;border:1px solid transparent;border-radius:5px}
+.pilot-settlement-types .pilot-rate-badge.rate-high{background:#fff0e6;border-color:#f0d0b9;color:#c27b3d}
+.pilot-settlement-types .pilot-rate-badge.rate-low{background:#edf1ff;border-color:#d5ddf7;color:#7285bb}
+.pilot-settlement-types .pilot-rate-badge.rate-normal{background:#f2f5f9;color:#7b8ea8}
+.pilot-disease-score{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 14px;padding:13px 14px;border-top:1px solid #e4ebf5;background:#f8faff}
+.pilot-disease-score small{font-weight:400;color:#96a7bd;white-space:nowrap}
+.u-analysis-popup{width:calc(100% - 32px);max-width:460px;max-height:80vh;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.u-analysis-popup-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#f5f8fc;border-bottom:1px solid #dfe7f1;flex-shrink:0}
+.u-analysis-popup-header h3{margin:0;color:#344d6d;line-height:25px}
+.u-analysis-popup-header button{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:4px;background:transparent;color:#7489a3;cursor:pointer}
+.u-analysis-popup-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;line-height:26px;color:#425873;background:#f8fafc}
+.u-analysis-popup-body .van-collapse:after,.u-analysis-popup-body .van-collapse-item:after,.u-analysis-popup-body .van-cell:after{display:none}
+.u-analysis-popup-body .van-collapse-item{border:1px solid #dfe7f1;border-radius:6px;overflow:hidden;margin-bottom:9px;background:#fff}
+.u-analysis-popup-body .van-collapse-item:last-child{margin-bottom:0}
+.u-analysis-popup-body .van-cell{padding:12px;color:#49698f;background:#fff;line-height:25px}
+.u-analysis-popup-body .van-cell__title{display:flex;align-items:baseline;gap:7px;min-width:0;overflow-wrap:anywhere}
+.u-analysis-popup-body .u-analysis-step-icon{color:#43cba4;flex-shrink:0;align-self:center}
+.u-analysis-popup-body .van-cell__right-icon{color:#8ca3be}
+.u-analysis-popup-body .van-collapse-item__content{padding:12px 14px;background:#f6f8fb;color:#8298b5;line-height:26px;border-top:1px solid #e8edf5;overflow-wrap:anywhere}
+
+/* Keep the count and all sorting controls together without reducing type. */
+.u-content .u-scheme-sortbar{flex-wrap:nowrap;gap:6px;padding:8px;margin-bottom:0;overflow-x:auto}
+.u-content .u-scheme-sortbar>span{flex:0 0 auto;white-space:nowrap}
+.u-content .u-scheme-sortbar>div{flex:0 0 auto;flex-wrap:nowrap;gap:2px}
+.u-content .u-scheme-sortbar button{flex:0 0 auto;padding:6px 4px;white-space:nowrap}
+.u-content .u-scheme-sortbar .u-sort-direction{margin-left:0;gap:2px}
+
+/* Keep readable text inside its cell, with room on both sides of dividers. */
+.u-content .u-group-card .u-group-meta{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 15px;gap:0}
+.u-content .u-group-card .u-group-meta>div{flex-wrap:wrap;align-content:start;gap:4px 7px;padding-right:14px}
+.u-content .u-group-card .u-group-meta>div+div{padding-left:16px;padding-right:0}
+.u-content .u-group-card .u-group-meta>div>span,.u-content .u-group-card .u-group-meta>div>b{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:25px}
+.u-content .u-group-card .u-group-meta small{display:inline-block;line-height:25px}
+.u-content .u-result-card-header,.u-content .u-group-card .u-section-heading{flex-wrap:wrap;gap:8px 12px}
+.u-content .u-kv{flex-wrap:wrap;gap:6px 12px;line-height:25px}
+.u-content .u-kv>b{min-width:0;max-width:100%;margin-left:auto;overflow-wrap:anywhere;text-align:right}
+.u-content .u-clinical-title{height:auto;min-height:46px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.u-content .u-clinical-code{flex-wrap:wrap}
+.u-content .u-clinical-item-text{overflow-wrap:anywhere}
+.u-content .u-support-row{flex-wrap:wrap;padding:12px 14px}
+.u-content .u-all-scheme-head{padding:10px 14px}
+.u-content .u-all-scheme-clinical{padding:12px 14px;gap:12px}
+.u-content .u-all-scheme-clinical>div+div{padding-left:12px}
+.u-content .u-all-scheme-group{margin-left:14px;margin-right:14px;padding-top:10px;padding-bottom:10px}
+.u-content .u-all-scheme-group>div{min-width:0;overflow-wrap:anywhere}
+.u-content .u-all-scheme-amounts{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 14px;gap:8px}
+.u-content .u-all-scheme-amounts>div:first-child{padding-right:0}
+.u-content .u-all-scheme-amounts>div:not(:last-child){flex-direction:column;align-items:stretch;justify-content:center;gap:4px}
+.u-content .u-all-scheme-amounts>div:not(:last-child)>span{text-align:right}
+.u-content .u-all-scheme-amounts>div:not(:last-child)>b{align-self:flex-end;text-align:right}
+.u-content .u-all-scheme-amounts>div+div{padding-left:12px}
+.u-content .u-all-scheme-card .u-all-scheme-amounts>div:last-child{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 6px}
+.u-content .u-all-scheme-card .u-all-scheme-amounts .u-scheme-outcome{justify-self:end;max-width:100%;box-sizing:border-box;white-space:nowrap;line-height:20px;padding:2px 6px}
+.u-content .u-all-scheme-card .u-all-scheme-amounts>div:last-child>b{font-size:18px!important;line-height:24px}
+.u-content .u-all-scheme-card .u-scheme-outcome>i{flex-shrink:0}
+.u-content .u-all-scheme-meta{padding:12px 14px;gap:10px 14px}
+.u-content .u-all-scheme-meta>div{min-width:0;max-width:100%}
+.u-content .u-all-scheme-meta b{overflow-wrap:anywhere}
+.u-content .u-all-scheme-head .u-baseline-chip,.u-content .u-all-scheme-head .u-scheme-special-tag,.u-content .u-all-scheme-meta .u-rate-badge:not(.rate-normal){padding:3px 8px;line-height:24px}
+.u-content .pilot-workspace .pilot-overview-metrics{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 6px}
+.u-content .pilot-workspace .pilot-overview-metrics>div{padding:0 10px;gap:7px}
+.u-content .pilot-workspace .pilot-overview-metrics span,.u-content .pilot-workspace .pilot-overview-metrics b{white-space:normal;overflow-wrap:anywhere;line-height:25px}
+.u-content .pilot-workspace .pilot-detail-nav>button{padding-left:8px;padding-right:8px}
+.u-scheme-popup .u-scheme-title,.u-scheme-popup .u-scheme-result{padding:12px 14px;gap:8px 12px;flex-wrap:wrap}
+.u-scheme-popup .u-scheme-pair{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:12px}
+.u-scheme-popup .u-scheme-pair .u-scheme-field+.u-scheme-field{padding-left:12px}
+.u-scheme-popup .u-scheme-pair .u-scheme-role-tag,.u-scheme-popup .u-scheme-title .u-scheme-confidence{padding:3px 8px;line-height:24px;white-space:normal}
+.u-scheme-popup .u-scheme-result>b{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:25px}
+.u-patient-list .u-status{padding:5px 8px;line-height:24px}
+@media(max-width:390px){
+ .u-content .u-all-scheme-clinical,.u-content .u-all-scheme-amounts{grid-template-columns:minmax(0,1fr)}
+ .u-content .u-all-scheme-clinical>div+div,.u-content .u-all-scheme-amounts>div+div{padding:10px 0 0;border-left:0}
+ .u-content .u-all-scheme-amounts>div:first-child{padding-right:0}
+ .u-content .pilot-workspace .pilot-overview-metrics{grid-template-columns:minmax(0,1fr);padding:4px 14px}
+ .u-content .pilot-workspace .pilot-overview-metrics>div{padding:10px 0}
+ .u-content .pilot-workspace .pilot-overview-metrics>div+div{border-left:0;border-top:1px solid #e1e8f3}
+}
+
+/* Evidence selection: fixed categories on the left, scrollable options on the right. */
+.u-evidence .zhou-evidence-menu.u-evidence-cascade{display:flex;max-height:260px;overflow:hidden}
+.u-evidence-cascade .u-evidence-categories{flex:0 0 84px;background:#f5f8fc;border-right:1px solid #e2e8f1;padding:5px 0}
+.u-evidence .u-evidence-cascade .u-evidence-categories>button{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 12px;line-height:25px;background:transparent;white-space:nowrap}
+.u-evidence .u-evidence-cascade .u-evidence-categories>button.active{background:#e9f1fc;color:#3977bd;font-weight:600}
+.u-evidence-cascade .u-evidence-options{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:5px 0}
+.u-evidence .u-evidence-cascade .u-evidence-options>button{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:25px;padding:11px 12px}
+.u-evidence-cascade .u-evidence-options>button>span{min-width:0;overflow-wrap:anywhere}
+.u-evidence-cascade .u-evidence-options .van-icon{flex-shrink:0;color:#3977bd}
+.u-evidence .u-evidence-cascade .u-evidence-options>button.selected{background:#f0f6ff;color:#3977bd}
+.u-evidence-cascade .u-evidence-options>p{margin:0;padding:11px 12px;color:#91a0b4;line-height:25px}
+/* Reserve equal scrollbar gutters so the settlement card stays horizontally centered. */
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-panel:has(>.pilot-settlement-card){scrollbar-gutter:stable both-edges;padding-left:7px;padding-right:7px}
+.u-content.u-pilot-scroll-layout .pilot-detail-panel>.pilot-settlement-card{box-sizing:border-box;width:100%;margin-left:auto;margin-right:auto}
+/* Secondary tabs use a compact segmented switch. */
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-nav{margin:0 0 10px;padding:4px;gap:4px;background:#eaf0f6;border:1px solid #dfe7f0;border-radius:8px;box-shadow:none}
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-nav>button{flex:1;min-height:38px;padding:7px 12px;border:0;border-radius:5px;background:transparent;color:#8193aa;font-size:16px!important;font-weight:400;line-height:24px;box-shadow:none}
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-nav>button.active{background:#fff;color:#3477bf;font-weight:600;box-shadow:0 1px 4px #30466312}
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-nav>button:before,.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-nav>button:after{display:none}
+.u-content.u-pilot-scroll-layout .pilot-workspace>.pilot-detail-panel{border-top:1px solid #d8e2ee;border-radius:8px}
+.pilot-settlement-types .pilot-disease-score-inline small{font-weight:400;color:#96a7bd;white-space:nowrap}
+
+/* Total cost aligns to the left of its own column. */
+.u-content .u-all-scheme-amounts>div:nth-child(2)>span{text-align:left}
+.u-content .u-all-scheme-amounts>div:nth-child(2)>b{align-self:flex-start;text-align:left}
+.u-content>.u-standard-settlement{margin:0 0 18px}
+
+/* Group code on the first line, full-width clinical name below it. */
+.u-content .u-all-scheme-card .u-all-scheme-group{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:3px 8px}
+.u-content .u-all-scheme-card .u-all-scheme-group>div{display:contents}
+.u-content .u-all-scheme-card .u-all-scheme-group>div>b{line-height:25px;overflow-wrap:anywhere}
+.u-content .u-all-scheme-card .u-all-scheme-group>div>p{grid-column:1/-1;min-width:0;margin:0;line-height:25px;overflow-wrap:anywhere}
+/* Three explicit outcome styles, confined to the badge and balance amount. */
+.u-content .u-all-scheme-card.scheme-tone-loss .u-all-scheme-amounts .u-scheme-outcome{color:#cc6672;background:#fcecef;border-color:#edcbd2}
+.u-content .u-all-scheme-card.scheme-tone-profit .u-all-scheme-amounts .u-scheme-outcome{color:#259776;background:#e6f5ed;border-color:#c5e7d8}
+.u-content .u-all-scheme-card.scheme-tone-balanced .u-all-scheme-amounts .u-scheme-outcome{color:#7286a0;background:#edf1f6;border-color:#d6e0eb}
+.u-content .u-all-scheme-card.scheme-tone-loss .u-all-scheme-amounts>div:last-child>b{color:#cc6672}
+.u-content .u-all-scheme-card.scheme-tone-profit .u-all-scheme-amounts>div:last-child>b{color:#259776}
+.u-content .u-all-scheme-card.scheme-tone-balanced .u-all-scheme-amounts>div:last-child>b{color:#7286a0}
+/* Slightly denser settlement and scheme cards, without reducing text size. */
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-overview-top{padding-top:8px;padding-bottom:8px}
+.u-content .pilot-settlement-card .pilot-overview-top>.pilot-analysis-button{min-height:30px;padding-top:3px;padding-bottom:3px}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-overview-identity{padding-top:10px;padding-bottom:10px}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-overview-metrics{padding-top:9px;padding-bottom:9px}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>div{gap:5px}
+.u-content .pilot-settlement-card .pilot-settlement-types{padding-top:9px;padding-bottom:9px}
+.u-content .pilot-settlement-card .pilot-settlement-types>div{gap:5px}
+.u-content>.u-standard-settlement{margin-bottom:12px}
+.u-content .u-scheme-sortbar{padding-top:6px;padding-bottom:6px}
+.u-content .u-all-scheme-card{margin-bottom:8px}
+.u-content .u-all-scheme-head{padding-top:8px;padding-bottom:8px}
+.u-content .u-all-scheme-clinical{padding-top:10px;padding-bottom:10px}
+.u-content .u-all-scheme-group{padding-top:8px;padding-bottom:8px}
+.u-content .u-all-scheme-amounts{padding-top:8px;padding-bottom:8px}
+.u-content .u-all-scheme-meta{padding-top:9px;padding-bottom:9px}
+/* Compact rate badges and a separate balance label with its outcome badge. */
+.u-content .pilot-settlement-card .pilot-settlement-types .pilot-rate-badge{padding:0 7px;line-height:20px}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-overview-metrics{padding-top:7px;padding-bottom:7px}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>div{gap:4px}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics span{line-height:22px}
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics b{line-height:24px}
+.pilot-balance-label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 6px;width:100%;min-width:0}
+.pilot-balance-label>.pilot-balance-status{display:inline-flex;align-items:center;flex-shrink:0;margin:0;padding:0 6px;border:1px solid var(--settlement-border);border-radius:4px;background:var(--settlement-badge);color:var(--settlement-accent);font-style:normal;font-weight:500;line-height:20px}
+/* Current group precedes the primary tabs; details share one scroll area. */
+.u-detail-workspace{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;background:#f1f4f8;overscroll-behavior-y:contain}
+.u-detail-workspace>.u-current-group{flex:none;overflow:visible;min-height:0;padding:10px 10px 6px;scrollbar-gutter:auto}
+.u-detail-workspace>.u-current-group>.u-standard-settlement{margin:0}
+.u-detail-workspace>.u-tabs{position:sticky;top:0;z-index:3;background:#fff}
+.u-detail-workspace>.u-detail-tab-content{flex:none;overflow:visible;min-height:0;padding:12px 10px 16px;scrollbar-gutter:auto}
+.u-detail-tab-content .u-all-scheme-card[role=button]{cursor:pointer}
+.u-detail-tab-content .u-all-scheme-card[role=button]:focus-visible{outline:2px solid #3977bd;outline-offset:2px}
+/* Match score follows the section title; the scheme switch sits on the right. */
+.u-case-header .u-patient-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.u-current-scheme-heading{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;min-width:0}
+.u-current-scheme-heading>small{white-space:nowrap}
+.u-code-source-heading>.u-other-schemes-button{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;gap:4px;padding:5px 8px;min-height:32px;border:1px solid #d5e2f3;border-radius:5px;background:#fff;color:#3977bd;font-family:inherit;font-size:16px!important;font-weight:400;line-height:22px;white-space:nowrap;cursor:pointer}
+/* Sorting stays above the independently scrolling recommendation list. */
+.u-popup-scheme-sort{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid #e1e8f2;background:#f1f5fa;flex-shrink:0}
+.u-popup-scheme-sort>button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:#8193ab;font-family:inherit;font-size:16px!important;line-height:24px;white-space:nowrap;cursor:pointer}
+.u-popup-scheme-sort>button.active{background:#fff;border-color:#dce6f3;color:#3977bd;font-weight:500}
+.u-popup-scheme-sort>.u-popup-sort-direction{margin-left:0}
+/* Home is an icon before the patient-list heading. */
+.u-list-head{justify-content:flex-start;gap:6px}
+.u-list-head>.u-return-home{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;min-width:0;padding:4px;border:0;background:transparent;line-height:20px}
+.u-list-head>.u-return-home>.van-icon{font-size:18px!important}
+/* Keep the chevron out of the narrow decorative-marker rule. */
+.u-content .u-clinical-section-title{box-sizing:border-box;max-width:100%;padding-right:0}
+.u-content .u-clinical-section-title>.van-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;width:16px;height:25px;line-height:25px;margin:0}
+/* Use the patient action buttons' visual treatment for both scheme actions. */
+.u-code-source-heading>.u-other-schemes-button,.u-content .pilot-settlement-card .pilot-overview-top>.pilot-analysis-button{background:#e1edff;border:1px solid #abc8f0;border-radius:6px;color:#2e67ad;font-weight:400}
+.u-code-source-heading>.u-other-schemes-button:hover,.u-content .pilot-settlement-card .pilot-overview-top>.pilot-analysis-button:hover{background:#d3e4ff;border-color:#8fb5e8;color:#245b9d}
+/* Patient actions share the same blue treatment as the scheme actions. */
+.u-case-header .u-patient-actions{background:#e1edff;border-color:#abc8f0}
+.u-case-header .u-patient-actions>button{background:#e1edff;color:#2e67ad}
+.u-case-header .u-patient-actions>button+button{border-left-color:#abc8f0}
+.u-case-header .u-patient-actions>button:hover{background:#d3e4ff;color:#245b9d}
+.u-case-header .u-patient-actions>.u-refresh-with-time>small{color:#527baa}
+.u-case-header .u-patient-actions{margin-top:6px}
+
+.u-list-footer{flex-shrink:0}
+.u-patient-list-back{justify-content:flex-start}
+
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>.pilot-balance-metric>b{font-weight:700}
+
+/* Standalone patient actions match the recommendation button. */
+.u-case-header .u-patient-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px;border:0;border-radius:0;background:transparent;overflow:visible}
+.u-case-header .u-patient-actions>button,.u-case-header .u-patient-actions>.u-refresh-with-time{flex:0 0 auto;min-height:34px;height:34px;padding:5px 8px;border:1px solid #abc8f0;border-radius:6px;background:#e1edff;color:#2e67ad;font-weight:400;line-height:22px}
+.u-case-header .u-patient-actions>button+button{border-left:1px solid #abc8f0}
+.u-case-header .u-patient-actions>button:hover{background:#d3e4ff;border-color:#8fb5e8;color:#245b9d}
+/* Patient-list settings and local medical-record selection. */
+.u-list-head>.u-settings-button{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid #abc8f0;border-radius:6px;background:#e1edff;color:#2e67ad;font-family:inherit;line-height:22px;cursor:pointer}
+.u-settings-popup{width:calc(100% - 28px);max-width:460px;max-height:82vh;border-radius:10px;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.u-settings-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #e1e8f2;flex-shrink:0}
+.u-settings-header h3{margin:0;color:#344d6d;line-height:25px}
+.u-settings-header>button,.u-record-row>button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;background:transparent;color:#879bb4;flex-shrink:0;cursor:pointer}
+.u-settings-body{padding:16px;min-height:0;overflow-y:auto;overscroll-behavior:contain;color:#526e91;line-height:25px}
+.u-settings-label{display:block;margin-bottom:8px;font-weight:600;color:#344d6d}
+.u-settings-body>select{box-sizing:border-box;width:100%;min-height:42px;padding:8px 10px;border:1px solid #d7e2f0;border-radius:6px;background:#fff;color:#526e91;font-family:inherit;line-height:25px}
+.u-settings-upload-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.u-settings-upload-heading>b{color:#344d6d}
+.u-record-upload{position:relative;display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #abc8f0;border-radius:6px;background:#e1edff;color:#2e67ad;cursor:pointer}
+.u-record-upload input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.u-record-upload:focus-within{outline:2px solid #3977bd;outline-offset:2px}
+.u-settings-file-hint{margin:8px 0 12px;color:#91a0b4;line-height:25px}
+.u-record-empty{padding:18px 12px;text-align:center;border:1px dashed #d7e2f0;border-radius:6px;color:#91a0b4;background:#f8fafc}
+.u-record-row{display:flex;align-items:center;gap:9px;margin-top:8px;padding:10px;border:1px solid #e1e8f2;border-radius:6px;background:#f8fafc}
+.u-record-row>.van-icon{color:#6d92c5;flex-shrink:0}
+.u-record-row>div{flex:1;min-width:0}
+.u-record-row b{display:block;font-weight:500;color:#526e91;overflow-wrap:anywhere}
+.u-record-row small{display:block;color:#91a0b4;line-height:23px}
+.u-settings-error{margin:12px 0 0;color:#c36672;line-height:25px}
+.u-settings-footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid #e1e8f2;background:#fff;flex-shrink:0}
+.u-settings-footer>button{padding:7px 12px;border:1px solid #d7e2f0;border-radius:6px;background:#fff;color:#7189a7;font-family:inherit;line-height:24px;cursor:pointer}
+.u-settings-footer>.u-settings-save{background:#e1edff;border-color:#abc8f0;color:#2e67ad}
+.u-settings-popup button:disabled{opacity:.55;cursor:default}
+/* Keep the payment and balance amounts at the same type size. */
+.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>div:first-child>b,.u-content .pilot-workspace .pilot-settlement-card .pilot-overview-metrics>.pilot-balance-metric>b{font-size:18px!important}
+/* Compact patient tags keep the long ward name readable on one line. */
+.u-case-header .current-patient .patient-details .patient-name{column-gap:5px}
+.u-case-header .current-patient .patient-details .patient-name .department-inline,.u-case-header .current-patient .patient-details .patient-name .u-critical-inline{font-size:12px!important;line-height:18px;padding:0 4px;white-space:nowrap;flex-shrink:0}
+/* Distinguish the result card from the surrounding pale canvas. */
+.u-content .pilot-workspace .pilot-settlement-card{background:#fff;box-shadow:0 3px 10px #304f7417}
+.u-content .pilot-workspace .pilot-settlement-card>.pilot-overview-top{background:#e1eaf7;border-bottom-color:#ccdbee;color:#365b89}
+/* Shared card depth: neutral blue headers, white surfaces, restrained shadows. */
+.u-content .u-clinical-block,.u-content .u-all-scheme-card,.u-scheme-popup .u-scheme-card{background:#fff;box-shadow:0 3px 10px #304f7417}
+.u-content .u-clinical-block{border-color:#d3dfee}
+.u-content .u-clinical-title,.u-content .u-all-scheme-card .u-all-scheme-head,.u-scheme-popup .u-scheme-title{background:#e1eaf7;border-bottom-color:#ccdbee;color:#365b89}
+.u-content .u-clinical-title b,.u-content .u-all-scheme-card .u-all-scheme-head>b,.u-scheme-popup .u-scheme-title>b{color:#365b89}
+.u-scheme-popup .u-scheme-card.is-selected .u-scheme-title{background:#d5e4f9}
+.u-case-header .current-patient,.u-patient-list .u-patient-card{background:#fff;border-color:#d3dfee;box-shadow:0 2px 7px #304f7410}
+.u-content .u-clinical-items{background:#fff;border-color:#d3dfee}
+.u-analysis-popup-body .van-collapse-item{background:#fff;border-color:#d3dfee;box-shadow:0 2px 6px #304f740d}
+.u-record-row{background:#fff;border-color:#d3dfee;box-shadow:0 2px 6px #304f740d}
+/* Refresh text and time use the same blue as the other action buttons. */
+.u-case-header .current-patient .u-patient-actions>.u-refresh-with-time{color:#2e67ad;font-weight:600}
+.u-case-header .current-patient .u-patient-actions>.u-refresh-with-time .u-refresh-label,.u-case-header .current-patient .u-patient-actions>.u-refresh-with-time .u-refresh-label>span,.u-case-header .current-patient .u-patient-actions>.u-refresh-with-time>small{color:inherit;font-weight:600}
+.u-case-header .current-patient .u-patient-actions>.u-refresh-with-time .van-icon{color:inherit}
+.u-case-header .current-patient .u-patient-actions>.u-refresh-with-time:hover{color:#245b9d}
+/* Li Xiuying only: reduce text by one pixel, keeping patient tags and icons intact. */
+#workbench .plugin.u-li-small-type :not(.van-icon){font-size:15px!important}
+#workbench .plugin.u-li-small-type .pilot-settlement-card .pilot-region{font-size:14px!important}
+#workbench .plugin.u-li-small-type .pilot-overview-metrics>div:first-child>b,#workbench .plugin.u-li-small-type .pilot-overview-metrics>.pilot-balance-metric>b{font-size:17px!important}
+#workbench .plugin.u-li-small-type .u-all-scheme-amounts b{font-size:16px!important}
+#workbench .plugin.u-li-small-type .u-all-scheme-amounts>div:last-child>b{font-size:17px!important}
+#workbench .plugin.u-li-small-type .u-scheme-header h3,#workbench .plugin.u-li-small-type .u-scheme-result>b{font-size:16px!important}
+#workbench .plugin.u-li-small-type .u-case-header .department-inline,#workbench .plugin.u-li-small-type .u-case-header .u-critical-inline{font-size:12px!important}
+/* Each sort field has its own compact up/down control. */
+.u-scheme-sortbar .u-sort-field{display:flex;align-items:center;gap:0}
+.u-content .u-scheme-sortbar .u-sort-arrows{display:inline-flex;align-items:center;justify-content:center;min-width:22px;padding:3px 1px;background:transparent;box-shadow:none}
+.u-sort-arrows svg{display:block;width:16px;height:22px}
+.u-sort-arrows path{fill:none;stroke:#a0afc2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.u-sort-arrows path.active{stroke:#3977bd;stroke-width:2}.u-popup-scheme-sort .u-sort-field{display:flex;align-items:center;gap:0}
+.u-popup-scheme-sort .u-sort-field>button{display:inline-flex;align-items:center;justify-content:center;padding:5px 7px;border:1px solid transparent;border-radius:5px;background:transparent;color:#8193ab;font-family:inherit;line-height:24px;white-space:nowrap;cursor:pointer}
+.u-popup-scheme-sort .u-sort-field>button.active{background:#fff;border-color:#dce6f3;color:#3977bd;font-weight:500}
+.u-popup-scheme-sort .u-sort-field>.u-sort-arrows{min-width:22px;padding:3px 1px}
+.u-evidence-cascade .u-evidence-categories{flex-basis:114px}
+
+/* Sort text and direction share a single click target. */
+.u-scheme-sortbar .u-sort-field>.u-sort-combined,.u-popup-scheme-sort .u-sort-field>.u-sort-combined{display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:4px 6px;white-space:nowrap}
+.u-sort-combined .u-sort-arrows{display:inline-flex;align-items:center;pointer-events:none}
+
+.u-content .u-scheme-sortbar .u-sort-combined .u-sort-arrows{padding:0;min-width:16px}
+
+/* Analysis precedes the diagnosis/procedure list tabs. */
+.u-current-relationship{margin:0 0 12px;width:100%;box-sizing:border-box;text-align:left;gap:12px}
+.u-current-relationship>span{flex-shrink:0}
+.u-clinical-tabs{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:#e5edf7;border:1px solid #d6e2f1;border-radius:7px}
+.u-clinical-tabs>button{flex:1;min-width:0;border:0;border-radius:5px;padding:8px 6px;background:transparent;color:#7186a3;font:inherit;cursor:pointer}
+.u-clinical-tabs>button.active{background:#fff;color:#2474d9;font-weight:600;box-shadow:0 1px 3px #294b7912}
+.u-clinical-tabs small{font-size:inherit;font-weight:400}
+
+/* Zhou: list navigation and active panel form one card. */
+.u-clinical-tab-card{overflow:hidden;margin-bottom:18px;border:1px solid #d3dfee;border-radius:10px;background:#fff;box-shadow:0 3px 10px #304f7417}
+.u-clinical-tab-card .u-clinical-tabs{margin:0;border:0;border-bottom:1px solid #ccdbee;border-radius:0;background:#e1eaf7;padding:0;gap:0}
+.u-clinical-tab-card .u-clinical-tabs>button{position:relative;border-radius:0;padding:12px 6px;color:#7186a3}
+.u-clinical-tab-card .u-clinical-tabs>button.active{color:#2474d9;background:#fff;box-shadow:none}
+.u-clinical-tab-card .u-clinical-tabs>button.active:after{content:'';position:absolute;bottom:0;left:25%;right:25%;height:3px;background:#347ef1;border-radius:2px}
+.u-content .u-clinical-tab-card .u-clinical-block{margin:0;border:0;border-radius:0;box-shadow:none}
+.u-content .u-clinical-tab-card .u-clinical-body{padding-top:6px}
+
+/* Secondary actions use regular text weight. */
+#workbench .u-other-schemes-button,#workbench .pilot-analysis-button,#workbench .u-other-schemes-button *,#workbench .pilot-analysis-button *{font-weight:400!important}
+
+/* Section headings use regular weight. */
+#workbench .u-current-scheme-heading>span,#workbench .pilot-settlement-card .pilot-overview-top>span:first-child{font-weight:400!important}
+
+/* Zhou detail: result, supporting analysis, and clinical lists. */
+#workbench .u-zhou-detail .u-detail-workspace{background:#f3f5f8}
+#workbench .u-zhou-detail .u-current-group{padding:14px 12px 0}
+#workbench .u-zhou-detail .u-detail-tab-content{padding:14px 12px 20px}
+#workbench .u-zhou-detail .u-code-source-heading{margin:0 0 12px;gap:8px}
+#workbench .u-zhou-detail .u-current-scheme-heading{gap:8px}
+#workbench .u-zhou-detail .u-current-scheme-heading>span{color:#526176}
+#workbench .u-zhou-detail .u-current-scheme-heading>small{background:transparent;color:#74849a;padding:0}
+#workbench .u-zhou-detail .u-other-schemes-button{background:#fff;border-color:#d6e0ed;color:#376baf;box-shadow:none}
+#workbench .u-zhou-detail .pilot-settlement-card{border:1px solid #dbe2eb;border-radius:9px;box-shadow:0 2px 6px #1c345209;overflow:hidden}
+#workbench .u-zhou-detail .pilot-settlement-card>.pilot-overview-top{background:#f8fafc;padding:10px 13px;border-bottom:1px solid #e8edf3;color:#5c6d82;gap:7px}
+#workbench .u-zhou-detail .pilot-settlement-card .pilot-region{background:transparent;border:0;padding:0;color:#8a96a7}
+#workbench .u-zhou-detail .pilot-analysis-button{background:transparent;border-color:transparent;color:#376baf;padding:2px 0 2px 7px;min-height:28px}
+#workbench .u-zhou-detail .pilot-overview-identity{padding:15px 13px;gap:10px;align-items:flex-start}
+#workbench .u-zhou-detail .pilot-overview-identity>span{background:#edf3fc;border-color:#e0e9f7;color:#4874af;border-radius:4px}
+#workbench .u-zhou-detail .pilot-overview-identity>b{color:#263b53;line-height:25px}
+#workbench .u-zhou-detail .pilot-overview-metrics{padding:12px 13px;border-top:1px solid #edf0f5}
+#workbench .u-zhou-detail .pilot-overview-metrics>div>span,#workbench .u-zhou-detail .pilot-balance-label>span{color:#7e8b9d}
+#workbench .u-zhou-detail .pilot-overview-metrics>div:first-child>b{color:#334e70;font-size:18px!important}
+#workbench .u-zhou-detail .pilot-overview-metrics .pilot-balance-metric>b{font-size:18px!important;font-weight:700}
+#workbench .u-zhou-detail .pilot-settlement-types{padding:11px 13px;background:#fafbfd;border-top:1px solid #edf0f5}
+#workbench .u-zhou-detail .pilot-settlement-types>div>span{color:#8390a1}
+#workbench .u-zhou-detail .pilot-settlement-types>div>b{font-weight:400;color:#5a6e86}
+#workbench .u-zhou-detail .u-current-relationship{background:#edf3fa;border:0;border-radius:7px;box-shadow:none;padding:12px 13px;margin:0 0 16px;color:#4d6686}
+#workbench .u-zhou-detail .u-current-relationship>b{font-weight:400}
+#workbench .u-zhou-detail .u-current-relationship>span{color:#376baf}
+#workbench .u-zhou-detail .u-clinical-tab-card{border-color:#dbe2eb;box-shadow:none;border-radius:9px}
+#workbench .u-zhou-detail .u-clinical-tabs{background:#f8fafc;border-bottom:1px solid #e4eaf2}
+#workbench .u-zhou-detail .u-clinical-tabs>button{padding:12px 8px;background:transparent;color:#7c8899}
+#workbench .u-zhou-detail .u-clinical-tabs>button.active{background:#fff;color:#286dcc;font-weight:400}
+#workbench .u-zhou-detail .u-clinical-tabs>button.active:after{left:30%;right:30%;height:2px}
+#workbench .u-zhou-detail .u-clinical-body{background:#fff;padding:4px 14px 12px}
+#workbench .u-zhou-detail .u-clinical-section{margin:0}
+#workbench .u-zhou-detail .u-clinical-section-title{padding:13px 0 7px;color:#697b91;gap:7px}
+#workbench .u-zhou-detail .u-clinical-section-title>em{opacity:0}
+#workbench .u-zhou-detail .u-clinical-section-title>i{height:12px;width:3px;border-radius:2px}
+#workbench .u-zhou-detail .u-clinical-items{border:0;border-radius:0;background:#fff}
+#workbench .u-zhou-detail .u-clinical-item{padding:11px 0;background:#fff;border-color:#edf1f5}
+#workbench .u-zhou-detail .u-clinical-code>b{color:#8a97a9;font-weight:400}
+#workbench .u-zhou-detail .u-copyable-name{color:#304960;font-weight:500}
+#workbench .u-zhou-detail .u-copy-icon{opacity:.65}
+#workbench .u-zhou-detail .u-detail-footer{border-top-color:#e4e9f0}
+
+/* Clinical categories hold multiple entries; the analysis action shares the toolbar. */
+#workbench .u-zhou-detail .u-clinical-toolbar{display:flex;align-items:center;background:#f5f8fc;border-bottom:1px solid #dbe5f0;padding-right:10px;gap:6px}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs{flex:1;min-width:0;border:0;background:transparent}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button{padding:12px 5px}
+#workbench .u-zhou-detail .u-clinical-analysis-action{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;padding:5px 7px;border:1px solid #ccdbee;border-radius:5px;background:#fff;color:#376baf;font:inherit;font-weight:400;cursor:pointer;white-space:nowrap}
+#workbench .u-zhou-detail .u-clinical-body{padding:12px;background:#f0f4f9}
+#workbench .u-zhou-detail .u-clinical-section{margin:0 0 12px;border:1px solid #dce5ef;border-radius:7px;overflow:hidden;background:#fff}
+#workbench .u-zhou-detail .u-clinical-section:last-child{margin-bottom:0}
+#workbench .u-zhou-detail .u-clinical-section-title{padding:9px 11px;background:#e8eff8;color:#4b6584;min-height:38px;box-sizing:border-box}
+#workbench .u-zhou-detail .u-clinical-section-title>em{opacity:0}
+#workbench .u-zhou-detail .u-section-count{font:inherit;color:#8b9bb0;margin-left:2px}
+#workbench .u-zhou-detail .u-clinical-items{padding:0 11px;background:#fff}
+#workbench .u-zhou-detail .u-clinical-item{padding:12px 0;border-bottom:1px solid #e5ecf4}
+#workbench .u-zhou-detail .u-clinical-item:last-child{border-bottom:0}
+#workbench .u-zhou-detail .u-clinical-empty{padding:12px 0;color:#95a2b3}
+
+/* Inset selected tabs and a quiet analysis link. */
+#workbench .u-zhou-detail .u-clinical-toolbar{padding:7px 10px;gap:8px}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs{background:#e8eef6;border-radius:6px;padding:3px;gap:3px}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button{padding:7px 4px;border:1px solid transparent;border-radius:4px;background:transparent;line-height:22px}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active{background:#fff;border-color:#d3dfed;color:#2e6bb6;box-shadow:0 1px 2px #34516b0b}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active:after{display:none}
+#workbench .u-zhou-detail .u-clinical-analysis-action{border:0;background:transparent;padding:5px 0;box-shadow:none;gap:3px}
+
+/* Compact list tabs leave breathing room before the right-aligned action. */
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs{flex:0 1 auto;width:auto}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button{flex:0 0 auto;padding:6px 10px;white-space:nowrap}
+#workbench .u-zhou-detail .u-clinical-analysis-action{margin-left:auto}
+@media(max-width:420px){#workbench .u-zhou-detail .u-clinical-toolbar{gap:4px;padding-left:7px;padding-right:7px}#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button{padding-left:5px;padding-right:5px}}
+
+/* Attached tabs: the active tab shares the list panel surface. */
+#workbench .u-zhou-detail .u-clinical-toolbar{align-items:stretch;padding:8px 10px 0;background:#fff;gap:8px}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs{overflow:visible;background:transparent;border-radius:0;padding:0;gap:3px;align-items:stretch}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button{display:inline-flex;align-items:center;gap:6px;position:relative;margin-bottom:-1px;padding:10px 11px;border:1px solid transparent;border-radius:6px 6px 0 0;background:transparent;color:#8290a2;box-shadow:none;font-weight:400;line-height:22px}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active{background:#f0f4f9;border-color:#dbe5f0;border-bottom-color:#f0f4f9;color:#2867ac;box-shadow:none}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button>small{display:inline-flex;align-items:center;justify-content:center;min-width:18px;padding:0 3px;height:20px;box-sizing:border-box;border-radius:4px;background:#edf1f6;color:#8492a5;font-size:13px!important;line-height:20px}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active>small{background:#dfeaf8;color:#3976b8}
+#workbench .u-zhou-detail .u-clinical-analysis-action{align-self:center;margin-bottom:8px}
+
+/* Plain text navigation with a short active indicator. */
+#workbench .u-zhou-detail .u-clinical-toolbar{padding:0 12px;background:#fff;align-items:center}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs{gap:22px;padding:0;background:transparent;border:0}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button{gap:5px;margin:0;padding:14px 0;border:0;border-radius:0;background:transparent;color:#8190a4;box-shadow:none}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active{border:0;background:transparent;color:#286dcc;box-shadow:none}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active:after{display:block;content:'';position:absolute;bottom:0;left:0;right:auto;width:28px;height:2px;border-radius:2px;background:#347ef1}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button>small,#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active>small{display:inline;min-width:0;width:auto;height:auto;padding:0;background:transparent;border-radius:0;color:#96a3b4;font-size:14px!important;line-height:inherit}
+#workbench .u-zhou-detail .u-clinical-analysis-action{margin-bottom:0}
+
+.u-patient-upload-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.u-patient-upload-button{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:1px solid #abc8f0;border-radius:6px;color:#2e67ad;background:#e1edff;cursor:pointer;white-space:nowrap}
+.u-patient-upload-button input{display:none}.u-patient-upload-bar>small{color:#8c9cb1;font-size:14px}.u-upload-error{color:#c45c65;margin:0 0 10px}
+.u-patient-info>b{overflow-wrap:anywhere}.u-uploaded-preview{width:calc(100% - 28px);max-width:470px;height:75vh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.u-uploaded-preview-head{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid #e4ebf4}.u-uploaded-preview-head>b{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:400}.u-uploaded-preview-head>button{border:0;background:none;color:#8494ac;padding:5px}
+.u-uploaded-preview-body{flex:1;min-height:0;overflow:auto;background:#f5f7fa}.u-uploaded-preview-body img{max-width:100%;height:auto}.u-uploaded-preview-body iframe{border:0;width:100%;height:100%;background:#fff}.u-uploaded-preview-body pre{margin:0;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#425873}.u-uploaded-preview-empty{text-align:center;padding:60px 14px;color:#8396af}.u-uploaded-preview-empty>.van-icon{font-size:36px}
+.u-uploaded-preview-footer{padding:12px 14px;text-align:right;border-top:1px solid #e4ebf4}.u-uploaded-preview-footer>a{color:#3977bd}
+
+/* Patient import: review before adding, with clear file provenance. */
+.u-list-head>.u-import-trigger{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:6px 9px;border:1px solid #bfd2ee;border-radius:6px;background:#edf4ff;color:#326db5;font:inherit;font-weight:400;cursor:pointer;white-space:nowrap}
+.u-list-head>.u-settings-button{margin-left:2px;background:transparent;border-color:transparent;padding:6px;color:#7187a3}
+.u-imported-avatar{width:42px;height:42px;display:flex;flex-shrink:0;align-items:center;justify-content:center;border-radius:9px;background:#eff3fa;color:#6889ba;font-size:23px}
+.u-imported-patient .u-patient-info>b{font-weight:500;color:#385372}.u-import-source{display:inline-block;font-size:12px;color:#869ab4;margin-left:7px;background:#f0f4fa;padding:1px 4px;border-radius:3px;vertical-align:middle}.u-imported-patient .u-patient-info>small{margin-top:5px;color:#95a3b6}
+.u-import-popup{width:calc(100% - 32px);max-width:450px;max-height:80vh;display:flex;flex-direction:column;background:#fff;border-radius:12px;overflow:hidden;color:#415b79}
+.u-import-header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #e7edf5}.u-import-header h3{font-size:17px;margin:0;font-weight:500}.u-import-header>button,.u-import-file>button{padding:4px;border:0;background:transparent;color:#95a3b8;cursor:pointer}
+.u-import-body{padding:18px;overflow:auto;min-height:0}.u-import-description{margin:0 0 16px;color:#7f90a6;line-height:24px}.u-import-picker{display:flex;flex-direction:column;align-items:center;gap:9px;padding:24px 10px;background:#f7faff;border:1px dashed #b9cee8;border-radius:8px;cursor:pointer;text-align:center}.u-import-picker>.van-icon{font-size:28px;color:#5887c4}.u-import-picker>b{font-weight:400;color:#3975c0}.u-import-picker>small{font-size:13px;color:#95a5bb;line-height:21px}.u-import-picker input{display:none}.u-import-count{color:#8698af;font-size:14px;margin:17px 0 4px}.u-import-file{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #edf1f6}.u-import-file>.van-icon{color:#7d9cc4;font-size:22px}.u-import-file>div{flex:1;min-width:0}.u-import-file b{display:block;overflow-wrap:anywhere;font-weight:400;line-height:23px}.u-import-file small{display:block;color:#9aa8ba;margin-top:3px}.u-import-local-note{margin:15px 0 0;color:#9aa7b8;font-size:13px;line-height:22px}.u-import-body .u-upload-error{margin:12px 0 0;font-size:14px;line-height:22px}
+.u-import-footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid #e7edf5}.u-import-footer>button{border:1px solid #dce5f0;border-radius:5px;background:#fff;padding:7px 14px;color:#7b8fa9;font:inherit;cursor:pointer}.u-import-footer>.u-import-submit{background:#3478cc;border-color:#3478cc;color:#fff}.u-import-footer>button:disabled{opacity:.45;cursor:default}
+@media(max-width:390px){.u-list-head{padding-left:10px;padding-right:10px}.u-list-head>.u-import-trigger{padding-left:6px;padding-right:6px}}
+
+.u-direct-import-input{display:none}
+.u-settings-cost-label{margin-top:22px;display:block}
+.u-settings-cost-input{display:flex;align-items:center;gap:7px;padding:0 12px;border:1px solid #d3e1f3;border-radius:6px;color:#8a9bb2;background:#fff}
+.u-settings-cost-input:focus-within{border-color:#699de1}
+.u-settings-cost-input>input{min-width:0;width:100%;padding:10px 0;border:0;outline:0;background:transparent;font:inherit;color:#48688e}
+.u-settings-cost-input>input::placeholder{color:#b1bdcc}
+.u-settings-cost-hint{font-size:13px;color:#96a6ba;margin:7px 0 0}
+
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active:after{left:50%;right:auto;transform:translateX(-50%)}
+
+#workbench .u-zhou-detail .u-clinical-toolbar{background:#f8fafc}
+#workbench .u-zhou-detail .u-clinical-body{background:#fff}
+
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button>small,#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-tabs>button.active>small{color:inherit}
+
+/* Match the other-scheme card header surface. */
+#workbench .u-zhou-detail .pilot-settlement-card>.pilot-overview-top,#workbench .u-zhou-detail .u-clinical-toolbar,#workbench .u-zhou-detail .u-clinical-section-title{background:#e1eaf7;border-bottom-color:#ccdbee}
+
+#workbench .u-zhou-detail .u-clinical-section-title{background:#f3f6fa;border-bottom-color:#e6edf4}
+
+.u-all-scheme-head>.u-current-scheme-tag{margin-left:auto;flex-shrink:0;padding:2px 7px;border:1px solid #b8cfee;border-radius:4px;background:#f4f8ff;color:#3773bb;font-size:13px;line-height:20px;font-weight:400;white-space:nowrap}
+
+/* Scheme switching uses one compact row per alternative. */
+.u-compact-scheme-popup{height:auto!important;min-height:0;max-height:70vh;background:#fff}
+.u-compact-scheme-columns,.u-compact-scheme-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 64px;gap:12px;align-items:center}
+.u-compact-scheme-columns{flex-shrink:0;padding:11px 16px;background:#f2f6fb;border-bottom:1px solid #e1e8f2;color:#8797ac;font-size:14px}
+.u-compact-scheme-columns>span:last-child{text-align:right}
+.u-compact-scheme-popup .u-compact-scheme-list{padding:0 16px;background:#fff;overflow:auto;min-height:0;flex:0 1 auto}
+.u-compact-scheme-row{width:100%;min-height:58px;padding:16px 0;border:0;border-bottom:1px solid #e9eef5;background:#fff;text-align:left;font:inherit;color:#46617f;cursor:pointer}
+.u-compact-scheme-row:last-child{border-bottom:0}.u-compact-scheme-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;line-height:24px}
+.u-compact-scheme-row:hover,.u-compact-scheme-row:focus-visible,.u-compact-scheme-row.is-selected{background:#f3f7fd}
+.u-compact-scheme-match{color:#3977bd;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Batch import is incremental and the patient footer stays on one row. */
+.u-batch-progress{padding:12px;margin:12px 0;background:#edf4ff;border:1px solid #d4e3f6;border-radius:7px;color:#547599}
+.u-batch-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;font-size:14px}.u-batch-progress-heading>b{font-weight:400;color:#3577c5;font-variant-numeric:tabular-nums}
+.u-batch-progress-track{height:5px;background:#dce7f5;border-radius:4px;overflow:hidden}.u-batch-progress-track>i{display:block;height:100%;border-radius:4px;background:#4788db;transition:width .2s ease}
+.u-batch-progress-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:13px;color:#8a9bb2}.u-batch-progress-caption>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u-batch-progress-caption>button{border:0;background:transparent;color:#8a9bb2;padding:0;cursor:pointer}.u-batch-errors{font-size:13px;color:#bd727b;padding-left:18px;margin:8px 0 0;max-height:80px;overflow:auto}
+.u-list-footer.u-list-footer-unified{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:9px;padding:10px 12px;white-space:nowrap;background:#fff;border-top:1px solid #e5ebf3}
+.u-list-footer-unified>.van-button{height:31px;flex-shrink:0;padding:0 10px;border-radius:4px;color:#607b9b;border-color:#dde5ef;font-size:14px}
+.u-list-footer-unified>.u-list-total{font-size:13px;color:#8a9db8;flex-shrink:0}
+.u-list-footer-unified>.u-list-pagination{display:flex;align-items:center;gap:5px;margin-left:auto;min-width:0}
+.u-list-footer-unified .u-list-pagination>button{padding:5px 7px;font-size:14px;white-space:nowrap}.u-list-footer-unified .u-list-pagination>select{padding:5px 2px;background:#fff;border:1px solid #e2e8f1;border-radius:4px;font:inherit;font-size:13px;color:#8399b7;max-width:70px}
+@media(max-width:390px){.u-list-footer.u-list-footer-unified{gap:5px;padding:9px 7px}.u-list-footer-unified>.u-list-total{font-size:12px}.u-list-footer-unified .u-list-pagination>button{padding:5px 4px;font-size:13px}}
+
+.u-batch-progress.u-batch-progress-compact{position:relative;display:flex;align-items:center;gap:10px;padding:9px 11px 11px;margin:12px 0;border:0;border-radius:5px;background:#edf4ff;overflow:hidden;font-size:13px}
+.u-import-status{display:inline-flex;align-items:center;gap:6px;color:#7790ae}.u-import-success{margin-left:auto;color:#8a9bb2;font-variant-numeric:tabular-nums}.u-import-success>b{font-weight:400;color:#397ac8}
+.u-batch-progress-compact>button{border:0;background:none;color:#9bacc0;padding:0;line-height:18px;cursor:pointer}.u-import-inline-track{position:absolute;bottom:0;left:0;right:0;height:2px;background:#dfeaf8}.u-import-inline-track>i{display:block;height:100%;background:#6a9dde;transition:width .25s ease}
+.u-import-spinner{width:10px;height:10px;display:inline-block;border:1.5px solid #bdd1ec;border-top-color:#4b85ca;border-radius:50%;animation:import-spin .8s linear infinite}@keyframes import-spin{to{transform:rotate(360deg)}}
+.u-simulated-case-label{display:inline-block;align-self:center;font-size:11px!important;font-weight:400;line-height:16px;padding:0 3px;border:1px solid #e0e6ee;border-radius:3px;color:#9ba8b9}
+
+.u-import-success>b{color:#20a37f}
+
+/* Shen Minghui: one clinical panel, with flat category sections. */
+#workbench .u-shen-detail .u-clinical-tab-card .u-clinical-body{padding:0;background:#fff}
+#workbench .u-shen-detail .u-clinical-tab-card .u-clinical-section{margin:0;border:0;border-radius:0;background:#fff;overflow:visible}
+#workbench .u-shen-detail .u-clinical-tab-card .u-clinical-section+.u-clinical-section{border-top:1px solid #e7edf4}
+#workbench .u-shen-detail .u-clinical-tab-card .u-clinical-section-title{padding:10px 14px;background:#f6f8fb;border:0;border-radius:0}
+#workbench .u-shen-detail .u-clinical-tab-card .u-clinical-items{padding:0 14px;border:0;border-radius:0}
+#workbench .u-shen-detail .u-clinical-tab-card .u-clinical-item{padding:14px 0;background:#fff}
+#workbench .u-shen-detail .u-clinical-tab-card .u-clinical-empty{padding:14px 0}
+
+/* Settlement rows share identical columns, insets and dividers. */
+#workbench .u-zhou-detail .pilot-settlement-card>.pilot-overview-metrics,#workbench .u-zhou-detail .pilot-settlement-card .pilot-settlement-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;padding:11px 13px;box-sizing:border-box}
+#workbench .u-zhou-detail .pilot-settlement-card>.pilot-overview-metrics>div,#workbench .u-zhou-detail .pilot-settlement-card .pilot-settlement-types>div{box-sizing:border-box;min-width:0;padding:0 10px;align-items:flex-start;text-align:left}
+#workbench .u-zhou-detail .pilot-settlement-card>.pilot-overview-metrics>div:first-child,#workbench .u-zhou-detail .pilot-settlement-card .pilot-settlement-types>div:first-child{padding-left:0;border-left:0}
+#workbench .u-zhou-detail .pilot-settlement-card>.pilot-overview-metrics>div+div,#workbench .u-zhou-detail .pilot-settlement-card .pilot-settlement-types>div+div{border-left:1px solid #e1e8f3;border-top:0}
+
+.u-cost-edit-label{display:inline-flex;align-items:center;gap:4px}.u-cost-edit-button{display:inline-flex;align-items:center;border:0;background:transparent;color:#8b9fb9;padding:0 2px;cursor:pointer;line-height:20px}.u-cost-edit-button:hover{color:#3977bd}
+.u-cost-editor{display:flex;align-items:center;gap:2px;width:100%;box-sizing:border-box;border:1px solid #91b7ea;border-radius:4px;background:#fff;padding:0 4px;min-height:26px}.u-cost-editor>span{color:#7e95b4!important}.u-cost-editor>input{min-width:0;width:100%;border:0;outline:0;background:transparent;padding:2px 0;color:#48688f;font:inherit;font-size:16px;line-height:22px}.u-cost-edit-error{font-size:12px;color:#ce6a74;line-height:18px}
+
+.u-patient-list-title{display:flex;align-items:baseline;gap:9px;min-width:0;white-space:nowrap}.u-patient-title-count{color:#93a2b6;font-size:13px;line-height:22px;font-weight:400}.u-patient-title-count>b{font-weight:400;color:#7890ad;margin:0 2px;font-variant-numeric:tabular-nums}
+.u-import-upload-icon{display:block;flex-shrink:0;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+
+.u-list-head>.u-header-import-progress{margin-left:auto;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;color:#8b9bb1;font-variant-numeric:tabular-nums}.u-header-import-progress>b{color:#20a37f;font-weight:400}.u-header-import-progress>.u-import-spinner{margin-right:2px}.u-list-head>.u-header-import-progress+.u-import-trigger{margin-left:4px}
+@media(max-width:390px){.u-list-head>.u-header-import-progress{gap:3px;font-size:12px}.u-list-head>.u-header-import-progress+.u-import-trigger{margin-left:2px}.u-patient-list-title{gap:5px}}
+
+/* Only Zheng Zhiyuan, age 62: unboxed clinical categories. */
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-body{padding:9px 13px 14px;background:#fff}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section{margin:0;border:0;border-radius:0;background:transparent;overflow:visible}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section+.u-clinical-section{margin-top:6px}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section-title{display:flex;align-items:center;gap:8px;padding:15px 0 8px;background:transparent;border:0;border-radius:0;color:#43546a}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section-title>i{flex:0 0 10px;width:10px;height:10px;border-radius:3px}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section-title>em{display:block;flex:1;height:0;margin-left:3px;border:0;border-top:1px solid #dce2e9;opacity:1}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section-title>.van-icon{flex-shrink:0;color:#b0bac8}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-items{padding:0 0 0 18px;border:0;border-radius:0;background:transparent}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-item{padding:12px 0;background:transparent;border:0;border-bottom:1px solid #edf0f4;border-radius:0;box-shadow:none}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-item:last-child{border-bottom:0}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-empty{padding:12px 0;background:transparent}
+
+/* Match high/low rate badges with the alternative-scheme cards. */
+#workbench .u-zhou-detail .pilot-settlement-types>div>.pilot-rate-badge.rate-high,#workbench .u-zhou-detail .pilot-settlement-types>div>.pilot-rate-badge.rate-low{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid;border-radius:4px;font-size:16px!important;font-weight:500;line-height:24px}
+#workbench .u-zhou-detail .pilot-settlement-types>div>.pilot-rate-badge.rate-high{background:#fff0e7;color:#c87d3d;border-color:#f2d9c6}
+#workbench .u-zhou-detail .pilot-settlement-types>div>.pilot-rate-badge.rate-low{background:#f0e6fb;color:#8050a8;border-color:#d8bfec}
+
+/* Fine section rules, centered headings and tighter item spacing for Zheng, age 62. */
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section-title{box-sizing:border-box;min-height:38px;padding:8px 0;align-items:center;line-height:22px}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section-title>em{height:1px;min-height:0;max-height:1px;border:0;background:#cfd7e2;transform:scaleY(.5);transform-origin:center;line-height:0}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-section+.u-clinical-section{margin-top:0}
+#workbench .u-zheng-flat .u-clinical-tab-card .u-clinical-item{box-sizing:border-box;min-height:0;padding:8px 0 10px}
+
+#workbench .u-list-head,#workbench .u-patient-filter-panel,#workbench .u-patient-cards-scroll{padding-inline:16px;scrollbar-gutter:stable;scrollbar-width:thin}
+#workbench .u-list-head,#workbench .u-patient-filter-panel{flex-shrink:0;overflow:hidden}
+#workbench .u-patient-list{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#workbench .u-patient-filter-panel{padding-top:14px;padding-bottom:0}
+#workbench .u-patient-filter-panel .u-filters{margin-bottom:0}
+#workbench .u-patient-cards-scroll{flex:1;min-height:0;overflow:auto;padding-bottom:4px}
+@media(max-width:390px){#workbench .u-list-head,#workbench .u-patient-filter-panel,#workbench .u-patient-cards-scroll{padding-inline:10px}}
+
+/* Keep the department chevron comfortably inside the field. */
+#workbench .u-patient-filter-panel .u-filters select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%238399b3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px 8px}
+
+/* Compact scheme selector for the narrow Lin preview pane. */
+#workbench .u-lin-detail .u-current-group{position:relative}
+#workbench .u-lin-detail .u-code-source-heading{gap:6px}
+#workbench .u-lin-detail .u-current-scheme-heading{gap:6px}
+#workbench .u-lin-detail .u-lin-preview-tag{font-style:normal;font-size:12px!important;line-height:20px;color:#527eb1;background:#e5eefb;padding:0 5px;border-radius:3px;white-space:nowrap}
+#workbench .u-lin-detail .u-lin-preview-tag.preview{background:#fff1d6;color:#946b25}
+#workbench .u-lin-detail .u-lin-scheme-picker{position:absolute;z-index:8;top:52px;left:12px;right:12px;margin:0;padding:3px 0;border:1px solid #cfdced;border-radius:8px;background:#fff;box-shadow:0 8px 24px #28486b26;max-height:310px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+#workbench .u-lin-detail .u-lin-scheme-option{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:10px 12px;text-align:left;border:0;background:#fff;color:#405671;cursor:pointer;font:inherit;box-sizing:border-box}
+#workbench .u-lin-detail .u-lin-scheme-option+.u-lin-scheme-option{border-top:1px solid #edf1f6}
+#workbench .u-lin-detail .u-lin-scheme-option:hover{background:#f4f8fe}
+#workbench .u-lin-detail .u-lin-scheme-option.active{background:#edf4ff}
+#workbench .u-lin-detail .u-lin-option-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+#workbench .u-lin-detail .u-lin-option-title{display:flex;align-items:center;gap:7px;font-size:14px!important;color:#8292a8;line-height:19px}
+#workbench .u-lin-detail .u-lin-option-title em{font-style:normal;font-size:12px!important;line-height:18px;color:#5480b5}
+#workbench .u-lin-detail .u-lin-option-line{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:22px;font-size:14px!important}
+#workbench .u-lin-detail .u-lin-option-line small{font-size:12px!important;display:inline-block;width:44px;color:#95a1b3}
+#workbench .u-lin-detail .u-lin-option-score{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 65px;color:#5684be}
+#workbench .u-lin-detail .u-lin-option-score small{font-size:12px!important;color:#95a1b3}
+#workbench .u-lin-detail .u-lin-option-score b{font-size:15px!important;font-weight:500}
+#workbench .u-lin-detail .u-lin-option-score .van-icon{font-size:14px!important}
+
+#workbench .u-lin-detail .u-lin-scheme-option{padding:8px 10px;gap:8px}
+#workbench .u-lin-detail .u-lin-option-main{gap:2px}
+#workbench .u-lin-detail .u-lin-option-line{line-height:20px}
+#workbench .u-lin-detail .u-lin-option-number{flex:0 0 20px;height:22px;line-height:22px;text-align:center;color:#8d9fb6;font-size:13px!important}
+
+/* Scheme selection and balance in two compact lines. */
+#workbench .u-lin-detail .u-lin-option-score{flex:0 0 114px;gap:2px}
+#workbench .u-lin-detail .u-lin-option-metric{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;width:100%;line-height:20px;white-space:nowrap}
+#workbench .u-lin-detail .u-lin-option-metric b{font-size:14px!important;font-weight:400}
+#workbench .u-lin-detail .u-lin-option-metric .u-lin-balance-profit{color:#19a875}
+#workbench .u-lin-detail .u-lin-option-metric .u-lin-balance-loss{color:#df5b62}
+#workbench .u-lin-detail .u-lin-option-metric .u-lin-balance-balanced{color:#405671}
+
+#workbench .u-lin-detail .u-lin-option-number .van-icon{font-size:17px!important;color:#8865bf;vertical-align:middle}
+
+/* Readable scheme choices in the narrow plugin panel. */
+#workbench .u-lin-detail .u-lin-scheme-picker{border-color:#c4d5e9;max-height:360px;padding:4px 0;box-shadow:0 8px 24px #244b7524}
+#workbench .u-lin-detail .u-lin-scheme-option{padding:12px 10px;gap:9px;color:#334c6a}
+#workbench .u-lin-detail .u-lin-scheme-option.active{background:#edf4ff}
+#workbench .u-lin-detail .u-lin-option-main{gap:4px}
+#workbench .u-lin-detail .u-lin-option-line{font-size:16px!important;line-height:24px;color:#334c6a}
+#workbench .u-lin-detail .u-lin-option-line small{font-size:14px!important;width:50px;color:#7d8da3}
+#workbench .u-lin-detail .u-lin-option-number{font-size:16px!important;color:#7d8da3}
+#workbench .u-lin-detail .u-lin-option-number .van-icon{font-size:19px!important}
+#workbench .u-lin-detail .u-lin-option-score{flex-basis:124px;gap:4px}
+#workbench .u-lin-detail .u-lin-option-metric{line-height:24px;gap:6px}
+#workbench .u-lin-detail .u-lin-option-metric small{font-size:14px!important;color:#7d8da3}
+#workbench .u-lin-detail .u-lin-option-metric b{font-size:16px!important;font-variant-numeric:tabular-nums;color:#4876ac}
+#workbench .u-lin-detail .u-lin-option-metric .u-lin-balance-profit{color:#19a875}
+#workbench .u-lin-detail .u-lin-option-metric .u-lin-balance-loss{color:#df5b62}
+#workbench .u-lin-detail .u-lin-option-metric .u-lin-balance-balanced{color:#334c6a}
+
+/* Clinical names followed by tags; metrics on their own row. */
+#workbench .u-lin-detail .u-lin-scheme-picker{max-height:min(400px,55vh)}
+#workbench .u-lin-detail .u-lin-scheme-option{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;row-gap:6px;padding:10px 12px}
+#workbench .u-lin-detail .u-lin-option-number{grid-column:1;grid-row:1 / span 2;align-self:center}
+#workbench .u-lin-detail .u-lin-option-main{grid-column:2;min-width:0;gap:3px}
+#workbench .u-lin-detail .u-lin-option-line{display:flex;align-items:center;gap:7px;line-height:22px;overflow:hidden}
+#workbench .u-lin-detail .u-lin-option-name{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workbench .u-lin-detail .u-lin-option-line small{display:inline-flex;align-items:center;flex:0 0 auto;width:auto;padding:0 5px;border-radius:3px;background:#edf2f8;color:#7c92af;font-size:12px!important;line-height:19px}
+#workbench .u-lin-detail .u-lin-option-score{grid-column:2;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;width:100%;min-width:0}
+#workbench .u-lin-detail .u-lin-option-metric{width:auto;line-height:22px;justify-content:flex-start}
+
+/* Xu Guifang selects schemes in a centered plugin dialog. */
+#workbench .u-lin-detail .u-xu-scheme-modal{height:auto;max-height:calc(100% - 64px);width:calc(100% - 32px);max-width:470px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 12px 36px #213b5c33}
+#workbench .u-lin-detail .u-xu-scheme-modal .u-scheme-header{padding:15px 16px;border-bottom:1px solid #e5ecf5}
+#workbench .u-lin-detail .u-xu-scheme-modal .u-scheme-header h3{font-weight:500;color:#334c6a}
+#workbench .u-lin-detail .u-xu-scheme-modal .u-lin-scheme-picker{position:static;flex:1;min-height:0;max-height:none;padding:0;margin:0;border:0;border-radius:0;background:#fff;box-shadow:none;overflow-y:auto;overflow-x:hidden}
+#workbench .u-lin-detail .u-xu-scheme-modal .u-lin-scheme-option{padding:12px 14px}
+
+/* Xu: keep the settlement detail row on the card background. */
+#workbench .u-xu-detail .pilot-settlement-card>.pilot-finance,#workbench .u-xu-detail .pilot-settlement-card .pilot-settlement-types{background:transparent}
+
+/* Xu scheme entry matches the grouping analysis text action. */
+
+/* Align Xu scheme controls with the settlement card heading. */
+#workbench .u-xu-detail .u-code-source-heading{padding-inline:14px}
+
+/* First patient only: one heading controls all scheme content. */
+#workbench .u-xu-detail .u-detail-workspace>.u-scheme-workspace-heading{position:sticky;top:0;z-index:3;margin:0;padding:10px 12px 0;min-height:38px;background:#f3f5f8;border-bottom:0;box-sizing:border-box}
+#workbench .u-xu-detail .u-scheme-workspace-heading .u-current-scheme-heading{align-items:baseline;gap:10px}
+#workbench .u-xu-detail .u-scheme-workspace-heading .u-current-scheme-heading>span{font-size:18px!important;font-weight:600!important;color:#344d6b}
+#workbench .u-xu-detail .u-scheme-workspace-heading .u-current-scheme-heading>small{font-size:14px!important;color:#7e8da3}
+#workbench .u-xu-detail .u-detail-workspace>.u-current-group{padding-top:12px}
+
+/* Lin only: lightly filled clinical items instead of separator rules. */
+#workbench .u-lin-block-items .u-clinical-tab-card .u-clinical-item{background:#f9fbfd;border:0;border-radius:6px;padding:10px 12px;margin:6px 0;box-shadow:none}
+#workbench .u-lin-block-items .u-clinical-tab-card .u-clinical-item:last-child{border:0;margin-bottom:8px}
+#workbench .u-lin-block-items .u-clinical-tab-card .u-clinical-section+.u-clinical-section{border-top:0}
+
+/* Center Lin clinical item blocks within their enclosing card. */
+#workbench .u-lin-block-items .u-clinical-tab-card .u-clinical-items{padding-left:0}
+
+/* Xu: section separators align with clinical item content. */
+#workbench .u-xu-detail .u-clinical-tab-card .u-clinical-section+.u-clinical-section{border-top:0;position:relative}
+#workbench .u-xu-detail .u-clinical-tab-card .u-clinical-section+.u-clinical-section:before{content:"";position:absolute;top:0;left:18px;right:0;height:1px;background:#e7edf4;pointer-events:none}
+
+/* Xu: separate clinical items with whitespace, keeping category heading rules. */
+#workbench .u-xu-detail .u-clinical-tab-card .u-clinical-item{border-bottom:0}
+#workbench .u-xu-detail .u-clinical-tab-card .u-clinical-section+.u-clinical-section{border-top:0}
+#workbench .u-xu-detail .u-clinical-tab-card .u-clinical-section+.u-clinical-section:before{content:none;display:none}
+
+/* Patient-list grouping settings. */
+#workbench .u-list-head>.u-list-settings-button{margin-left:auto;display:inline-flex;align-items:center;gap:4px;flex-shrink:0;padding:6px 9px;border:1px solid #d5dfed;border-radius:6px;background:#fff;color:#54759e;font:inherit;font-weight:400;line-height:22px;cursor:pointer;white-space:nowrap}
+#workbench .u-list-head>.u-list-settings-button+.u-import-trigger{margin-left:8px}
+#workbench .u-list-settings-button .van-icon{font-size:17px!important}
+#workbench .u-grouping-settings{position:absolute;width:calc(100% - 48px);max-width:360px;height:auto}
+#workbench .u-grouping-settings .u-settings-header h3{font-size:18px!important;font-weight:500}
+#workbench .u-grouping-settings .u-settings-body{padding:20px 18px 24px}
+#workbench .u-grouping-label{margin:0 0 12px;color:#52677f;font-size:16px!important}
+#workbench .u-grouping-options{display:flex;gap:12px}
+#workbench .u-grouping-options>label{display:flex;align-items:center;justify-content:center;gap:10px;flex:1;padding:17px 12px;border:1px solid #dbe3ee;border-radius:7px;background:#fff;color:#52677f;cursor:pointer}
+#workbench .u-grouping-options>label.selected{background:#f0f5ff;border-color:#87aae0;color:#346bb0}
+#workbench .u-grouping-options input{width:16px;height:16px;accent-color:#4d83c7;margin:0}
+#workbench .u-grouping-options span{font-size:18px!important}
+
+/* Xu: make the actual-cost edit action easy to see and tap. */
+
+/* Compact list settings and unboxed grouping choices. */
+#workbench .u-list-head>.u-list-settings-button{margin-left:8px;width:34px;height:34px;min-width:34px;padding:0;justify-content:center;border:0;background:transparent;color:#6883a7}
+#workbench .u-list-settings-button .van-icon{font-size:21px!important}
+#workbench .u-list-head>.u-list-settings-button:hover{background:#edf3fb;color:#386eaf}
+#workbench .u-grouping-options{display:flex;flex-direction:column;gap:12px}
+#workbench .u-grouping-mode-row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;min-height:40px}
+#workbench .u-grouping-mode-row>label{display:inline-flex;align-items:center;gap:9px;padding:0;border:0;background:transparent;cursor:pointer;color:#52677f}
+#workbench .u-grouping-mode-row>label>span{font-size:16px!important}
+#workbench .u-grouping-mode-row>select{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:100%;min-height:38px;padding:7px 30px 7px 10px;border:1px solid #d5dfec;border-radius:5px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%238399b3' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;background-size:12px 8px;font:inherit;font-size:14px;color:#506b8d}
+
+/* Xu: a clear, lightweight inline cost edit action. */
+
+/* Xu: prominent standalone edit icon with a comfortable click target. */
+#workbench .u-xu-detail .pilot-overview-metrics .u-cost-edit-button{display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:28px;height:28px;margin-left:1px;padding:3px;border:0;border-radius:4px;background:transparent;box-shadow:none;color:#347ac8;line-height:1;cursor:pointer}
+#workbench .u-xu-detail .u-cost-edit-glyph{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#workbench .u-xu-detail .pilot-overview-metrics .u-cost-edit-button:hover{background:transparent;color:#185ba5}
+
+/* Failed parsing and grouping records, scoped to the list workspace. */
+#workbench .u-status-tabs{display:flex;align-items:center;gap:24px;margin:16px 0 12px;border-bottom:1px solid #e4ebf4}
+#workbench .u-status-tabs button{position:relative;border:0;background:transparent;color:#8291a6;padding:8px 0 10px;font:inherit;cursor:pointer}
+#workbench .u-status-tabs button.active{color:#3977bd}
+#workbench .u-status-tabs button.active:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#548bd1}
+#workbench .u-status-tabs small{font-size:14px!important;margin-left:3px}
+#workbench .u-retry-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;color:#8998aa;font-size:13px!important}
+#workbench .u-retry-toolbar button,#workbench .u-retry-card-bottom button{border:1px solid #bed1eb;background:#f1f6ff;border-radius:5px;color:#3d77b9;padding:5px 9px;cursor:pointer;font:inherit;white-space:nowrap}
+#workbench .u-retry-toolbar button:disabled,#workbench .u-retry-card-bottom button:disabled{opacity:.5;cursor:default}
+#workbench .u-retry-card{display:block;text-align:left;padding:14px 12px;cursor:default}
+#workbench .u-retry-card-top{display:flex;align-items:center;gap:10px}
+#workbench .u-retry-info{flex:1;min-width:0;color:#405974}
+#workbench .u-retry-info>b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workbench .u-retry-info>small{display:block;color:#91a0b4;font-size:13px!important;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#workbench .u-retry-demo{font-size:12px!important;color:#8b9cb4;font-weight:400;margin-left:6px}
+#workbench .u-retry-status{font-size:13px!important;color:#ce7077;flex-shrink:0}
+#workbench .u-retry-status.processing{color:#5082be}
+#workbench .u-retry-reason{margin:10px 0;color:#b77c82;font-size:14px!important;line-height:21px}
+#workbench .u-retry-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#workbench .u-retry-card-bottom>small{font-size:12px!important;color:#9ba8ba}
+#workbench .u-retry-card-bottom>div{display:flex;align-items:center;gap:10px;flex-shrink:0}
+#workbench .u-retry-reupload{position:relative;color:#6688b1;font-size:14px!important;cursor:pointer;overflow:hidden}
+#workbench .u-retry-reupload input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#workbench .u-retry-reupload.disabled{opacity:.5;pointer-events:none}
+
+#workbench .u-retry-toolbar{justify-content:flex-end}
+
+#workbench .u-retry-toolbar{margin:10px 0 0}
+
+/* Compact failure cards: aligned copy and top-right retry action. */
+#workbench .u-retry-card-top{align-items:flex-start}
+#workbench .u-retry-card-top .u-avatar{width:42px;height:42px;flex:0 0 42px}
+#workbench .u-retry-card .u-retry-reason{margin:9px 0 0 52px}
+#workbench .u-retry-card-action{flex-shrink:0;align-self:flex-start;padding:5px 9px;border:1px solid #bed1eb;border-radius:5px;background:#f1f6ff;color:#3d77b9;font:inherit;white-space:nowrap;cursor:pointer}
+#workbench .u-retry-card-action:disabled{opacity:.5;cursor:default}
+
+/* Keep batch and per-record retry actions the same size. */
+#workbench .u-retry-toolbar button,#workbench .u-retry-card-action{box-sizing:border-box;min-width:84px;height:33px;padding:5px 9px;font-size:16px!important;line-height:21px}
+
+#workbench .u-retry-retention-note{flex:1;min-width:0;color:#8998aa;font-size:13px!important;line-height:20px}
+#workbench .u-retry-toolbar>button{flex-shrink:0}
+
+#workbench .u-retry-toolbar{align-items:flex-end}
+
+/* Corrected surgery indicator; original values remain available on hover. */
+#workbench .u-surgery-correction{display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;width:16px;height:16px;margin-right:4px;border-radius:50%;background:#fff1d6;color:#ba750b;font-size:12px!important;font-weight:700;line-height:16px;cursor:help}
+#workbench .u-surgery-correction:focus-visible{outline:2px solid #d49425;outline-offset:2px}
+
+/* Compact original-procedure tooltip beside the correction marker. */
+#workbench .u-surgery-correction{position:relative}
+#workbench .u-surgery-original-popover{display:none;position:absolute;z-index:30;left:calc(100% + 8px);top:50%;transform:translateY(-50%);box-sizing:border-box;width:max-content;max-width:290px;padding:8px 11px;border:0;border-radius:5px;background:#454950;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15);font-size:14px!important;font-weight:400;line-height:21px;cursor:default;text-align:left;white-space:normal}
+#workbench .u-surgery-original-popover:before{content:'';position:absolute;right:100%;top:50%;transform:translateY(-50%);border:5px solid transparent;border-right-color:#454950}
+#workbench .u-surgery-original-popover:after{content:'';position:absolute;right:100%;top:0;bottom:0;width:10px}
+#workbench .u-surgery-original-popover>span{display:block;overflow-wrap:anywhere}
+#workbench .u-surgery-correction:hover>.u-surgery-original-popover,#workbench .u-surgery-correction:focus>.u-surgery-original-popover,#workbench .u-surgery-correction:focus-within>.u-surgery-original-popover{display:block}
+
+#workbench .u-surgery-original-popover{max-width:none}
+#workbench .u-surgery-original-popover>.u-surgery-original-value{white-space:nowrap;overflow-wrap:normal}
+
+/* Trial grouping disclosure and correction comparison. */
+#workbench .u-correction-trial-note{display:flex;align-items:center;gap:6px;padding:8px 13px;background:#fffbf3;color:#8c826f;font-size:13px!important;line-height:20px}
+#workbench .u-correction-trial-icon{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:1px solid #d9a34b;border-radius:50%;color:#bf882f;font-family:Arial,sans-serif;font-size:11px!important;font-weight:600}
+#workbench .u-correction-trial-note button{display:flex;align-items:center;gap:3px;margin-left:auto;padding:0;border:0;background:transparent;color:#3978bc;font:inherit;cursor:pointer}
+#workbench .u-correction-details-popup{width:calc(100% - 32px);max-width:450px;max-height:75vh;border-radius:10px;background:#fff;overflow:auto}
+#workbench .u-correction-details-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #edf0f5}
+#workbench .u-correction-details-header h3{margin:0;color:#34465e;font-size:17px;font-weight:500}
+#workbench .u-correction-details-header button{padding:4px;border:0;background:transparent;color:#8a97a9;font-size:18px;cursor:pointer}
+#workbench .u-correction-details-body{padding:14px 16px 18px}
+#workbench .u-correction-details-intro{margin:0 0 14px;color:#8a97a9;font-size:13px!important}
+#workbench .u-correction-comparison+section{margin-top:16px}
+#workbench .u-correction-comparison h4{margin:0 0 8px;color:#34465e;font-size:15px;font-weight:500}
+#workbench .u-correction-comparison>div{padding:10px 12px;border-radius:6px;background:#f6f7f9}
+#workbench .u-correction-comparison>.u-correction-after{margin-top:6px;background:#f0f6ff}
+#workbench .u-correction-comparison small{color:#8a97a9;font-size:12px!important}
+#workbench .u-correction-comparison p{margin:4px 0 0;color:#34465e;font-size:15px!important;line-height:23px;overflow-wrap:anywhere}
+
+/* Compact disclosure tag instead of a full-width notice. */
+#workbench .u-correction-trial-note{display:block;padding:0 13px 10px;background:transparent;line-height:18px}
+#workbench .u-correction-trial-note button{display:inline-flex;align-items:center;gap:5px;margin:0;padding:3px 7px;border:0;border-radius:4px;background:#fff5e6;color:#a47936;font-size:12px!important;line-height:18px}
+#workbench .u-correction-trial-note button:hover{background:#ffecd0}
+#workbench .u-correction-trial-note .u-correction-trial-icon{width:12px;height:12px;font-size:9px!important}
+#workbench .u-correction-trial-note button>.van-icon{font-size:11px}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-analysis-action{margin-left:auto}
+#workbench .u-clinical-toolbar .u-clinical-analysis-action{margin-left:auto;margin-right:0}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-analysis-action{color:#7186a3;transition:color .12s}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-analysis-action:hover,#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-analysis-action:focus-visible{color:#2e6bb6}
+#workbench .u-zhou-detail .u-clinical-toolbar .u-clinical-analysis-action:active{color:#2474d9}
+#workbench .u-scheme-workspace-heading>.u-other-schemes-button,#workbench .u-recommendation-label>.u-other-schemes-button{margin-left:auto}
+/* Case switch shares the admission row; its right edge lines up with the scheme button. */
+#workbench .u-case-header .patient-details .u-patient-second-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* Switch-case button: white fill, blue label, hairline border, small radius. */
+#workbench .u-case-header .u-switch-case-button{flex-shrink:0;margin-right:0;height:32px;padding:0 12px;border:1px solid #dce4ef;border-radius:3px;background:#fff;color:#5877ad;font-family:inherit;font-size:16px!important;font-weight:400;line-height:30px;white-space:nowrap;cursor:pointer}
+
+/* ===== 实际费用刷新按钮 ===== */
+#workbench .u-cost-value-line{display:inline-flex;align-items:center;gap:1px}
+#workbench .u-cost-value-line>b{font:inherit}
+/* 与同排铅笔图标同语系：透明底、无边框、纯图标 + 颜色反馈 */
+#workbench .u-cost-refresh-button{display:inline-flex;align-items:center;justify-content:center;width:24px;min-width:24px;height:24px;padding:0;border:0;border-radius:4px;background:transparent;box-shadow:none;color:#8b9fb9;font-size:17px;line-height:1;cursor:pointer;transition:transform .38s cubic-bezier(.4,0,.2,1),color .15s}
+#workbench .u-cost-refresh-button:hover{color:#3977bd}
+#workbench .u-cost-refresh-button:active{color:#185ba5}
+#workbench .u-cost-refresh-button.active{transform:rotate(360deg)}
+#workbench .u-cost-refresh-button .van-icon{font-size:17px!important;display:block}
+/* xu 皮肤：对齐该皮肤下铅笔的蓝色与 28px 触区 */
+#workbench .u-xu-detail .u-cost-refresh-button{width:28px;min-width:28px;height:28px;margin-left:1px;color:#347ac8}
+#workbench .u-xu-detail .u-cost-refresh-button:hover{color:#185ba5}
+#workbench .u-xu-detail .u-cost-refresh-button .van-icon{font-size:19px!important}
+
+/* ===== 病种类型标签（编码同行，名称换行） ===== */
+#workbench .pilot-overview-identity{flex-wrap:wrap}
+#workbench .u-group-type-tag{flex-shrink:0;align-self:center;padding:1px 7px;border-radius:4px;background:transparent;color:#3f6ea8;font-style:normal;font-size:14px!important;font-weight:500;line-height:20px;white-space:nowrap;border:1px solid #c3d8f1;letter-spacing:.2px}
+#workbench .u-group-name-line{flex-basis:100%;flex-shrink:0}
+
+/* ===== 患者列表标题前的回主页图标 ===== */
+#workbench .u-patient-list-title>.u-list-home-button{display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 auto;width:24px;height:24px;min-width:24px;padding:0;border:0;border-radius:4px;background:transparent;color:#5877ad;cursor:pointer;line-height:1}
+#workbench .u-patient-list-title>.u-list-home-button:hover{color:#2e67ad;background:#eef4fd}
+#workbench .u-patient-list-title>.u-list-home-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* ===== 许桂芳：入组分析时间轴（配色取自目标截图取样） ===== */
+#workbench .u-analysis-popup-body .u-xu-timeline{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px 16px}
+#workbench .u-xu-tl-step{position:relative;display:flex;gap:12px;padding-bottom:20px}
+#workbench .u-xu-tl-step:last-child{padding-bottom:0}
+#workbench .u-xu-tl-step:not(:last-child):before{content:'';position:absolute;left:9px;top:22px;bottom:-2px;width:1px;background:#d1d5db}
+#workbench .u-xu-tl-node{position:relative;z-index:1;flex:0 0 20px;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin-top:2px;box-sizing:border-box}
+#workbench .u-xu-tl-step.is-pass .u-xu-tl-node{background:#16a34a;color:#fff}
+#workbench .u-xu-tl-step.is-warn .u-xu-tl-node{border:1.5px solid #d97706;color:#d97706;background:#fffbef}
+#workbench .u-xu-tl-step.is-skip .u-xu-tl-node{border:1.5px dashed #d1d5db;color:#d1d5db;background:#fff}
+#workbench .u-xu-tl-node .van-icon{font-size:13px!important}
+#workbench .u-xu-tl-minus{width:8px;height:1.5px;background:#d1d5db;border-radius:1px}
+#workbench .u-xu-tl-main{flex:1;min-width:0}
+#workbench .u-xu-tl-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#workbench .u-xu-tl-head>b{font-size:16px;color:#1f2937;font-weight:700;line-height:22px}
+#workbench .u-xu-tl-toggle{border:0;background:transparent;color:#9ca3af;padding:4px;cursor:pointer;line-height:1}
+#workbench .u-xu-tl-toggle .van-icon{font-size:13px!important}
+#workbench .u-xu-tl-summary{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#4b5563;font-size:14px;line-height:22px}
+#workbench .u-xu-tl-code{padding:1px 7px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:4px;color:#374151;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#workbench .u-xu-tl-arrow{color:#9ca3af;font-weight:600}
+#workbench .u-xu-tl-detail{margin:8px 0 0;padding:8px 10px;background:#f8fafc;border-radius:6px;color:#6b7280;font-size:13px;line-height:20px}
+#workbench .u-xu-tl-step.is-skip .u-xu-tl-head>b,#workbench .u-xu-tl-step.is-skip .u-xu-tl-summary{color:#9ca3af}

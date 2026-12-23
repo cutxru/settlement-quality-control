@@ -1,0 +1,118 @@
+.smart-grouping { min-width: 0; }
+.smart-grouping.sg-is-detail { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+.sg-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  padding: 2px 2px 0;
+}
+.sg-page-title { display: flex; align-items: baseline; gap: 10px; }
+.sg-page-title h1 { margin: 0; font-size: 18px; font-weight: 600; color: #1d2939; }
+.sg-page-sub { font-size: 13px; color: #7a8899; }
+.sg-page-stats { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #667587; }
+.sg-page-stats b { color: #1d2939; font-weight: 600; }
+.sg-stat-sep { color: #c7d1dc; }
+
+.sg-list { border-radius: 6px; border: 1px solid #e3e8ef; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03); }
+.smart-grouping .sg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eef2f6;
+  background: #fff;
+}
+.sg-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sg-filters > .el-input { width: 260px; max-width: 100%; }
+.sg-filters > .el-select { width: 132px; }
+.sg-actions { display: flex; align-items: center; gap: 8px; }
+
+.sg-table-wrap { width: 100%; overflow-x: auto; }
+.smart-grouping .el-table { font-size: 13px; color: #344054; }
+.smart-grouping .el-table th { background: #f8fafc !important; color: #475467; font-weight: 600; font-size: 13px; }
+.smart-grouping .el-table .el-table__row { cursor: pointer; }
+.sg-name { font-weight: 600; color: #1d2939; }
+.sg-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: #475467; }
+.sg-danger-btn { color: #e04f4f !important; }
+.sg-danger-btn:hover { color: #b92b2b !important; }
+
+.sg-pagination { display: flex; justify-content: flex-end; padding: 12px 16px; background: #fff; border-top: 1px solid #eef2f6; }
+
+.sg-workbench {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  flex: 1;
+  min-height: 560px;
+  border: 0;
+  margin: 0;
+  background: #f2f5f9;
+}
+
+.sg-file-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 6px;
+}
+.sg-file-topbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sg-file-topbar-left h2 { margin: 0; font-size: 16px; font-weight: 600; color: #1d2939; }
+.sg-topbar-sep { width: 1px; height: 18px; background: #e3e8ef; }
+.sg-sub-code { padding: 2px 8px; background: #f2f4f7; border-radius: 4px; }
+.sg-file-topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sg-file-hint { font-size: 13px; color: #667587; }
+.sg-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #409eff;
+  text-decoration: none;
+  border: 1px solid #b3d8ff;
+  border-radius: 4px;
+  background: #ecf5ff;
+}
+.sg-download-btn:hover { background: #409eff; color: #fff; border-color: #409eff; }
+.sg-download-primary { background: #409eff; color: #fff; border-color: #409eff; padding: 8px 18px; }
+.sg-download-primary:hover { background: #66b1ff; border-color: #66b1ff; }
+
+.sg-upload-preview { padding: 16px; border-radius: 6px; border: 1px solid #e3e8ef; }
+.sg-pdf { width: 100%; height: calc(100vh - 150px); min-height: 560px; border: 1px solid #e3e9f0; border-radius: 4px; }
+.sg-image { display: block; max-width: 100%; max-height: calc(100vh - 150px); margin: 0 auto; border-radius: 4px; }
+.sg-text-wrap pre {
+  margin: 0;
+  padding: 16px;
+  max-height: calc(100vh - 150px);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+  background: #f8fafc;
+  border: 1px solid #e3e9f0;
+  border-radius: 4px;
+}
+.sg-preview-msg { margin: 24px 0; text-align: center; color: #667587; font-size: 14px; }
+.sg-download-fallback {
+  padding: 64px 24px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #d0d7e2;
+  border-radius: 6px;
+}
+.sg-fallback-icon { font-size: 48px; color: #98a2b3; }
+.sg-fallback-name { margin: 14px 0 6px; font-size: 15px; font-weight: 600; color: #1d2939; }
+.sg-fallback-desc { margin: 0 0 20px; font-size: 13px; color: #667587; }

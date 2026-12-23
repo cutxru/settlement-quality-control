@@ -1,0 +1,186 @@
+<div class="sqd-root">
+ <div class="sqd-topbar">
+  <div class="sqd-topbar-left">
+   <button class="sqd-back" @click="backToList">〈 返回清单列表</button>
+   <span class="sqd-topbar-title">医保结算清单质控详情</span>
+   <span class="sqd-topbar-sub">字段口径与「清单质控」详情页一致</span>
+  </div>
+  <div class="sqd-topbar-right">
+   <label>当前清单</label>
+   <select aria-label="选择清单" :value="patient ? patient.id : ''" @change="selectPatient">
+    <option v-for="p in patients" :key="p.id" :value="p.id">{{p.name}} · {{p.listNo}} · {{p.issues.length}} 条问题</option>
+   </select>
+   <span class="sqd-state" v-if="patient">{{patient.qcStatus||'已质控'}}</span>
+  </div>
+ </div>
+
+ <div class="sqd-shell">
+  <nav class="sqd-docnav" :class="{collapsed:!navOpen}">
+   <div class="sqd-nav-head">
+    <button class="sqd-nav-toggle" aria-label="折叠文档类型导航" @click="navOpen=!navOpen">☰</button>
+    <span v-if="navOpen">文档类型</span>
+   </div>
+   <button v-for="(d,n) in docNav" :key="d.key" type="button"
+     :class="['sqd-nav-item',{active:activeDoc===d.key}]"
+     :title="d.name" @click="selectDoc(d)">
+    <span class="sqd-nav-text">{{d.name}}</span>
+    <em v-if="d.ready && d.badge" class="sqd-nav-badge">{{d.badge}}</em>
+    <span v-else-if="!d.ready && navOpen" class="sqd-nav-unready">未接入</span>
+    <i class="sqd-nav-arrow">⌄</i>
+   </button>
+  </nav>
+
+  <div class="sqd-paper-scroll">
+   <div class="sqd-paper">
+    <template v-if="activeDoc==='settlement'">
+     <h2 class="sqd-paper-title">医保结算清单</h2>
+     <div class="sqd-patient-strip">
+      <span v-for="(item,n) in patientStrip" :key="n"><label>{{item[0]}}</label>{{item[1]}}</span>
+     </div>
+     <div class="sqd-anchor-bar">
+      <span class="sqd-anchor-label">分区定位</span>
+      <button v-for="s in sections" :key="s.key" type="button"
+        :class="['sqd-anchor',{active:activeSection===s.key}]" @click="goSection(s)">
+       {{s.title}}<em v-if="issueCount(s.key)">{{issueCount(s.key)}}</em>
+      </button>
+     </div>
+     <section v-for="s in sections" :key="s.key" :id="'sqd-sec-'+s.key" class="sqd-block">
+      <h3>{{s.title}}<small>{{s.count}} 项<template v-if="issueCount(s.key)"> · {{issueCount(s.key)}} 条待处理</template></small></h3>
+      <div v-if="s.kind==='fields'" class="sqd-grid">
+       <div v-for="f in s.rows" :key="f.key" :id="'sqd-field-'+f.key"
+         :class="['sqd-field',{'has-issue':hasIssue(f.key),'chosen':isChosen(f.key)}]"
+         :title="f.name+'：'+display(f.key)">
+        <label>{{f.name}}</label><span>{{display(f.key)}}</span>
+       </div>
+      </div>
+      <div v-if="s.kind==='table'||s.kind==='cost'" class="sqd-table-wrap">
+       <table class="sqd-table">
+        <thead><tr><th v-for="(c,n) in s.columns" :key="n">{{c}}</th></tr></thead>
+        <tbody>
+         <tr v-for="(row,n) in s.rows" :key="n">
+          <th scope="row">{{row.label}}</th>
+          <td v-for="(c,m) in row.cells" :key="m" :id="'sqd-field-'+c.key"
+            :class="{'has-issue':hasIssue(c.key),'chosen':isChosen(c.key)}"
+            :title="c.label+'：'+display(c.key)">{{display(c.key)}}</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+      <div v-if="s.kind==='simpletable'" class="sqd-table-wrap">
+       <table class="sqd-table">
+        <thead><tr><th v-for="(c,n) in s.columns" :key="n">{{c}}</th></tr></thead>
+        <tbody>
+         <tr v-for="(row,n) in s.rows" :key="n">
+          <td v-for="(c,m) in row.cells" :key="m" :id="'sqd-field-'+c.key"
+            :class="{'has-issue':hasIssue(c.key),'chosen':isChosen(c.key)}"
+            :title="c.label+'：'+display(c.key)">{{display(c.key)}}</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+      <div v-if="s.recordRows" class="sqd-table-wrap">
+       <table class="sqd-table">
+        <thead><tr><th>记录</th><th>诊断名称</th><th>诊断代码</th><th>手术及操作名称</th><th>手术及操作代码</th></tr></thead>
+        <tbody>
+         <tr v-for="(row,n) in s.recordRows" :key="n">
+          <th scope="row">{{row.label}}</th>
+          <td v-for="(c,m) in row.cells" :key="m" :id="'sqd-field-'+c.key" :title="c.label+'：'+display(c.key)">{{display(c.key)}}</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+      <div v-if="s.footer" class="sqd-grid sqd-footer">
+       <div v-for="f in s.footer" :key="f.key" :id="'sqd-field-'+f.key"
+         :class="['sqd-field',{'has-issue':hasIssue(f.key),'chosen':isChosen(f.key)}]"
+         :title="f.label+'：'+display(f.key)">
+        <label>{{f.label}}</label><span>{{display(f.key)}}</span>
+       </div>
+      </div>
+     </section>
+     <p class="sqd-paper-note">本页为只读质控视图；字段名称、分组与取值口径与现有「清单质控」详情页保持一致。</p>
+    </template>
+    <div v-else class="sqd-placeholder">
+     <div class="sqd-placeholder-icon">▤</div>
+     <h3>{{activeDocName}}</h3>
+     <p>该文档类型在左侧导航中与「医保结算清单」并列，但当前演示数据只导入了医保结算清单，未接入该文档的质控结果。</p>
+     <p>左侧角标为红色时表示该文档有待处理问题；灰色的「未接入」表示暂无数据。</p>
+     <button type="button" @click="selectDoc({key:'settlement'})">查看医保结算清单</button>
+    </div>
+   </div>
+  </div>
+
+  <aside class="sqd-aside">
+   <div class="sqd-aside-head">当前文档 <b>{{activeDocName}}</b></div>
+   <template v-if="activeDoc==='settlement'">
+    <div class="sqd-tabs">
+     <button v-for="o in levelOptions" :key="o.value" type="button" :class="{active:levelFilter===o.value}" @click="levelFilter=o.value">{{o.label}}（{{o.count}}）</button>
+    </div>
+    <div class="sqd-score-card">
+     <div class="sqd-score-box">
+      <div class="sqd-score-label">质控评分</div>
+      <div class="sqd-score-num">{{score}}<small>分</small></div>
+      <div class="sqd-score-bar"><i :style="{width:score+'%'}"></i></div>
+      <div class="sqd-score-scale"><span>0</span><span>60 合格</span><span>100</span></div>
+     </div>
+     <div class="sqd-defect-box">
+      <span class="sqd-chip">缺陷</span>
+      <div class="sqd-defect-num">{{defectTotal}}<small>条</small></div>
+      <div class="sqd-defect-label">缺陷总数</div>
+     </div>
+    </div>
+    <div class="sqd-risk-row">
+     <span>质控引擎 · 待处理 {{openIssues.length}} 条</span>
+     <span :class="['sqd-risk-tag',riskClass]">{{riskLevel}}</span>
+    </div>
+    <div class="sqd-risk-meter"><i class="low"></i><i class="medium"></i><i class="high"></i></div>
+    <div class="sqd-actions">
+     <button class="sqd-btn-primary" type="button" @click="showRuleExplain=!showRuleExplain">AI规则解释</button>
+     <button class="sqd-btn-ghost" type="button" @click="showHelp=!showHelp">反馈</button>
+    </div>
+    <div v-if="showRuleExplain" class="sqd-rule-explain">
+     <div class="sqd-explain-head">本清单命中规则依据 <button type="button" @click="showRuleExplain=false">×</button></div>
+     <div v-for="(r,n) in ruleExplainList" :key="n" class="sqd-explain-item">
+      <b>{{r.name}}</b><span>{{r.id}} · {{r.level}} · {{r.category}}</span><p>{{r.basis}}</p>
+     </div>
+     <div v-if="!ruleExplainList.length" class="sqd-empty">本清单暂无命中规则</div>
+    </div>
+    <div class="sqd-issue-list">
+     <article v-for="(i,n) in filteredIssues" :key="issueKey(i,n)"
+       :class="['sqd-issue',{active:activeIssueId===issueKey(i,n)}]" @click="choose(i,n)">
+      <div class="sqd-issue-head">
+       <span class="sqd-issue-cat">[{{sectionOf(i).short}}]</span>
+       <strong>{{present(i).title}}</strong>
+       <span :class="['sqd-issue-tag',statusTag(i)==='忽略'?'ignored':'']">{{statusTag(i)}}</span>
+       <button class="sqd-issue-more" type="button" @click.stop="expandedId=expandedId===issueKey(i,n)?'':issueKey(i,n)">···</button>
+      </div>
+      <div class="sqd-issue-meta">AI主动审读 · 疑点 <span>规则引擎 {{i.ruleId}}</span></div>
+      <div class="sqd-issue-side"><b>-{{deduct(i)}} 分</b><span>{{i.status||'待处理'}}</span></div>
+      <div v-if="expandedId===issueKey(i,n)" class="sqd-issue-body">
+       <div class="sqd-evidence"><i>①</i><div><b>AI主动审读</b>规则引擎 <em>{{i.ruleId}}</em> 命中「{{fieldName(i)}}」，等级 {{i.level}}，分类 {{i.category||'—'}}。</div></div>
+       <div class="sqd-evidence"><i>②</i><div><b>疑点描述</b>{{present(i).problem}}</div></div>
+       <div class="sqd-evidence"><i>③</i><div><b>临床实际依据</b>清单「{{fieldName(i)}}」当前填写「{{display(i.field)}}」；{{ruleBasis(i)}}。</div></div>
+       <div class="sqd-evidence"><i>④</i><div><b>智能修正建议</b>{{present(i).suggestion}}</div></div>
+      </div>
+      <div class="sqd-issue-actions">
+       <button type="button" :class="{on:(i.status||'待处理')==='待处理'}" @click.stop="setStatus(i,'待处理')">待处理</button>
+       <button type="button" :class="{on:i.status==='已忽略'}" @click.stop="setStatus(i,'已忽略')">忽略</button>
+       <button type="button" :class="{on:i.status==='复核通过'}" @click.stop="setStatus(i,'复核通过')">复核通过</button>
+      </div>
+     </article>
+     <div v-if="!filteredIssues.length" class="sqd-empty">该筛选下暂无质控问题</div>
+    </div>
+   </template>
+   <div v-else class="sqd-aside-empty">
+    <span>暂未接入质控结果</span>
+    <p>点击左侧「医保结算清单」查看评分与疑点明细。</p>
+   </div>
+  </aside>
+ </div>
+
+ <button class="sqd-help-fab" type="button" aria-label="页面说明" @click="showHelp=!showHelp">?</button>
+ <div v-if="showHelp" class="sqd-help-pop">
+  <div class="sqd-help-title">页面说明 <button type="button" @click="showHelp=false">×</button></div>
+  <p>左侧是病历文档类型导航，「医保结算清单」是其中一个类型；选中后中间按清单分区展示字段（名称、分组与取值口径与现有「清单质控」详情页一致），右侧为质控评分、风险等级与疑点明细。</p>
+  <p>点击疑点卡片会定位到对应字段并展开 AI 审读 / 疑点描述 / 临床实际依据 / 修正建议；「忽略 / 复核通过」会同步更新该清单的问题状态。</p>
+ </div>
+</div>

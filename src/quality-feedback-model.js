@@ -1,0 +1,8 @@
+export const FEEDBACK_KEY='qc-doctor-feedback-v1';
+export const FEEDBACK_VERDICTS=['准确','部分准确','不准确'];
+export function issueFeedbackKey(patient,issue){return JSON.stringify([String(patient.id||patient.caseNo||patient.listNo),String(issue.ruleId||''),String(issue.id||issue.field||''),String(issue.problem||issue.content||'')])}
+export function loadQualityFeedback(storage=localStorage){try{const value=JSON.parse(storage.getItem(FEEDBACK_KEY));return Array.isArray(value)?value.filter(e=>e&&e.key&&e.ruleId&&FEEDBACK_VERDICTS.includes(e.verdict)):[]}catch{return []}}
+export function validateFeedback(draft){return FEEDBACK_VERDICTS.includes(draft.verdict)?'':'请选择准确性评价'}
+export function upsertQualityFeedback(entries,patient,issue,draft,now=new Date()){const error=validateFeedback(draft);if(error)throw new Error(error);const key=issueFeedbackKey(patient,issue);const entry={key,patientId:patient.id,ruleId:issue.ruleId,doctor:(draft.doctor||'').trim(),verdict:draft.verdict,note:(draft.note||'').trim(),updated:now.toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}).slice(0,16)};return [...entries.filter(e=>e.key!==key),entry]}
+export function ruleConfidence(entries,ruleId){const unique=new Map(entries.filter(e=>e.ruleId===ruleId).map(e=>[e.key,e]));const rows=[...unique.values()],total=rows.length;const points=rows.reduce((n,e)=>n+(e.verdict==='准确'?1:e.verdict==='部分准确'?0.5:0),0);return {total,accurate:rows.filter(e=>e.verdict==='准确').length,partial:rows.filter(e=>e.verdict==='部分准确').length,inaccurate:rows.filter(e=>e.verdict==='不准确').length,score:total?Math.round((9+points)/(10+total)*100):null}}
+export function confidenceText(entries,ruleId){const stats=ruleConfidence(entries,ruleId);return stats.total?stats.score+'%':'暂无反馈'}

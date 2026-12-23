@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能分组详情</title>
+<link rel="stylesheet" href="vendor/vant.css">
+<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="workbench.css?v=233">
+<link rel="stylesheet" href="embedded.css?v=5">
+</head>
+<body class="grouping-embedded">
+<div id="workbench" v-cloak>
+<div class="plugin" :class="{wide:wide,'u-zhou-detail':!!patient,'u-shen-detail':patient && (patient.name==='沈明辉'||isLinSchemeTrial),'u-lin-detail':isLinSchemeTrial,'u-xu-detail':isXuSchemeModal,'u-zheng-flat':isLinSchemeTrial||(patient && patient.name==='郑志远' && patient.age===62)}">
+<header><b>{{username}} | {{accountDepartment}}</b><div class="window-tools"><button aria-label="调整窗口大小" title="调整窗口大小" @click="wide=!wide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 17 5-5m-5 1v4h4m10-14-5 5m1-5v5h4"/></svg></button><button aria-label="返回" title="返回" @click="goHome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3H4v14h6M8 10h9m-4-4 4 4-4 4"/></svg></button><button aria-label="关闭" title="关闭" @click="closeWorkbench"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div></header>
+<template v-if="!patient"><div class="u-list-head"><div class="u-patient-list-title"><button type="button" class="u-list-home-button" aria-label="回到主页" title="回到主页" @click="goHome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3.5 17 9.5M5 9.5V17h10V9.5M8.3 17v-4.8h3.4V17"/></svg></button><h2>{{listView==='pending'?'解析失败':'患者列表'}}</h2><span class="u-patient-title-count">共<b>{{filteredPatients.length}}</b>{{listView==='pending'?'条':'位'}}</span></div><span v-if="patientUploadBusy" class="u-header-import-progress" role="progressbar" aria-label="病历处理进度" aria-valuemin="0" :aria-valuenow="patientImportProgress.succeeded" :aria-valuemax="patientImportProgress.total" title="病历处理中"><i class="u-import-spinner"></i><b>{{patientImportProgress.succeeded}}</b><span>/ {{patientImportProgress.total}}</span></span><label class="u-import-trigger"><svg class="u-import-upload-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2m-3 3 3-3 3 3M2 10v4h12v-4"/></svg>{{patientUploadBusy?'导入中…':'导入病历'}}<input class="u-direct-import-input" type="file" multiple accept=".pdf,.doc,.docx,.txt,.json,.png,.jpg,.jpeg" :disabled="patientUploadBusy" @change="uploadPatientFiles"></label></div>
+<div class="u-patient-list"><div class="u-patient-filter-panel"><div class="u-filters"><van-search v-model="query" placeholder="姓名"></van-search><select v-model="department" aria-label="科室筛选"><option value="">全部科室</option><option v-for="d in departments" :key="d">{{d}}</option></select></div><nav class="u-status-tabs" aria-label="病例处理状态"><button type="button" :class="{active:listView==='completed'}" @click="switchPatientList('completed')">已解析 <small>{{completedPatients.length}}</small></button><button type="button" :class="{active:listView==='pending'}" @click="switchPatientList('pending')">解析失败 <small>{{pendingRetryCount}}</small></button></nav><p v-if="retryMessage" class="u-upload-error" role="alert">{{retryMessage}}</p><p v-if="patientUploadError" class="u-upload-error" role="alert">{{patientUploadError}}</p><div v-if="listView==='pending'" class="u-retry-toolbar"><span class="u-retry-retention-note">解析失败记录保留 7 天，请及时重试。</span><button type="button" @click="retryAllPatients" :disabled="!pendingRetryCount||retryBatchBusy||!!retryActiveIds.length">{{retryBatchBusy?'重试中…':'全部重试'}}</button></div></div>
+<div class="u-patient-cards-scroll" ref="patientCardsScroll"><template v-if="listView==='completed'"><button v-for="p in pagedPatients" :key="p.id" class="u-patient-card"  @click="enter(p)"><span class="u-avatar">{{p.name.slice(0,1)}}</span><span class="u-patient-info"><b>{{p.name}}</b><span class="u-muted"> {{p.sex}} · {{p.age}}岁<template v-if="p.weight!=null"> · {{p.weight}}g</template> · {{p.department}}</span><small>{{stayRange(p)}}</small></span><van-icon name="arrow"></van-icon></button></template><template v-else><article v-for="p in pagedPatients" :key="p.id" class="u-patient-card u-retry-card"><div class="u-retry-card-top"><span class="u-avatar">{{(p.name||p.fileName||'未')[0]}}</span><div class="u-retry-info"><b>{{p.name||p.fileName||'未识别患者'}}</b><small>{{p.admission?'住院号：'+p.admission:p.fileName||'患者信息未识别'}}<template v-if="p.department"> · {{p.department}}</template></small></div><button type="button" class="u-retry-card-action" @click="retryPatient(p)" :disabled="retryBatchBusy||retryActiveIds.includes(p.id)||retryQueuedIds.includes(p.id)">{{retryActiveIds.includes(p.id)?'处理中…':retryQueuedIds.includes(p.id)?'排队中':recordFailureStage(p)==='group'?'重试分组':'重新解析'}}</button></div><p class="u-retry-reason">{{retryRecordReason(p)}}</p></article></template><van-empty v-if="!filteredPatients.length" :description="listView==='pending'?'暂无匹配的解析失败记录':'没有匹配患者'"></van-empty></div></div>
+<div class="u-list-footer u-list-footer-unified"><div class="u-list-pagination"><button :disabled="page===1" @click="page--">上一页</button><select v-model.number="page" aria-label="选择页码"><option v-for="n in pageCount" :key="n" :value="n">{{n}} / {{pageCount}}</option></select><button :disabled="page===pageCount" @click="page++">下一页</button></div></div></template>
+<template v-else>
+<div class="doc-shell">
+  <!-- 1. Compact Single-Row Patient Topbar -->
+  <header class="doc-topbar">
+    <div class="doc-topbar-left">
+      <button type="button" class="doc-back-btn" @click="pcBack">
+        <van-icon name="arrow-left"></van-icon>
+        <span>返回列表</span>
+      </button>
+      <span class="doc-vsep"></span>
+      <h1 class="doc-patient-name">{{patient.name}}</h1>
+      <span class="doc-code-chip">{{patient.admission}}</span>
+      <span class="doc-meta-sep">·</span>
+      <span class="doc-meta">{{patient.department}}</span>
+      <span class="doc-meta-sep">·</span>
+      <span class="doc-meta">{{patient.sex}} / {{patient.age}}岁</span>
+      <span class="doc-meta-sep">·</span>
+      <span class="doc-meta">{{hospitalStayRange}}</span>
+    </div>
+    <div class="doc-topbar-right">
+      <span v-if="patient.isCritical" class="doc-tag doc-tag-critical">重症</span>
+    </div>
+  </header>
+
+  <!-- 2. Top Decision Band: Current Result + Recommended Schemes Side-by-Side -->
+  <section class="doc-decision-band">
+    <!-- Left: Current Grouping Result & 6 Core KPIs -->
+    <div class="doc-card doc-result-card">
+      <div class="doc-result-head">
+        <div class="doc-result-title-row">
+          <span class="doc-std-label">{{isDrg ? '北京市 DRG 2.0' : '韶关市 DIP 2.0'}}</span>
+          <span v-if="groupResult && groupResult.type" class="doc-tag doc-tag-blue">{{groupResult.type}}</span>
+        </div>
+        <div class="doc-group-line">
+          <strong class="doc-group-code">{{groupResult ? displayGroupCode : '待分组'}}</strong>
+          <span v-if="groupResult && groupResult.name && groupResult.name !== '—'" class="doc-group-name" :title="groupResult.name">{{groupResult.name}}</span>
+          <span v-else-if="groupResult && groupResult.mdc" class="doc-group-name">{{groupResult.mdc}}</span>
+        </div>
+      </div>
+
+      <div class="doc-kpi-grid">
+        <div class="doc-kpi">
+          <span class="doc-kpi-label">支付标准</span>
+          <b class="doc-kpi-val" :class="{'is-muted': !groupResult || !Number.isFinite(groupResult.payment)}">
+            {{groupResult && Number.isFinite(groupResult.payment) ? pcFormatMoney(groupResult.payment) : '待计算'}}
+          </b>
+        </div>
+
+        <div class="doc-kpi">
+          <span class="doc-kpi-label">
+            <span>实际费用</span>
+            <button v-if="!(costEditing && costEditingKey==='result')" type="button" class="doc-mini-btn" @click="beginActualCostEdit('result')">编辑</button>
+          </span>
+          <div v-if="costEditing && costEditingKey==='result'" class="doc-cost-edit">
+            <input ref="actualCostEditor" v-model="costDraft" inputmode="decimal" aria-label="实际费用" @keydown.enter.prevent="confirmActualCost" @keydown.esc.prevent="pcCancelCost">
+            <button type="button" class="doc-mini-btn is-primary" @mousedown.prevent="confirmActualCost">保存</button>
+            <button type="button" class="doc-mini-btn" @mousedown.prevent="pcCancelCost">取消</button>
+            <div v-if="costEditError" class="doc-cost-err">{{costEditError}}</div>
+          </div>
+          <b v-else class="doc-kpi-val">{{pcFormatMoney(actualCost)}}</b>
+        </div>
+
+        <div class="doc-kpi">
+          <span class="doc-kpi-label">预估结余</span>
+          <div class="doc-kpi-val-row">
+            <b class="doc-kpi-val" :class="'is-' + pcBalanceInfo().tone">{{pcBalanceInfo().text}}</b>
+            <span v-if="pcBalanceInfo().label" class="doc-tag" :class="pcBalanceInfo().tone==='profit'?'doc-tag-green':pcBalanceInfo().tone==='loss'?'doc-tag-red':'doc-tag-gray'">{{pcBalanceInfo().label}}</span>
+          </div>
+        </div>
+
+        <div class="doc-kpi">
+          <span class="doc-kpi-label">{{isDrg ? '结算权重' : '最终分值'}}</span>
+          <b class="doc-kpi-val">{{isDrg ? (isDrgSample ? '—' : '0.34') : '166.5498'}}</b>
+        </div>
+
+        <div class="doc-kpi">
+          <span class="doc-kpi-label">费用倍率</span>
+          <b class="doc-kpi-val">{{(pilotSettlementRows.find(r => r[0]==='费用倍率') || ['','—'])[1]}}</b>
+        </div>
+
+        <div class="doc-kpi">
+          <span class="doc-kpi-label">结算类型</span>
+          <div class="doc-kpi-val-row">
+            <span v-if="financeRateLabel && financeRateLabel !== '—'" class="doc-tag" :class="financeRateTone==='high'?'doc-tag-red':financeRateTone==='low'?'doc-tag-amber':'doc-tag-green'">{{financeRateLabel}}</span>
+            <b v-else class="doc-kpi-val is-muted">—</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Recommended Schemes -->
+    <div class="doc-card doc-schemes-card">
+      <div class="doc-card-bar">
+        <div class="doc-card-bar-left">
+          <h2>推荐方案</h2>
+          <span class="doc-pill">{{allSchemeCards.length}}</span>
+        </div>
+      </div>
+      <div v-if="allSchemeCards.length" class="doc-schemes-scroll">
+        <table class="doc-table doc-scheme-table">
+          <thead>
+            <tr>
+              <th class="doc-nowrap">方案</th>
+              <th>主诊断 / 主手术</th>
+              <th class="doc-nowrap">组别</th>
+              <th class="doc-num">支付标准</th>
+              <th class="doc-num">结余</th>
+              <th class="doc-num">较当前</th>
+              <th class="doc-center">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="scheme in allSchemeCards" :key="scheme.key"
+                :class="{'is-current': scheme.key === primary + '|' + mainSurgery}"
+                @click="scheme.key !== primary + '|' + mainSurgery && pcChooseScheme(scheme)">
+              <td class="doc-nowrap">
+                <span class="doc-scheme-idx">方案{{scheme.index}}</span>
+                <span v-if="scheme.baseline" class="doc-tag doc-tag-gray doc-ml4">基线</span>
+              </td>
+              <td>
+                <div class="doc-scheme-dx">{{scheme.diagnosis ? scheme.diagnosis.name : '—'}}</div>
+                <div class="doc-scheme-op">{{scheme.operation ? scheme.operation.name : '无主手术'}}</div>
+              </td>
+              <td class="doc-nowrap"><span class="doc-code">{{scheme.group ? scheme.group.code : '—'}}</span></td>
+              <td class="doc-num">{{Number.isFinite(scheme.payment) ? pcFormatMoney(scheme.payment) : '—'}}</td>
+              <td class="doc-num">
+                <span :class="scheme.tone==='profit'?'is-profit':scheme.tone==='loss'?'is-loss':'is-balanced'">
+                  {{Number.isFinite(scheme.balance) ? pcFormatMoney(scheme.balance) : '—'}}
+                </span>
+              </td>
+              <td class="doc-num">
+                <span v-if="pcDelta(scheme).tone==='base'" class="doc-tag doc-tag-blue">基准</span>
+                <span v-else :class="pcDelta(scheme).tone==='profit'?'is-profit':pcDelta(scheme).tone==='loss'?'is-loss':'is-muted'">{{pcDelta(scheme).text}}</span>
+              </td>
+              <td class="doc-center">
+                <span v-if="scheme.key === primary + '|' + mainSurgery" class="doc-tag doc-tag-blue">当前</span>
+                <button v-else type="button" class="doc-link-btn" @click.stop="pcChooseScheme(scheme)">切换</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-else class="doc-empty-inline">暂无推荐方案</div>
+    </div>
+  </section>
+
+  <!-- 3. Clean Single-Row Horizontal Grouping Path Strip -->
+  <section class="doc-path-strip" aria-label="入组路径">
+    <span class="doc-path-label">入组路径</span>
+    <div v-if="isXuTimeline" class="doc-path-steps">
+      <button v-for="(step, idx) in xuTimelineSteps" :key="idx" type="button"
+              class="doc-step-chip" :class="['is-' + step.status, {'is-active': pcInspector==='analysis' && pcActiveStep===idx}]"
+              :title="step.title + '：' + step.detail"
+              @click="pcOpenAnalysis(idx)">
+        <span class="doc-step-dot" :class="'is-' + step.status">{{step.status==='pass'?'✓':step.status==='warn'?'!':'—'}}</span>
+        <span class="doc-step-title">{{step.title}}</span>
+      </button>
+    </div>
+    <div v-else class="doc-path-steps">
+      <button v-for="(row, idx) in pathRows" :key="idx" type="button"
+              class="doc-step-chip" :class="['is-' + pcStepTone(row[0]), {'is-active': pcInspector==='analysis' && pcActiveStep===idx}]"
+              :title="row[0] + '：' + row[1]"
+              @click="pcOpenAnalysis(idx)">
+        <span class="doc-step-dot" :class="'is-' + pcStepTone(row[0])">{{pcStepTone(row[0])==='pass'?'✓':pcStepTone(row[0])==='warn'?'!':pcStepTone(row[0])==='skip'?'—':'i'}}</span>
+        <span class="doc-step-title">{{pcStepLabel(row[0])}}</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 4. Bottom Independent-Scroll Split Workspace -->
+  <section class="doc-split">
+    <!-- Left Pane: Diagnosis & Procedures -->
+    <div class="doc-card doc-clinical-pane">
+      <div class="doc-card-bar">
+        <div class="doc-card-bar-left">
+          <h2>诊断与手术</h2>
+        </div>
+        <div v-if="pcHasAltCode()" class="doc-card-bar-right">
+          <select v-model="codeSystem" class="doc-select" aria-label="编码版本">
+            <option value="national">国临编码</option>
+            <option value="medical">医保编码</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="doc-pane-scroll">
+        <div v-for="block in clinicalHierarchy" :key="block.key" class="doc-clinical-sec">
+          <div class="doc-sec-bar">
+            <span>{{block.label.replace('列表','')}}（{{block.count}}）</span>
+          </div>
+          <table class="doc-table doc-clinical-table">
+            <thead>
+              <tr>
+                <th class="doc-col-cat">类别</th>
+                <th class="doc-col-code">编码</th>
+                <th>名称</th>
+                <th class="doc-col-ev">证据</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template v-for="category in block.sections">
+                <tr v-for="(item, index) in category.items" :key="category.key+'-'+item.id"
+                    :class="{'is-selected': pcIsInspecting(item)}"
+                    @click="pcOpenEvidence(item)">
+                  <td class="doc-col-cat" :class="{'is-primary': index===0 && (category.key==='mainDiagnosis' || category.key==='mainProcedure')}">
+                    <span v-if="index===0">{{category.label}}</span>
+                  </td>
+                  <td class="doc-col-code"><span class="doc-code">{{displayCode(item)}}</span></td>
+                  <td>
+                    <span class="doc-item-name">{{item.name}}</span>
+                    <small v-if="item.correction" class="doc-correction">原编码：{{item.correction.originalCode}} {{item.correction.originalName}}</small>
+                  </td>
+                  <td class="doc-col-ev">
+                    <span class="doc-ev-badge" :class="'is-' + pcEvidenceTone(item.support)">{{item.support || '查看'}}</span>
+                  </td>
+                </tr>
+              </template>
+              <tr v-if="!block.count">
+                <td colspan="4" class="doc-empty-inline">暂无{{block.label.replace('列表','')}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Pane: Always-Visible Evidence, Relationship & Full Path Details -->
+    <aside class="doc-card doc-evidence-pane" aria-label="病历证据与入组依据">
+      <div class="doc-pane-tabs" role="tablist">
+        <button type="button" role="tab" :class="{active: pcInspector==='evidence'}" :aria-selected="pcInspector==='evidence'" @click="pcSwitchInspector('evidence')">
+          病历证据
+        </button>
+        <button type="button" role="tab" :class="{active: pcInspector==='relation'}" :aria-selected="pcInspector==='relation'" @click="pcSwitchInspector('relation')">
+          主诊/手术关联
+        </button>
+        <button type="button" role="tab" :class="{active: pcInspector==='analysis'}" :aria-selected="pcInspector==='analysis'" @click="pcSwitchInspector('analysis')">
+          入组路径详情
+        </button>
+      </div>
+
+      <div class="doc-pane-scroll doc-ev-body" ref="pcInspectorBody">
+        <template v-if="pcInspector==='evidence' || pcInspector==='relation'">
+          <div v-if="evidenceItem" class="doc-ev-current">
+            <div class="doc-ev-current-head">
+              <span v-if="evidenceItem.type!=='relation'" class="doc-tag doc-tag-blue">{{pcItemRoleLabel(evidenceItem)}}</span>
+              <span v-else class="doc-tag doc-tag-blue">关联分析</span>
+              <span v-if="displayCode(evidenceItem)" class="doc-code">{{displayCode(evidenceItem)}}</span>
+              <b class="doc-ev-current-name">{{evidenceItem.name}}</b>
+              <span v-if="evidenceItem.support" class="doc-ev-badge" :class="'is-' + pcEvidenceTone(evidenceItem.support)">{{evidenceItem.support}}</span>
+            </div>
+            <div v-if="currentEvidence.reason" class="doc-ev-reason">
+              {{currentEvidence.reason}}
+            </div>
+          </div>
+          <div v-else class="doc-empty-inline">请选择诊断或手术</div>
+
+          <div class="doc-ev-list-head">
+            <span>支持证据（{{currentEvidence.rows.length}}）</span>
+          </div>
+
+          <div v-if="currentEvidence.rows.length" class="doc-ev-list">
+            <article v-for="(r, i) in currentEvidence.rows" :key="i" class="doc-ev-item">
+              <div class="doc-ev-item-meta">
+                <b class="doc-ev-source">{{r.title}}</b>
+                <span v-if="r.time" class="doc-ev-time">{{r.time}}</span>
+              </div>
+              <p class="doc-ev-text">{{r.text}}</p>
+            </article>
+          </div>
+          <div v-else class="doc-empty-inline">暂无证据</div>
+        </template>
+
+        <template v-else>
+          <div v-if="isXuTimeline" class="doc-full-steps">
+            <div v-for="(step, idx) in xuTimelineSteps" :key="idx" class="doc-full-step" :class="{'is-focus': pcActiveStep===idx}">
+              <span class="doc-step-dot" :class="'is-' + step.status">{{step.status==='pass'?'✓':step.status==='warn'?'!':'—'}}</span>
+              <div class="doc-full-step-box">
+                <div class="doc-full-step-head">
+                  <b>{{step.title}}</b>
+                  <span class="doc-tag" :class="step.status==='pass'?'doc-tag-green':step.status==='warn'?'doc-tag-amber':'doc-tag-gray'">
+                    {{step.status==='pass'?'通过':step.status==='warn'?'警告':'跳过'}}
+                  </span>
+                </div>
+                <div class="doc-step-segs">
+                  <span v-for="(seg, si) in step.segments" :key="si" :class="seg.t==='code'?'doc-seg-code':seg.t==='arrow'?'doc-seg-arrow':''">{{seg.t==='arrow'?'→':seg.v}}</span>
+                </div>
+                <p>{{step.detail}}</p>
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="doc-full-steps">
+            <div v-for="(row, idx) in pathRows" :key="idx" class="doc-full-step" :class="{'is-focus': pcActiveStep===idx}">
+              <span class="doc-step-dot" :class="'is-' + pcStepTone(row[0])">{{pcStepTone(row[0])==='pass'?'✓':pcStepTone(row[0])==='warn'?'!':pcStepTone(row[0])==='skip'?'—':'i'}}</span>
+              <div class="doc-full-step-box">
+                <div class="doc-full-step-head">
+                  <b>{{pcStepLabel(row[0])}}</b>
+                  <span v-if="pcStepBadge(row[0])" class="doc-tag" :class="pcStepTone(row[0])==='pass'?'doc-tag-green':pcStepTone(row[0])==='warn'?'doc-tag-amber':pcStepTone(row[0])==='skip'?'doc-tag-gray':'doc-tag-blue'">
+                    {{pcStepBadge(row[0])}}
+                  </span>
+                </div>
+                <p>{{row[1]}}</p>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </aside>
+  </section>
+</div>
+</template>
+<van-popup v-model="uploadedPreviewVisible" position="center" class="u-uploaded-preview" role="dialog" aria-label="上传的病历文件"><div class="u-uploaded-preview-head"><b>{{uploadedPreviewName}}</b><button type="button" @click="closeUploadedPreview" aria-label="关闭文件"><van-icon name="cross"></van-icon></button></div><div class="u-uploaded-preview-body"><img v-if="uploadedPreviewKind==='image'" :src="uploadedPreviewUrl" :alt="uploadedPreviewName"><iframe v-else-if="uploadedPreviewKind==='pdf'" :src="uploadedPreviewUrl" title="病历文件预览"></iframe><pre v-else-if="uploadedPreviewKind==='text'">{{uploadedPreviewText}}</pre><div v-else class="u-uploaded-preview-empty"><van-icon name="description"></van-icon><p>文件已保存，可下载查看</p></div></div><div class="u-uploaded-preview-footer"><a :href="uploadedPreviewUrl" :download="uploadedPreviewName">下载文件</a></div></van-popup><van-popup v-model="settingsVisible" position="center" class="u-settings-popup u-grouping-settings" role="dialog" aria-modal="true" aria-label="设置"><div class="u-settings-header"><h3>设置</h3><button type="button" @click="settingsVisible=false" aria-label="关闭设置"><van-icon name="cross"></van-icon></button></div><div class="u-settings-body"><div class="u-grouping-options" role="radiogroup" aria-label="入组方式"><div class="u-grouping-mode-row"><label><input type="radio" name="grouping-mode" value="DRG" v-model="settingsDraftMode" @change="selectGroupingMode('DRG')"><span>DRG</span></label><select v-model="settingsDraftDrgScheme" aria-label="DRG具体方案"><option value="beijing-drg">北京市 DRG 2.0</option></select></div><div class="u-grouping-mode-row"><label><input type="radio" name="grouping-mode" value="DIP" v-model="settingsDraftMode" @change="selectGroupingMode('DIP')"><span>DIP</span></label><select v-model="settingsDraftDipScheme" aria-label="DIP具体方案"><option value="shaoguan-dip">韶关市 DIP 2.0</option></select></div></div><p v-if="settingsError" class="u-settings-error" role="alert">{{settingsError}}</p></div><div class="u-settings-footer"><button type="button" @click="settingsVisible=false">取消</button><button type="button" class="u-settings-save" @click="saveSettings" :disabled="settingsBusy">保存</button></div></van-popup>
+</div></div>
+<script src="vendor/vue.min.js"></script><script src="vendor/vant.min.js"></script><script src="workbench-data.js?v=40"></script><script src="evidence-data.js"></script><script src="zhou-record.js?v=40"></script><script>if(['localhost','127.0.0.1'].includes(location.hostname))document.write('<script src="local-preview-patients.js?v=2"><\/script>')</script><script src="workbench-retry.js?v=4"></script><script src="workbench.js?v=129"></script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

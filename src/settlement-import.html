@@ -1,0 +1,26 @@
+<el-dialog :visible="value" :title="requireTaskName?planTitle:'导入清单'" width="720px" custom-class="qc-import-dialog qc-import-wizard" :close-on-click-modal="false" :show-close="!busy" :close-on-press-escape="!busy" @close="close">
+ <el-form v-if="requireTaskName" label-position="top" size="small" @submit.native.prevent="confirm">
+  <el-form-item label="计划名称" required><el-input v-model="taskName" placeholder="请输入计划名称" maxlength="100" show-word-limit :disabled="busy"/></el-form-item>
+  <el-form-item v-if="requireVisitType" class="qc-visit-type-inline" label="医疗类型" required>
+   <el-radio-group v-model="visitType" :disabled="busy"><el-radio label="住院">住院</el-radio><el-radio label="门诊慢特病">门诊慢特病</el-radio></el-radio-group>
+  </el-form-item>
+  <el-form-item :label="archiveLabel" required>
+   <el-upload class="qc-case-uploader" drag action="#" accept=".zip" :disabled="busy" :auto-upload="false" :file-list="archiveUploadFiles" :on-change="selectArchive" :on-remove="removeArchive">
+    <i class="el-icon-upload"></i><div class="el-upload__text">将 ZIP 文件拖到此处，或<em>点击上传</em></div>
+   </el-upload>
+  </el-form-item>
+  <el-alert v-if="error||importError" :title="error||importError" type="error" :closable="false" show-icon/>
+ </el-form>
+ <template v-else>
+ <el-steps :active="step-1" align-center finish-status="success" class="qc-import-steps"><el-step title="导入病历" description="批量选择病历文件"/><el-step title="导入医保结算清单" description="批量选择清单文件"/></el-steps>
+ <el-form label-position="top" size="small">
+  <el-form-item v-if="step===1" label="病历文件">
+   <el-upload key="case-upload" class="qc-case-uploader" drag action="#" multiple :auto-upload="false" :file-list="caseUploadFiles" :on-change="file=>addFile('cases',file)" :on-remove="file=>removeFile('cases',file)"><i class="el-icon-upload"></i><div class="el-upload__text">将病历文件拖到此处，或<em>点击上传</em></div><div slot="tip" class="el-upload__tip">支持批量选择 JSON 病例文件；已选择 {{caseFiles.length}} 个病历文件</div></el-upload>
+  </el-form-item>
+  <template v-else><el-form-item label="医保结算清单文件"><el-upload key="settlement-upload" class="qc-case-uploader" drag action="#" multiple :auto-upload="false" :file-list="settlementUploadFiles" :on-change="file=>addFile('settlements',file)" :on-remove="file=>removeFile('settlements',file)"><i class="el-icon-document-add"></i><div class="el-upload__text">将医保结算清单文件拖到此处，或<em>点击上传</em></div><div slot="tip" class="el-upload__tip">支持各种格式的文件，可批量选择；已选择 {{settlementFiles.length}} 个医保结算清单文件</div></el-upload></el-form-item></template>
+  <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon/>
+ </el-form>
+ </template>
+ <span slot="footer"><el-button size="small" :disabled="busy" @click="close">取消</el-button><el-button v-if="!requireTaskName&&step===2" size="small" @click="previous">上一步</el-button><el-button v-if="!requireTaskName&&step===1" size="small" type="primary" @click="next">下一步</el-button><el-button v-else size="small" type="primary"  :loading="busy" @click="confirm">{{requireTaskName?'创建计划':'确认导入'}}</el-button></span>
+</el-dialog>
+

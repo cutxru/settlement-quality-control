@@ -1,0 +1,21 @@
+.qc-task-muted,.qc-task-import-hint{color:#8492a6;font-size:13px}.qc-task-success{color:#67c23a}.qc-task-warning{color:#e6a23c}.qc-task-danger{color:#f56c6c}.qc-task-detail-heading{padding:16px 20px;margin-bottom:14px}.qc-task-detail-heading>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.qc-task-detail-heading h2{font-size:18px;font-weight:500;margin:0}.qc-task-detail-heading small{display:block;color:#8492a6;margin-top:10px}.qc-task-demo-note{margin-bottom:14px}.qc-task-metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:14px}.qc-task-metrics button{text-align:left;padding:16px;border:1px solid #e9eef5;cursor:pointer;font-family:inherit}.qc-task-metrics button:hover{border-color:#b3d8ff}.qc-task-metrics span{display:block;color:#8492a6;font-size:13px;min-height:34px}.qc-task-metrics strong{display:block;font-size:27px;font-weight:400;line-height:1.5}.qc-task-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px}.qc-task-detail-actions .el-button+.el-button{margin-left:0}.qc-task-import-hint{padding:0 16px 12px;line-height:1.8}.qc-task-detail-filters{border-top:1px solid #edf1f7}.qc-task-detail-filters .el-select{width:160px}.qc-task-candidates{display:flex;flex-direction:column;gap:20px;margin:24px 0}.quality-task-page .qc-action-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.quality-task-page .qc-action-bar .el-button+.el-button{margin-left:0}.quality-task-page .el-table .el-button--text{white-space:normal;text-align:left}.quality-task-page .el-table .el-tag{vertical-align:middle}@media(max-width:1100px){.qc-task-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.qc-task-detail-heading h2{font-size:16px}}
+
+.qc-task-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.qc-task-detail-heading>.el-button{margin-left:auto;flex-shrink:0}.qc-task-retry-bar{padding:0 16px 14px}.detail-heading>.link{order:3;margin-left:auto;flex-shrink:0}
+
+.sidebar .qc-draft-toggle{width:100%;border:0;background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer}.sidebar .qc-draft-toggle:focus-visible{outline:2px solid #409eff;outline-offset:-2px}.sidebar .qc-draft-section{padding-left:28px;font-size:14px;color:#aab6c5}.sidebar .qc-draft-child{padding-left:56px}
+.filters.qc-patient-filters{gap:8px}
+.filters.qc-patient-filters input:not([type=date]):not(.el-range-input){width:154px}
+.filters.qc-patient-filters select{width:118px}
+.filters.qc-patient-filters input[type=date]{width:130px}
+.qc-patient-filter-actions{display:flex;gap:8px;flex:none}
+.qc-range-field{display:flex;align-items:center;gap:6px;flex:none}
+.qc-range-field>span{white-space:nowrap;font-size:15px;color:#526174}
+.filters .el-date-editor--daterange{width:260px;height:34px;min-height:34px;box-sizing:border-box;flex:none;border:1px solid #d8dfe9;border-radius:2px;background:#fff;padding:0 10px;color:#526174}
+.filters .el-date-editor--daterange:focus-within,.filters .el-date-editor--daterange.is-active{border-color:#409eff}
+.filters .el-date-editor--daterange .el-range-input{flex:1;width:auto;min-width:0;min-height:0;height:auto;padding:0;border:0;background:transparent;font-size:15px;color:#526174}
+.filters .el-date-editor--daterange .el-range-separator{flex:none;width:auto;padding:0;height:auto;min-height:0;line-height:normal;font-size:15px;color:#526174}
+.filters .el-date-editor--daterange .el-range__icon{font-size:14px;line-height:32px;color:#8492a6}
+.filters.qc-patient-filters input[aria-label="搜索清单"]{width:230px}
+.qc-patient-filter-actions .van-button{height:34px;min-height:34px;border-radius:2px}
+.patient-qc-table .case-no-link{padding:0;font-size:15px}
+
