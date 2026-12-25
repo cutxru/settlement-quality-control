@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="vendor/vant.css">
 <link rel="stylesheet" href="style.css?v=64">
 <link rel="stylesheet" href="workbench.css?v=233">
-<link rel="stylesheet" href="embedded.css?v=5">
+<link rel="stylesheet" href="embedded.css?v=58">
 </head>
 <body class="grouping-embedded">
 <div id="workbench" v-cloak>
@@ -18,15 +18,17 @@
 <div class="u-patient-cards-scroll" ref="patientCardsScroll"><template v-if="listView==='completed'"><button v-for="p in pagedPatients" :key="p.id" class="u-patient-card"  @click="enter(p)"><span class="u-avatar">{{p.name.slice(0,1)}}</span><span class="u-patient-info"><b>{{p.name}}</b><span class="u-muted"> {{p.sex}} · {{p.age}}岁<template v-if="p.weight!=null"> · {{p.weight}}g</template> · {{p.department}}</span><small>{{stayRange(p)}}</small></span><van-icon name="arrow"></van-icon></button></template><template v-else><article v-for="p in pagedPatients" :key="p.id" class="u-patient-card u-retry-card"><div class="u-retry-card-top"><span class="u-avatar">{{(p.name||p.fileName||'未')[0]}}</span><div class="u-retry-info"><b>{{p.name||p.fileName||'未识别患者'}}</b><small>{{p.admission?'住院号：'+p.admission:p.fileName||'患者信息未识别'}}<template v-if="p.department"> · {{p.department}}</template></small></div><button type="button" class="u-retry-card-action" @click="retryPatient(p)" :disabled="retryBatchBusy||retryActiveIds.includes(p.id)||retryQueuedIds.includes(p.id)">{{retryActiveIds.includes(p.id)?'处理中…':retryQueuedIds.includes(p.id)?'排队中':recordFailureStage(p)==='group'?'重试分组':'重新解析'}}</button></div><p class="u-retry-reason">{{retryRecordReason(p)}}</p></article></template><van-empty v-if="!filteredPatients.length" :description="listView==='pending'?'暂无匹配的解析失败记录':'没有匹配患者'"></van-empty></div></div>
 <div class="u-list-footer u-list-footer-unified"><div class="u-list-pagination"><button :disabled="page===1" @click="page--">上一页</button><select v-model.number="page" aria-label="选择页码"><option v-for="n in pageCount" :key="n" :value="n">{{n}} / {{pageCount}}</option></select><button :disabled="page===pageCount" @click="page++">下一页</button></div></div></template>
 <template v-else>
-<div class="doc-shell">
-  <!-- 1. Compact Single-Row Patient Topbar -->
+<div class="doc-shell" @keydown.esc="shenCompareOpen = false; pcCloseEvidenceDrawer()">
+  <div v-if="costRefreshMsg" class="doc-toast" role="status" aria-live="polite">
+    <svg v-if="!costRefreshMsg.includes('复制')" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.5"/>
+      <path d="M5.2 8.2 7.2 10.2 11 6.1"/>
+    </svg>
+    <span>{{costRefreshMsg}}</span>
+  </div>
+  <!-- 1. Padded Single-Row Patient Topbar -->
   <header class="doc-topbar">
     <div class="doc-topbar-left">
-      <button type="button" class="doc-back-btn" @click="pcBack">
-        <van-icon name="arrow-left"></van-icon>
-        <span>返回列表</span>
-      </button>
-      <span class="doc-vsep"></span>
       <h1 class="doc-patient-name">{{patient.name}}</h1>
       <span class="doc-code-chip">{{patient.admission}}</span>
       <span class="doc-meta-sep">·</span>
@@ -35,302 +37,1078 @@
       <span class="doc-meta">{{patient.sex}} / {{patient.age}}岁</span>
       <span class="doc-meta-sep">·</span>
       <span class="doc-meta">{{hospitalStayRange}}</span>
+      <span class="doc-meta-sep">·</span>
+      <span class="doc-meta">呼吸机时长 {{patient.ventilatorHours != null && patient.ventilatorHours !== '' && Number.isFinite(Number(patient.ventilatorHours)) ? Number(patient.ventilatorHours) + '小时' : '—'}}</span>
+      <template v-if="settlementMethodLabel">
+        <span class="doc-meta-sep">·</span>
+        <span class="doc-tag doc-tag-blue">{{settlementMethodLabel}}</span>
+      </template>
+      <template v-if="patient.isCritical">
+        <span class="doc-meta-sep">·</span>
+        <span class="doc-tag doc-tag-critical">重症</span>
+      </template>
     </div>
     <div class="doc-topbar-right">
-      <span v-if="patient.isCritical" class="doc-tag doc-tag-critical">重症</span>
+      <button type="button" class="doc-back-btn" @click="pcBack">
+        <van-icon name="arrow-left"></van-icon>
+        <span>返回列表</span>
+      </button>
     </div>
   </header>
 
-  <!-- 2. Top Decision Band: Current Result + Recommended Schemes Side-by-Side -->
-  <section class="doc-decision-band">
-    <!-- Left: Current Grouping Result & 6 Core KPIs -->
-    <div class="doc-card doc-result-card">
-      <div class="doc-result-head">
-        <div class="doc-result-title-row">
-          <span class="doc-std-label">{{isDrg ? '北京市 DRG 2.0' : '韶关市 DIP 2.0'}}</span>
-          <span v-if="groupResult && groupResult.type" class="doc-tag doc-tag-blue">{{groupResult.type}}</span>
-        </div>
-        <div class="doc-group-line">
-          <strong class="doc-group-code">{{groupResult ? displayGroupCode : '待分组'}}</strong>
-          <span v-if="groupResult && groupResult.name && groupResult.name !== '—'" class="doc-group-name" :title="groupResult.name">{{groupResult.name}}</span>
-          <span v-else-if="groupResult && groupResult.mdc" class="doc-group-name">{{groupResult.mdc}}</span>
-        </div>
-      </div>
-
-      <div class="doc-kpi-grid">
-        <div class="doc-kpi">
-          <span class="doc-kpi-label">支付标准</span>
-          <b class="doc-kpi-val" :class="{'is-muted': !groupResult || !Number.isFinite(groupResult.payment)}">
-            {{groupResult && Number.isFinite(groupResult.payment) ? pcFormatMoney(groupResult.payment) : '待计算'}}
-          </b>
-        </div>
-
-        <div class="doc-kpi">
-          <span class="doc-kpi-label">
-            <span>实际费用</span>
-            <button v-if="!(costEditing && costEditingKey==='result')" type="button" class="doc-mini-btn" @click="beginActualCostEdit('result')">编辑</button>
+  <!-- 2. Unified Scheme Tabs + Content Workspace Card -->
+  <div class="doc-tabs-workspace">
+    <nav class="doc-scheme-tabs" role="tablist" aria-label="分组方案">
+      <template v-if="allSchemeCards.length">
+        <button v-for="scheme in allSchemeCards" :key="scheme.key" type="button" role="tab"
+                class="doc-scheme-tab"
+                :class="['is-' + scheme.tone, {active: scheme.key === primary + '|' + mainSurgery}]"
+                :aria-selected="String(scheme.key === primary + '|' + mainSurgery)"
+                :title="(scheme.diagnosis ? scheme.diagnosis.name : '—') + ' / ' + (scheme.operation ? scheme.operation.name : '无主手术')"
+                @click="pcChooseScheme(scheme)">
+          <span class="doc-scheme-tab-title">方案{{scheme.index}}</span>
+          <span v-if="Number.isFinite(scheme.balance)" class="doc-scheme-tab-balance" :class="'is-' + scheme.tone">
+            <span class="doc-scheme-tab-state">{{scheme.status}}</span>
+            <span v-if="isShenCase" class="doc-scheme-tab-amount">¥{{Math.abs(scheme.balance).toFixed(2)}}</span>
           </span>
-          <div v-if="costEditing && costEditingKey==='result'" class="doc-cost-edit">
-            <input ref="actualCostEditor" v-model="costDraft" inputmode="decimal" aria-label="实际费用" @keydown.enter.prevent="confirmActualCost" @keydown.esc.prevent="pcCancelCost">
-            <button type="button" class="doc-mini-btn is-primary" @mousedown.prevent="confirmActualCost">保存</button>
-            <button type="button" class="doc-mini-btn" @mousedown.prevent="pcCancelCost">取消</button>
-            <div v-if="costEditError" class="doc-cost-err">{{costEditError}}</div>
+          <span v-else class="doc-scheme-tab-balance is-pending">待测算</span>
+        </button>
+      </template>
+      <button v-else type="button" role="tab" class="doc-scheme-tab active" :class="'is-' + pcBalanceInfo().tone" aria-selected="true">
+        <span class="doc-scheme-tab-title">默认方案</span>
+        <span v-if="pcBalanceInfo().label" class="doc-scheme-tab-balance" :class="'is-' + pcBalanceInfo().tone">
+          <span class="doc-scheme-tab-state">{{pcBalanceInfo().label}}</span>
+        </span>
+        <span v-else class="doc-scheme-tab-balance is-pending">待测算</span>
+      </button>
+      <button v-if="isShenCase && allSchemeCards.length > 1"
+              type="button"
+              class="doc-shen-compare-trigger"
+              @click="shenCompareOpen = true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2.5" width="5" height="11" rx="1"/>
+          <rect x="9" y="2.5" width="5" height="11" rx="1"/>
+        </svg>
+        <span>方案对比</span>
+      </button>
+    </nav>
+
+    <!-- 3. Active Scheme Content: Left & Right Panels (or 3 Columns for Zheng Zhiyuan) -->
+    <div class="doc-scheme-panel" :class="{'is-shen-layout': isShenCase, 'is-xu-layout': isXuCase, 'is-zheng-layout': isZhengCase}" role="tabpanel">
+    <!-- Zheng Zhiyuan (SIM9969980) Dedicated Column 1: 分组结果 + 结算信息 + 入组过程 -->
+    <div v-if="isZhengCase" class="doc-zheng-col-1">
+      <section class="doc-zheng-card doc-zheng-result-card" aria-label="分组结果与结算信息">
+        <div class="doc-block-head">
+          <div class="doc-block-head-left">
+            <h2>分组结果</h2>
+            <span class="doc-std-label">{{isDrg ? '北京市 DRG 2.0' : '韶关市 DIP 2.0'}}</span>
           </div>
-          <b v-else class="doc-kpi-val">{{pcFormatMoney(actualCost)}}</b>
+        </div>
+        <div class="doc-zheng-result-body">
+          <div class="doc-group-code-row">
+            <strong class="doc-group-code">{{groupResult ? displayGroupCode : '待分组'}}</strong>
+            <span v-if="groupResult && groupResult.type" class="doc-std-type">{{groupResult.type}}</span>
+          </div>
+          <p v-if="groupResult && groupResult.name && groupResult.name !== '—'" class="doc-group-name" :title="groupResult.name">{{groupResult.name}}</p>
+          <p v-else-if="groupResult && groupResult.mdc" class="doc-group-name">{{groupResult.mdc}}</p>
         </div>
 
-        <div class="doc-kpi">
-          <span class="doc-kpi-label">预估结余</span>
-          <div class="doc-kpi-val-row">
-            <b class="doc-kpi-val" :class="'is-' + pcBalanceInfo().tone">{{pcBalanceInfo().text}}</b>
-            <span v-if="pcBalanceInfo().label" class="doc-tag" :class="pcBalanceInfo().tone==='profit'?'doc-tag-green':pcBalanceInfo().tone==='loss'?'doc-tag-red':'doc-tag-gray'">{{pcBalanceInfo().label}}</span>
+        <div class="doc-zheng-settlement" aria-label="结算信息">
+          <div class="doc-zheng-subhead">结算信息</div>
+          <div class="doc-zheng-balance-row">
+            <span class="doc-kpi-label">预计结余</span>
+            <div class="doc-kpi-val-row">
+              <b class="doc-kpi-val doc-zheng-balance-val" :class="'is-' + pcBalanceInfo().tone">{{pcBalanceInfo().text}}</b>
+              <span v-if="pcBalanceInfo().label" class="doc-status-chip" :class="'is-' + pcBalanceInfo().tone">{{pcBalanceInfo().label}}</span>
+            </div>
+          </div>
+          <div class="doc-zheng-kpi-grid">
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">支付标准</span>
+              <b class="doc-kpi-val" :class="{'is-muted': !groupResult || !Number.isFinite(groupResult.payment)}">
+                {{groupResult && Number.isFinite(groupResult.payment) ? pcFormatMoney(groupResult.payment) : '待计算'}}
+              </b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">
+                <span>实际费用</span>
+                <span v-if="!(costEditing && costEditingKey==='result')" class="doc-kpi-actions">
+                  <button type="button" class="doc-icon-btn" title="编辑实际费用" aria-label="编辑实际费用" @click="beginActualCostEdit('result')">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M11.3 2.5a1.5 1.5 0 0 1 2.12 2.12L5.6 12.44 2.5 13.5l1.06-3.1 7.74-7.9Z"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="doc-icon-btn" :class="{'is-spinning': costRefreshPulse}" :disabled="costRefreshPulse" title="刷新实际费用" aria-label="刷新实际费用" @click="refreshActualCost()">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M13.5 8a5.5 5.5 0 1 1-1.42-3.7"/>
+                      <path d="M13.5 2.5v2.6h-2.6"/>
+                    </svg>
+                  </button>
+                </span>
+              </span>
+              <div v-if="costEditing && costEditingKey==='result'" class="doc-cost-edit">
+                <input ref="actualCostEditor" v-model="costDraft" inputmode="decimal" aria-label="实际费用" @keydown.enter.prevent="confirmActualCost" @keydown.esc.prevent="pcCancelCost" @blur="confirmActualCost">
+                <div v-if="costEditError" class="doc-cost-err">{{costEditError}}</div>
+              </div>
+              <b v-else class="doc-kpi-val">{{pcFormatMoney(actualCost)}}</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">{{isDrg ? '结算权重' : '最终分值'}}</span>
+              <b class="doc-kpi-val">{{isDrg ? (isDrgSample ? '—' : '0.34') : '166.5498'}}</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">费用倍率</span>
+              <b class="doc-kpi-val">{{(pilotSettlementRows.find(r => r[0]==='费用倍率') || ['','—'])[1]}}</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">结算类型</span>
+              <b class="doc-kpi-val is-text-val">{{financeRateLabel || '—'}}</b>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="doc-kpi">
-          <span class="doc-kpi-label">{{isDrg ? '结算权重' : '最终分值'}}</span>
-          <b class="doc-kpi-val">{{isDrg ? (isDrgSample ? '—' : '0.34') : '166.5498'}}</b>
-        </div>
-
-        <div class="doc-kpi">
-          <span class="doc-kpi-label">费用倍率</span>
-          <b class="doc-kpi-val">{{(pilotSettlementRows.find(r => r[0]==='费用倍率') || ['','—'])[1]}}</b>
-        </div>
-
-        <div class="doc-kpi">
-          <span class="doc-kpi-label">结算类型</span>
-          <div class="doc-kpi-val-row">
-            <span v-if="financeRateLabel && financeRateLabel !== '—'" class="doc-tag" :class="financeRateTone==='high'?'doc-tag-red':financeRateTone==='low'?'doc-tag-amber':'doc-tag-green'">{{financeRateLabel}}</span>
-            <b v-else class="doc-kpi-val is-muted">—</b>
+      <section class="doc-zheng-card doc-zheng-process-card" aria-label="入组过程">
+        <div class="doc-block-head doc-path-pane-head">
+          <div class="doc-block-head-left">
+            <h2>入组过程</h2>
+            <span class="doc-block-count">共 {{xuTimelineSteps.length}} 步</span>
           </div>
+        </div>
+        <div class="doc-zheng-process-body">
+          <ol class="doc-timeline doc-analysis-timeline" :class="{'is-dip-steps': !isDrg}">
+            <li v-for="(step, idx) in xuTimelineSteps" :key="idx" class="doc-timeline-item" :class="['is-' + step.status, {'is-expanded': xuTimelineOpen.includes(idx)}]">
+              <span class="doc-timeline-icon" :class="'is-' + step.status" aria-hidden="true">
+                <svg v-if="step.status==='pass'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 10.4 8.3 13.7 15 6.8"/>
+                </svg>
+                <svg v-else-if="step.status==='warn'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M10 5.5v5.6"/>
+                  <circle cx="10" cy="14.6" r="1.2" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg v-else-if="step.status==='error'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M6.2 6.2 13.8 13.8M13.8 6.2 6.2 13.8"/>
+                </svg>
+                <svg v-else width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M6.2 10h7.6"/>
+                </svg>
+              </span>
+              <div class="doc-timeline-card" :class="['is-' + step.status, {'is-expanded': xuTimelineOpen.includes(idx)}]">
+                <button type="button" class="doc-timeline-head-btn" :class="{'is-inline-step': !!step.groupCode}" :aria-expanded="String(xuTimelineOpen.includes(idx))" @click="toggleXuTimelineStep(idx)">
+                  <span v-if="step.groupCode" class="doc-timeline-inline">
+                    <b class="doc-timeline-step-key">{{step.title}}：</b>
+                    <span class="doc-timeline-result-wrap">
+                      <span class="doc-timeline-result" :class="{'is-muted': !!step.resultMuted}">
+                        <b class="doc-timeline-result-code">{{step.groupCode}}</b><span v-if="step.groupName" class="doc-timeline-result-name">（{{step.groupName}}）</span>
+                      </span>
+                      <span class="doc-timeline-status-tag" :class="'is-' + step.status">{{step.status==='pass'?'通过':step.status==='warn'?'警告':step.status==='error'?'错误':'跳过'}}</span>
+                    </span>
+                  </span>
+                  <span v-else class="doc-timeline-inline">
+                    <b class="doc-timeline-title">{{step.title}}</b>
+                    <span class="doc-timeline-status-tag" :class="'is-' + step.status">{{step.status==='pass'?'通过':step.status==='warn'?'警告':step.status==='error'?'错误':'跳过'}}</span>
+                  </span>
+                  <svg class="doc-timeline-chevron" :class="{'is-open': xuTimelineOpen.includes(idx)}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+                  </svg>
+                </button>
+                <div v-if="xuTimelineOpen.includes(idx) && step.detail" class="doc-timeline-detail">
+                  <span class="doc-timeline-detail-label">判定说明</span>
+                  <span class="doc-timeline-detail-text">{{step.detail}}</span>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <!-- Left Card (or Column 2 for Zheng Zhiyuan): 分组结果 + 诊断/手术列表 -->
+    <div class="doc-col-left" :class="{'is-analysis-open': isXuCase && xuAnalysisOpen}">
+      <section v-if="!isZhengCase" class="doc-top-left" aria-label="分组结果与核心结算">
+        <div class="doc-block-head">
+          <div class="doc-block-head-left">
+            <h2>分组结果</h2>
+            <span class="doc-std-label">{{isDrg ? '北京市 DRG 2.0' : '韶关市 DIP 2.0'}}</span>
+          </div>
+        </div>
+        <div v-if="isShenCase" class="doc-core-summary doc-shen-summary">
+          <div class="doc-core-group doc-shen-group">
+            <p class="doc-shen-group-name" :title="shenDisplayGroupName">
+              {{groupResult && shenDisplayGroupName ? shenDisplayGroupName : '系统未能确定'}}
+            </p>
+            <div class="doc-shen-group-meta">
+              <strong class="doc-shen-group-code">{{groupResult ? displayGroupCode : '系统未能确定'}}</strong>
+              <span v-if="groupResult && groupResult.type" class="doc-std-type">{{groupResult.type}}</span>
+            </div>
+          </div>
+          <div class="doc-shen-balance-wrap">
+            <b class="doc-shen-balance" :class="'is-' + shenBalanceInfo.tone">{{shenBalanceInfo.text}}</b>
+          </div>
+        </div>
+        <div v-else-if="isXuCase" class="doc-xu-result-body">
+          <div class="doc-xu-top-row">
+            <div class="doc-core-group doc-xu-group">
+              <div class="doc-group-code-row">
+                <strong class="doc-group-code">{{groupResult ? displayGroupCode : '待分组'}}</strong>
+                <span v-if="groupResult && groupResult.type" class="doc-std-type">{{groupResult.type}}</span>
+              </div>
+              <p v-if="groupResult && groupResult.name && groupResult.name !== '—'" class="doc-group-name" :title="groupResult.name">{{groupResult.name}}</p>
+              <p v-else-if="groupResult && groupResult.mdc" class="doc-group-name">{{groupResult.mdc}}</p>
+            </div>
+            <div class="doc-kpi doc-xu-kpi-balance">
+              <span class="doc-kpi-label">预计结余</span>
+              <div class="doc-kpi-val-row">
+                <b class="doc-kpi-val" :class="'is-' + pcBalanceInfo().tone">{{pcBalanceInfo().text}}</b>
+                <span v-if="pcBalanceInfo().label" class="doc-status-chip" :class="'is-' + pcBalanceInfo().tone">{{pcBalanceInfo().label}}</span>
+              </div>
+            </div>
+          </div>
+          <div class="doc-xu-settlement-strip" aria-label="结算信息">
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">支付标准</span>
+              <b class="doc-kpi-val" :class="{'is-muted': !groupResult || !Number.isFinite(groupResult.payment)}">
+                {{groupResult && Number.isFinite(groupResult.payment) ? pcFormatMoney(groupResult.payment) : '待计算'}}
+              </b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">
+                <span>实际费用</span>
+                <span v-if="!(costEditing && costEditingKey==='result')" class="doc-kpi-actions">
+                  <button type="button" class="doc-icon-btn" title="编辑实际费用" aria-label="编辑实际费用" @click="beginActualCostEdit('result')">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M11.3 2.5a1.5 1.5 0 0 1 2.12 2.12L5.6 12.44 2.5 13.5l1.06-3.1 7.74-7.9Z"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="doc-icon-btn" :class="{'is-spinning': costRefreshPulse}" :disabled="costRefreshPulse" title="刷新实际费用" aria-label="刷新实际费用" @click="refreshActualCost()">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M13.5 8a5.5 5.5 0 1 1-1.42-3.7"/>
+                      <path d="M13.5 2.5v2.6h-2.6"/>
+                    </svg>
+                  </button>
+                </span>
+              </span>
+              <div v-if="costEditing && costEditingKey==='result'" class="doc-cost-edit">
+                <input ref="actualCostEditor" v-model="costDraft" inputmode="decimal" aria-label="实际费用" @keydown.enter.prevent="confirmActualCost" @keydown.esc.prevent="pcCancelCost" @blur="confirmActualCost">
+                <div v-if="costEditError" class="doc-cost-err">{{costEditError}}</div>
+              </div>
+              <b v-else class="doc-kpi-val">{{pcFormatMoney(actualCost)}}</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">{{isDrg ? '结算权重' : '最终分值'}}</span>
+              <b class="doc-kpi-val">{{isDrg ? (isDrgSample ? '—' : '0.34') : '166.5498'}}</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">费用倍率</span>
+              <b class="doc-kpi-val">{{(pilotSettlementRows.find(r => r[0]==='费用倍率') || ['','—'])[1]}}</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">结算类型</span>
+              <b class="doc-kpi-val is-text-val">{{financeRateLabel || '—'}}</b>
+            </div>
+          </div>
+        </div>
+        <div v-else class="doc-core-summary">
+          <div class="doc-core-group">
+            <div class="doc-group-code-row">
+              <strong class="doc-group-code">{{groupResult ? displayGroupCode : '待分组'}}</strong>
+              <span v-if="groupResult && groupResult.type" class="doc-std-type">{{groupResult.type}}</span>
+            </div>
+            <p v-if="groupResult && groupResult.name && groupResult.name !== '—'" class="doc-group-name" :title="groupResult.name">{{groupResult.name}}</p>
+            <p v-else-if="groupResult && groupResult.mdc" class="doc-group-name">{{groupResult.mdc}}</p>
+          </div>
+          <div class="doc-core-metrics">
+            <div class="doc-core-metric">
+              <span class="doc-kpi-label">预计结余</span>
+              <div class="doc-kpi-val-row">
+                <b class="doc-kpi-val doc-kpi-val-lg" :class="'is-' + pcBalanceInfo().tone">{{pcBalanceInfo().text}}</b>
+                <span v-if="pcBalanceInfo().label" class="doc-status-chip" :class="'is-' + pcBalanceInfo().tone">{{pcBalanceInfo().label}}</span>
+              </div>
+            </div>
+            <div class="doc-core-metric">
+              <span class="doc-kpi-label">支付标准</span>
+              <b class="doc-kpi-val doc-kpi-val-lg" :class="{'is-muted': !groupResult || !Number.isFinite(groupResult.payment)}">
+                {{groupResult && Number.isFinite(groupResult.payment) ? pcFormatMoney(groupResult.payment) : '待计算'}}
+              </b>
+            </div>
+            <div class="doc-core-metric doc-core-metric-cost">
+              <span class="doc-kpi-label">
+                <span>实际费用</span>
+                <span v-if="!(costEditing && costEditingKey==='result')" class="doc-kpi-actions">
+                  <button type="button" class="doc-icon-btn" title="编辑实际费用" aria-label="编辑实际费用" @click="beginActualCostEdit('result')">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M11.3 2.5a1.5 1.5 0 0 1 2.12 2.12L5.6 12.44 2.5 13.5l1.06-3.1 7.74-7.9Z"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="doc-icon-btn" :class="{'is-spinning': costRefreshPulse}" :disabled="costRefreshPulse" title="刷新实际费用" aria-label="刷新实际费用" @click="refreshActualCost()">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M13.5 8a5.5 5.5 0 1 1-1.42-3.7"/>
+                      <path d="M13.5 2.5v2.6h-2.6"/>
+                    </svg>
+                  </button>
+                </span>
+              </span>
+              <div v-if="costEditing && costEditingKey==='result'" class="doc-cost-edit">
+                <input ref="actualCostEditor" v-model="costDraft" inputmode="decimal" aria-label="实际费用" @keydown.enter.prevent="confirmActualCost" @keydown.esc.prevent="pcCancelCost" @blur="confirmActualCost">
+                <div v-if="costEditError" class="doc-cost-err">{{costEditError}}</div>
+              </div>
+              <b v-else class="doc-kpi-val doc-kpi-val-lg">{{pcFormatMoney(actualCost)}}</b>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section v-if="isXuCase" class="doc-xu-analysis-box" aria-label="入组分析">
+        <button type="button"
+                class="doc-xu-analysis-toggle"
+                :aria-expanded="String(xuAnalysisOpen)"
+                @click="xuAnalysisOpen = !xuAnalysisOpen">
+          <span class="doc-xu-analysis-toggle-left">
+            <span class="doc-xu-analysis-title">入组分析</span>
+            <span class="doc-block-count">共 {{xuTimelineSteps.length}} 步</span>
+          </span>
+          <span class="doc-xu-analysis-toggle-right">
+            <span>{{xuAnalysisOpen ? '收起' : '展开'}}</span>
+            <svg class="doc-timeline-chevron" :class="{'is-open': xuAnalysisOpen}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+            </svg>
+          </span>
+        </button>
+        <div v-if="xuAnalysisOpen" class="doc-xu-analysis-body">
+          <ol class="doc-timeline doc-analysis-timeline" :class="{'is-dip-steps': !isDrg}">
+            <li v-for="(step, idx) in xuTimelineSteps" :key="idx" class="doc-timeline-item" :class="['is-' + step.status, {'is-expanded': xuTimelineOpen.includes(idx)}]">
+              <span class="doc-timeline-icon" :class="'is-' + step.status" aria-hidden="true">
+                <svg v-if="step.status==='pass'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 10.4 8.3 13.7 15 6.8"/>
+                </svg>
+                <svg v-else-if="step.status==='warn'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M10 5.5v5.6"/>
+                  <circle cx="10" cy="14.6" r="1.2" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg v-else-if="step.status==='error'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M6.2 6.2 13.8 13.8M13.8 6.2 6.2 13.8"/>
+                </svg>
+                <svg v-else width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M6.2 10h7.6"/>
+                </svg>
+              </span>
+              <div class="doc-timeline-card" :class="['is-' + step.status, {'is-expanded': xuTimelineOpen.includes(idx)}]">
+                <button type="button" class="doc-timeline-head-btn" :class="{'is-inline-step': !!step.groupCode}" :aria-expanded="String(xuTimelineOpen.includes(idx))" @click="toggleXuTimelineStep(idx)">
+                  <span v-if="step.groupCode" class="doc-timeline-inline">
+                    <b class="doc-timeline-step-key">{{step.title}}：</b>
+                    <span class="doc-timeline-result-wrap">
+                      <span class="doc-timeline-result" :class="{'is-muted': !!step.resultMuted}">
+                        <b class="doc-timeline-result-code">{{step.groupCode}}</b><span v-if="step.groupName" class="doc-timeline-result-name">（{{step.groupName}}）</span>
+                      </span>
+                      <span class="doc-timeline-status-tag" :class="'is-' + step.status">{{step.status==='pass'?'通过':step.status==='warn'?'警告':step.status==='error'?'错误':'跳过'}}</span>
+                    </span>
+                  </span>
+                  <span v-else class="doc-timeline-inline">
+                    <b class="doc-timeline-title">{{step.title}}</b>
+                    <span class="doc-timeline-status-tag" :class="'is-' + step.status">{{step.status==='pass'?'通过':step.status==='warn'?'警告':step.status==='error'?'错误':'跳过'}}</span>
+                  </span>
+                  <svg class="doc-timeline-chevron" :class="{'is-open': xuTimelineOpen.includes(idx)}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+                  </svg>
+                </button>
+                <div v-if="step.segments && step.segments.length" class="doc-step-segs">
+                  <template v-for="(seg, sIdx) in step.segments">
+                    <span v-if="seg.t==='code'" :key="'c'+sIdx" class="doc-seg-code">{{seg.v}}</span>
+                    <span v-else-if="seg.t==='arrow'" :key="'a'+sIdx" class="doc-seg-arrow">→</span>
+                    <span v-else :key="'t'+sIdx" class="doc-seg-text">{{seg.v}}</span>
+                  </template>
+                </div>
+                <p v-if="step.subline" class="doc-step-subline">{{step.subline}}</p>
+                <div v-if="xuTimelineOpen.includes(idx) && step.detail" class="doc-timeline-detail">
+                  <span class="doc-timeline-detail-label">判定说明</span>
+                  <span class="doc-timeline-detail-text">{{step.detail}}</span>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <div class="doc-clinical-pane">
+        <div class="doc-block-head doc-clinical-head">
+          <div class="doc-clinical-tabs" role="tablist" aria-label="分组依据、诊断、手术与关联分析">
+            <button v-if="isShenCase"
+                    type="button" role="tab"
+                    class="doc-clinical-tab"
+                    :class="{active: clinicalTab === 'basis'}"
+                    :aria-selected="String(clinicalTab === 'basis')"
+                    @click="pcSelectClinicalTab('basis')">
+              <span>分组依据</span>
+            </button>
+            <button v-for="block in clinicalHierarchy" :key="block.key"
+                    type="button" role="tab"
+                    class="doc-clinical-tab"
+                    :class="{active: clinicalTab === block.key}"
+                    :aria-selected="String(clinicalTab === block.key)"
+                    @click="pcSelectClinicalTab(block.key)">
+              <span>{{block.label}}</span>
+              <span class="doc-clinical-tab-count">{{block.count}}</span>
+            </button>
+            <button type="button" role="tab"
+                    class="doc-clinical-tab"
+                    :class="{active: clinicalTab === 'relation'}"
+                    :aria-selected="String(clinicalTab === 'relation')"
+                    @click="pcSelectClinicalTab('relation')">
+              <span>关联分析</span>
+            </button>
+          </div>
+          <div v-if="clinicalTab !== 'relation' && pcHasAltCode()" class="doc-block-head-right">
+            <select v-model="codeSystem" class="doc-select" aria-label="编码版本">
+              <option value="national">国临编码</option>
+              <option value="medical">医保编码</option>
+            </select>
+          </div>
+        </div>
+        <div class="doc-pane-scroll" ref="pcClinicalScroll">
+          <section v-if="isShenCase && clinicalTab === 'basis'" key="basis" class="doc-shen-basis-panel" role="tabpanel" aria-label="分组依据">
+            <div class="doc-shen-basis-list">
+              <div v-for="entry in shenBasisItems" :key="entry.roleKey" class="doc-cg-group is-primary">
+                <div class="doc-cg-head">
+                  <span class="doc-cg-dot is-primary" aria-hidden="true"></span>
+                  <span class="doc-cg-title">{{entry.roleLabel}}</span>
+                  <span class="doc-cg-line" aria-hidden="true"></span>
+                </div>
+                <div v-if="entry.item"
+                     role="button"
+                     tabindex="0"
+                     class="doc-cg-card is-primary"
+                     :class="{'is-selected': pcIsInspecting(entry.item)}"
+                     :title="'点击在右侧查看「' + entry.item.name + '」的病历证据'"
+                     @click="pcOpenEvidenceDrawer(entry.item)"
+                     @keydown.enter.self="pcOpenEvidenceDrawer(entry.item)"
+                     @keydown.space.self.prevent="pcOpenEvidenceDrawer(entry.item)">
+                  <div class="doc-cg-main">
+                    <div class="doc-cg-inline">
+                      <span class="doc-cg-field doc-cg-code-wrap">
+                        <span class="doc-code doc-cg-code">{{displayCode(entry.item)}}</span>
+                        <button type="button"
+                                class="doc-copy-btn"
+                                :title="'复制编码 ' + displayCode(entry.item)"
+                                :aria-label="'复制编码 ' + displayCode(entry.item)"
+                                @click.stop="pcCopyText(displayCode(entry.item), '编码')">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                            <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                          </svg>
+                        </button>
+                      </span>
+                      <span class="doc-cg-field doc-cg-name-wrap">
+                        <span class="doc-cg-name">{{entry.item.name}}</span>
+                        <button type="button"
+                                class="doc-copy-btn"
+                                :title="'复制名称 ' + entry.item.name"
+                                :aria-label="'复制名称 ' + entry.item.name"
+                                @click.stop="pcCopyText(entry.item.name, '名称')">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                            <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                          </svg>
+                        </button>
+                      </span>
+                    </div>
+                    <div v-if="entry.item.correction" class="doc-correction">原编码：{{entry.item.correction.originalCode}} {{entry.item.correction.originalName}}</div>
+                  </div>
+                  <span class="doc-ev-trigger doc-cg-ev"
+                        :class="['is-' + pcEvidenceTone(entry.item.support), {'is-active': pcIsInspecting(entry.item)}]">
+                    <span class="doc-ev-dot"></span>
+                    <span>{{entry.item.support || '查看证据'}}</span>
+                    <van-icon name="arrow" class="doc-ev-arrow"></van-icon>
+                  </span>
+                </div>
+                <div v-else class="doc-shen-missing-card">
+                  <span>系统未能确定</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="doc-shen-rules-box">
+              <button type="button"
+                      class="doc-shen-rules-toggle"
+                      :aria-expanded="String(shenRulesOpen)"
+                      @click="shenRulesOpen = !shenRulesOpen">
+                <span class="doc-shen-rules-toggle-left">
+                  <span class="doc-shen-rules-title">入组规则</span>
+                  <span class="doc-shen-rules-count">共 {{shenGroupingRules.length}} 条</span>
+                </span>
+                <span class="doc-shen-rules-toggle-right">
+                  <span>{{shenRulesOpen ? '收起' : '展开'}}</span>
+                  <svg class="doc-timeline-chevron" :class="{'is-open': shenRulesOpen}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+                  </svg>
+                </span>
+              </button>
+              <div v-if="shenRulesOpen" class="doc-shen-rules-body">
+                <div v-for="rule in shenGroupingRules" :key="rule.key" class="doc-shen-rule-item">
+                  <div class="doc-shen-rule-head">
+                    <span class="doc-shen-rule-label">{{rule.label}}</span>
+                    <span class="doc-shen-rule-value" :class="{'is-undetermined': rule.undetermined}">{{rule.value}}</span>
+                  </div>
+                  <p class="doc-shen-rule-detail">{{rule.detail}}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section v-else-if="clinicalTab === 'relation'" key="relation" class="doc-relation-panel" role="tabpanel" aria-label="关联分析">
+            <div v-if="relationAnalysis.hasPair" class="doc-rel-wrap">
+              <div class="doc-rel-pair-head">
+                <div class="doc-rel-pair-title">
+                  <span>主诊断与主手术关联</span>
+                </div>
+                <span class="doc-ev-badge" :class="'is-' + relationAnalysis.tone">{{relationAnalysis.levelLabel}}</span>
+              </div>
+
+              <p class="doc-rel-summary">{{relationAnalysis.summary}}</p>
+
+              <div class="doc-rel-pair-grid">
+                <div class="doc-rel-node">
+                  <div class="doc-rel-node-top">
+                    <span class="doc-tag doc-tag-blue">主诊断</span>
+                    <span class="doc-code">{{displayCode(relationAnalysis.diagnosis)}}</span>
+                    <button type="button"
+                            class="doc-ev-trigger doc-rel-ev-btn"
+                            :class="['is-' + pcEvidenceTone(relationAnalysis.diagnosis.support), {'is-active': pcIsInspecting(relationAnalysis.diagnosis)}]"
+                            @click="pcOpenEvidenceDrawer(relationAnalysis.diagnosis)">
+                      <span class="doc-ev-dot"></span>
+                      <span>{{relationAnalysis.diagnosis.support || '查看证据'}}</span>
+                      <van-icon name="arrow" class="doc-ev-arrow"></van-icon>
+                    </button>
+                  </div>
+                  <div class="doc-rel-node-name">{{relationAnalysis.diagnosis.name}}</div>
+                </div>
+                <div class="doc-rel-link" aria-hidden="true">⇄</div>
+                <div class="doc-rel-node">
+                  <div class="doc-rel-node-top">
+                    <span class="doc-tag doc-tag-gray">主手术</span>
+                    <span class="doc-code">{{displayCode(relationAnalysis.operation)}}</span>
+                    <button type="button"
+                            class="doc-ev-trigger doc-rel-ev-btn"
+                            :class="['is-' + pcEvidenceTone(relationAnalysis.operation.support), {'is-active': pcIsInspecting(relationAnalysis.operation)}]"
+                            @click="pcOpenEvidenceDrawer(relationAnalysis.operation)">
+                      <span class="doc-ev-dot"></span>
+                      <span>{{relationAnalysis.operation.support || '查看证据'}}</span>
+                      <van-icon name="arrow" class="doc-ev-arrow"></van-icon>
+                    </button>
+                  </div>
+                  <div class="doc-rel-node-name">{{relationAnalysis.operation.name}}</div>
+                </div>
+              </div>
+
+              <div v-if="relationAnalysis.dimensions.length" class="doc-rel-section">
+                <div class="doc-rel-section-head">核验维度</div>
+                <ul class="doc-rel-dim-list">
+                  <li v-for="(dim, idx) in relationAnalysis.dimensions" :key="idx" class="doc-rel-dim-item">
+                    <div class="doc-rel-dim-left">
+                      <span class="doc-rel-dim-label">{{dim.label}}</span>
+                      <span class="doc-rel-dim-detail">{{dim.detail}}</span>
+                    </div>
+                    <span class="doc-ev-badge doc-rel-dim-state" :class="'is-' + dim.tone">{{dim.state}}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div v-if="relationAnalysis.rows.length" class="doc-rel-section">
+                <div class="doc-rel-section-head">
+                  <span>关联病历依据</span>
+                  <span class="doc-block-count">共 {{relationAnalysis.rows.length}} 条</span>
+                </div>
+                <div class="doc-ev-list">
+                  <article v-for="(r, i) in relationAnalysis.rows" :key="i" class="doc-ev-item">
+                    <div class="doc-ev-item-meta">
+                      <b class="doc-ev-source">{{r.title}}</b>
+                      <span v-if="r.time" class="doc-ev-time">{{r.time}}</span>
+                    </div>
+                    <p class="doc-ev-text">{{r.text}}</p>
+                  </article>
+                </div>
+              </div>
+            </div>
+            <div v-else class="doc-empty-inline">{{relationAnalysis.summary}}</div>
+          </section>
+
+          <section v-else-if="activeClinicalBlock" :key="activeClinicalBlock.key" class="doc-clinical-block" role="tabpanel" :aria-label="activeClinicalBlock.label">
+            <div v-if="activeClinicalBlock.count" class="doc-cg-groups">
+              <template v-for="category in activeClinicalBlock.sections">
+                <div v-if="category.items && category.items.length"
+                     :key="category.key"
+                     class="doc-cg-group"
+                     :class="{'is-primary': category.key === 'mainDiagnosis' || category.key === 'mainProcedure'}">
+                  <div class="doc-cg-head">
+                    <span class="doc-cg-dot" :class="'is-' + (category.tone || 'other')" aria-hidden="true"></span>
+                    <span class="doc-cg-title">{{category.label}}</span>
+                    <span v-if="category.key !== 'mainDiagnosis' && category.key !== 'mainProcedure'" class="doc-cg-count">共{{category.items.length}}项</span>
+                    <span class="doc-cg-line" aria-hidden="true"></span>
+                  </div>
+                  <div class="doc-cg-grid is-single">
+                    <div v-for="item in category.items" :key="category.key+'-'+item.id"
+                         role="button"
+                         tabindex="0"
+                         class="doc-cg-card"
+                         :class="[
+                           'is-' + (category.tone || 'other'),
+                           {
+                             'is-primary': category.key === 'mainDiagnosis' || category.key === 'mainProcedure',
+                             'is-selected': pcIsInspecting(item)
+                           }
+                         ]"
+                         :title="'查看「' + item.name + '」的病历证据'"
+                         @click="pcOpenEvidenceDrawer(item)"
+                         @keydown.enter.self="pcOpenEvidenceDrawer(item)"
+                         @keydown.space.self.prevent="pcOpenEvidenceDrawer(item)">
+                      <div class="doc-cg-main">
+                        <div class="doc-cg-inline">
+                          <span class="doc-cg-field doc-cg-code-wrap">
+                            <button v-if="isXuCase && item.correction"
+                                    type="button"
+                                    class="doc-corr-trigger"
+                                    :class="{'is-open': xuCorrectionOpenIds.includes(item.id)}"
+                                    :title="xuCorrectionOpenIds.includes(item.id) ? '收起原编码' : '查看原编码'"
+                                    :aria-label="xuCorrectionOpenIds.includes(item.id) ? '收起原编码' : '查看原编码'"
+                                    :aria-expanded="String(xuCorrectionOpenIds.includes(item.id))"
+                                    @click.stop="toggleXuCorrection(item.id)">
+                              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="8" cy="8" r="6.25"/>
+                                <path d="M8 5v3.5"/>
+                                <circle cx="8" cy="11.1" r="0.7" fill="currentColor" stroke="none"/>
+                              </svg>
+                            </button>
+                            <span class="doc-code doc-cg-code">{{displayCode(item)}}</span>
+                            <button type="button"
+                                    class="doc-copy-btn"
+                                    :title="'复制编码 ' + displayCode(item)"
+                                    :aria-label="'复制编码 ' + displayCode(item)"
+                                    @click.stop="pcCopyText(displayCode(item), '编码')">
+                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                                <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                              </svg>
+                            </button>
+                          </span>
+                          <span class="doc-cg-field doc-cg-name-wrap">
+                            <span class="doc-cg-name">{{item.name}}</span>
+                            <button type="button"
+                                    class="doc-copy-btn"
+                                    :title="'复制名称 ' + item.name"
+                                    :aria-label="'复制名称 ' + item.name"
+                                    @click.stop="pcCopyText(item.name, '名称')">
+                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                                <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                              </svg>
+                            </button>
+                          </span>
+                        </div>
+                        <div v-if="item.correction && (!isXuCase || xuCorrectionOpenIds.includes(item.id))" class="doc-correction">原编码：{{item.correction.originalCode}} {{item.correction.originalName}}</div>
+                      </div>
+                      <span class="doc-ev-trigger doc-cg-ev"
+                            :class="['is-' + pcEvidenceTone(item.support), {'is-active': pcIsInspecting(item)}]">
+                        <span class="doc-ev-dot"></span>
+                        <span>{{item.support || '查看证据'}}</span>
+                        <van-icon name="arrow" class="doc-ev-arrow"></van-icon>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <div v-else class="doc-empty-inline">暂无{{activeClinicalBlock.label.replace('列表','')}}</div>
+          </section>
         </div>
       </div>
     </div>
 
-    <!-- Right: Recommended Schemes -->
-    <div class="doc-card doc-schemes-card">
-      <div class="doc-card-bar">
-        <div class="doc-card-bar-left">
-          <h2>推荐方案</h2>
-          <span class="doc-pill">{{allSchemeCards.length}}</span>
+    <!-- Right Card (or Column 3 for Zheng Zhiyuan): 结算明细 + 入组路径 / 证据 -->
+    <div class="doc-col-right">
+      <section v-if="!isXuCase && !isZhengCase" class="doc-top-right" aria-label="结算明细">
+        <div class="doc-block-head">
+          <div class="doc-block-head-left">
+            <h2>结算明细</h2>
+          </div>
         </div>
+        <div v-if="isShenCase" class="doc-detail-fields doc-shen-settlement-fields">
+          <div class="doc-shen-kpi-row">
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">病种分值</span>
+              <b class="doc-kpi-val">166.5498</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">费用倍率</span>
+              <b class="doc-kpi-val">{{(pilotSettlementRows.find(r => r[0]==='费用倍率') || ['','—'])[1]}}</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">支付标准</span>
+              <b class="doc-kpi-val" :class="{'is-muted': !groupResult || !Number.isFinite(groupResult.payment)}">
+                {{groupResult && Number.isFinite(groupResult.payment) ? '¥' + groupResult.payment.toFixed(2) : '系统未能确定'}}
+              </b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">
+                <span>实际费用</span>
+                <button type="button" class="doc-icon-btn" :class="{'is-spinning': costRefreshPulse}" :disabled="costRefreshPulse" title="刷新实际费用" aria-label="刷新实际费用" @click="refreshActualCost()">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M13.5 8a5.5 5.5 0 1 1-1.42-3.7"/>
+                    <path d="M13.5 2.5v2.6h-2.6"/>
+                  </svg>
+                </button>
+              </span>
+              <b class="doc-kpi-val">¥{{Number(actualCost || 0).toFixed(2)}}</b>
+            </div>
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">结算类型</span>
+              <b class="doc-kpi-val is-text-val">{{financeRateLabel || '—'}}</b>
+            </div>
+          </div>
+        </div>
+        <div v-else class="doc-detail-fields">
+          <div class="doc-kpi-grid doc-kpi-grid-3">
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">{{isDrg ? '结算权重' : '最终分值'}}</span>
+              <b class="doc-kpi-val">{{isDrg ? (isDrgSample ? '—' : '0.34') : '166.5498'}}</b>
+            </div>
+
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">费用倍率</span>
+              <b class="doc-kpi-val">{{(pilotSettlementRows.find(r => r[0]==='费用倍率') || ['','—'])[1]}}</b>
+            </div>
+
+            <div class="doc-kpi">
+              <span class="doc-kpi-label">结算类型</span>
+              <b class="doc-kpi-val is-text-val">{{financeRateLabel || '—'}}</b>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside v-if="isShenCase || isXuCase || isZhengCase" class="doc-shen-evidence-pane" :aria-label="isZhengCase ? '病历证据与知识库证据' : (isXuCase ? '分析证据' : '病历证据')">
+        <div class="doc-block-head doc-shen-ev-head">
+          <div class="doc-block-head-left doc-shen-ev-head-left">
+            <h2>{{isZhengCase ? '病历与知识库证据' : (isXuCase ? '分析证据' : '病历证据')}}</h2>
+            <span v-if="!isXuCase && shenCurrentEvidenceMeta.name" class="doc-shen-ev-target">
+              <span v-if="shenCurrentEvidenceMeta.role">{{shenCurrentEvidenceMeta.role}}</span>
+              <template v-if="shenCurrentEvidenceMeta.code"> · <span class="doc-shen-ev-code">{{shenCurrentEvidenceMeta.code}}</span></template>
+              · {{shenCurrentEvidenceMeta.name}}
+            </span>
+          </div>
+        </div>
+        <div class="doc-pane-scroll doc-ev-body" ref="pcInspectorBody">
+          <div v-if="evidenceItem && currentEvidence.reason" class="doc-ev-current">
+            <div class="doc-ev-reason">
+              {{currentEvidence.reason}}
+            </div>
+          </div>
+          <div v-else-if="!evidenceItem" class="doc-empty-inline">{{isXuCase || isZhengCase ? '请点击左侧诊断或手术查看对应病历证据' : '请点击左侧「主诊断」或「主要操作」查看对应病历证据'}}</div>
+
+          <template v-if="evidenceItem">
+            <div class="doc-ev-source-tabs" role="tablist" aria-label="证据来源切换">
+              <button type="button" role="tab"
+                      class="doc-ev-source-tab"
+                      :class="{active: pcEvidenceTab === 'emr'}"
+                      :aria-selected="String(pcEvidenceTab === 'emr')"
+                      @click="pcSelectEvidenceTab('emr')">
+                <span>病历证据</span>
+                <span class="doc-ev-source-count">{{currentEvidence.rows.length}}</span>
+              </button>
+              <button type="button" role="tab"
+                      class="doc-ev-source-tab"
+                      :class="{active: pcEvidenceTab === 'knowledge'}"
+                      :aria-selected="String(pcEvidenceTab === 'knowledge')"
+                      @click="pcSelectEvidenceTab('knowledge')">
+                <span>知识库证据</span>
+                <span class="doc-ev-source-count">{{currentKnowledgeRows.length}}</span>
+              </button>
+            </div>
+
+            <template v-if="pcEvidenceTab === 'emr'">
+              <div v-if="currentEvidenceDocGroups.length > 1" class="doc-ev-type-tabs" role="tablist" aria-label="按文书类型筛选">
+                <button type="button" role="tab"
+                        class="doc-ev-type-btn"
+                        :class="{active: pcEvidenceDocTypeFilter === 'all'}"
+                        :aria-selected="String(pcEvidenceDocTypeFilter === 'all')"
+                        @click="pcSelectEvidenceDocType('all')">
+                  <span>全部</span>
+                  <span class="doc-ev-type-num">{{currentEvidence.rows.length}}</span>
+                </button>
+                <button v-for="grp in currentEvidenceDocGroups" :key="grp.type"
+                        type="button" role="tab"
+                        class="doc-ev-type-btn"
+                        :class="{active: pcEvidenceDocTypeFilter === grp.type}"
+                        :aria-selected="String(pcEvidenceDocTypeFilter === grp.type)"
+                        @click="pcSelectEvidenceDocType(grp.type)">
+                  <span>{{grp.type}}</span>
+                  <span class="doc-ev-type-num">{{grp.rows.length}}</span>
+                </button>
+              </div>
+
+              <div v-if="visibleEvidenceDocGroups.length" class="doc-ev-groups">
+                <section v-for="grp in visibleEvidenceDocGroups" :key="grp.type" class="doc-ev-group">
+                  <div class="doc-ev-group-head">
+                    <span class="doc-ev-group-left">
+                      <svg class="doc-ev-group-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9.5 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5.5L9.5 2Z"/>
+                        <path d="M9.5 2v3.5H13M5.5 8.5h5M5.5 11h3.5"/>
+                      </svg>
+                      <span class="doc-ev-group-title">{{grp.type}}</span>
+                    </span>
+                    <span class="doc-ev-group-count">{{grp.rows.length}} 条</span>
+                  </div>
+                  <div class="doc-ev-list">
+                    <article v-for="(r, i) in grp.rows" :key="i" class="doc-ev-item">
+                      <div class="doc-ev-item-meta">
+                        <b class="doc-ev-source">{{r.subTitle}}</b>
+                        <span v-if="r.time" class="doc-ev-time">{{r.time}}</span>
+                      </div>
+                      <p class="doc-ev-text">{{r.text}}</p>
+                    </article>
+                  </div>
+                </section>
+              </div>
+              <div v-else class="doc-empty-inline">暂无病历证据</div>
+            </template>
+
+            <template v-else>
+              <div v-if="currentKnowledgeRows.length" class="doc-kb-list">
+                <article v-for="(kb, idx) in currentKnowledgeRows" :key="idx" class="doc-kb-item">
+                  <h3 class="doc-kb-title">{{kb.title}}</h3>
+                  <p class="doc-kb-content">{{kb.content}}</p>
+                  <div class="doc-kb-source">
+                    <span class="doc-kb-source-label">来源：</span>
+                    <span class="doc-kb-book">{{kb.source}}</span>
+                    <span v-if="kb.chapter" class="doc-kb-sep">·</span>
+                    <span v-if="kb.chapter" class="doc-kb-chapter">{{kb.chapter}}</span>
+                  </div>
+                </article>
+              </div>
+              <div v-else class="doc-empty-inline">暂无知识库证据</div>
+            </template>
+          </template>
+        </div>
+      </aside>
+
+      <aside v-else class="doc-path-pane" aria-label="入组分析">
+        <div class="doc-block-head doc-path-pane-head">
+          <div class="doc-block-head-left">
+            <h2>入组分析</h2>
+            <span class="doc-block-count">共 {{xuTimelineSteps.length}} 步</span>
+          </div>
+        </div>
+        <div class="doc-pane-scroll doc-path-body">
+          <ol class="doc-timeline doc-analysis-timeline" :class="{'is-dip-steps': !isDrg}">
+            <li v-for="(step, idx) in xuTimelineSteps" :key="idx" class="doc-timeline-item" :class="['is-' + step.status, {'is-expanded': xuTimelineOpen.includes(idx)}]">
+              <span class="doc-timeline-icon" :class="'is-' + step.status" aria-hidden="true">
+                <svg v-if="step.status==='pass'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 10.4 8.3 13.7 15 6.8"/>
+                </svg>
+                <svg v-else-if="step.status==='warn'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M10 5.5v5.6"/>
+                  <circle cx="10" cy="14.6" r="1.2" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg v-else-if="step.status==='error'" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M6.2 6.2 13.8 13.8M13.8 6.2 6.2 13.8"/>
+                </svg>
+                <svg v-else width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M6.2 10h7.6"/>
+                </svg>
+              </span>
+              <div class="doc-timeline-card" :class="['is-' + step.status, {'is-expanded': xuTimelineOpen.includes(idx)}]">
+                <button type="button" class="doc-timeline-head-btn" :class="{'is-inline-step': !!step.groupCode}" :aria-expanded="String(xuTimelineOpen.includes(idx))" @click="toggleXuTimelineStep(idx)">
+                  <span v-if="step.groupCode" class="doc-timeline-inline">
+                    <b class="doc-timeline-step-key">{{step.title}}：</b>
+                    <span class="doc-timeline-result-wrap">
+                      <span class="doc-timeline-result" :class="{'is-muted': !!step.resultMuted}">
+                        <b class="doc-timeline-result-code">{{step.groupCode}}</b><span v-if="step.groupName" class="doc-timeline-result-name">（{{step.groupName}}）</span>
+                      </span>
+                      <span class="doc-timeline-status-tag" :class="'is-' + step.status">{{step.status==='pass'?'通过':step.status==='warn'?'警告':step.status==='error'?'错误':'跳过'}}</span>
+                    </span>
+                  </span>
+                  <span v-else class="doc-timeline-inline">
+                    <b class="doc-timeline-title">{{step.title}}</b>
+                    <span class="doc-timeline-status-tag" :class="'is-' + step.status">{{step.status==='pass'?'通过':step.status==='warn'?'警告':step.status==='error'?'错误':'跳过'}}</span>
+                  </span>
+                  <svg class="doc-timeline-chevron" :class="{'is-open': xuTimelineOpen.includes(idx)}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+                  </svg>
+                </button>
+                <div v-if="step.segments && step.segments.length" class="doc-step-segs">
+                  <template v-for="(seg, sIdx) in step.segments">
+                    <span v-if="seg.t==='code'" :key="'c'+sIdx" class="doc-seg-code">{{seg.v}}</span>
+                    <span v-else-if="seg.t==='arrow'" :key="'a'+sIdx" class="doc-seg-arrow">→</span>
+                    <span v-else :key="'t'+sIdx" class="doc-seg-text">{{seg.v}}</span>
+                  </template>
+                </div>
+                <p v-if="step.subline" class="doc-step-subline">{{step.subline}}</p>
+                <div v-if="xuTimelineOpen.includes(idx) && step.detail" class="doc-timeline-detail">
+                  <span class="doc-timeline-detail-label">判定说明</span>
+                  <span class="doc-timeline-detail-text">{{step.detail}}</span>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 3. Right Slide-Over Evidence Drawer (Other patients) -->
+      <aside v-if="!isShenCase && !isXuCase && !isZhengCase" class="doc-evidence-drawer" :class="{'is-open': pcEvidenceDrawerOpen}" role="dialog" aria-label="诊断与手术证据" :aria-hidden="String(!pcEvidenceDrawerOpen)">
+        <div class="doc-block-head doc-drawer-head">
+          <div class="doc-block-head-left">
+            <h2>病历证据</h2>
+          </div>
+          <div class="doc-block-head-right">
+            <button type="button" class="doc-drawer-close" aria-label="关闭证据面板" title="关闭" @click="pcCloseEvidenceDrawer">
+              <van-icon name="cross"></van-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="doc-pane-scroll doc-ev-body" ref="pcInspectorBody">
+          <div v-if="evidenceItem && currentEvidence.reason" class="doc-ev-current">
+            <div class="doc-ev-reason">
+              {{currentEvidence.reason}}
+            </div>
+          </div>
+          <div v-else-if="!evidenceItem" class="doc-empty-inline">请点击左侧诊断或手术的支持强度查看证据</div>
+
+          <div class="doc-ev-source-tabs" role="tablist" aria-label="证据来源切换">
+            <button type="button" role="tab"
+                    class="doc-ev-source-tab"
+                    :class="{active: pcEvidenceTab === 'emr'}"
+                    :aria-selected="String(pcEvidenceTab === 'emr')"
+                    @click="pcSelectEvidenceTab('emr')">
+              <span>病历证据</span>
+              <span class="doc-ev-source-count">{{currentEvidence.rows.length}}</span>
+            </button>
+            <button type="button" role="tab"
+                    class="doc-ev-source-tab"
+                    :class="{active: pcEvidenceTab === 'knowledge'}"
+                    :aria-selected="String(pcEvidenceTab === 'knowledge')"
+                    @click="pcSelectEvidenceTab('knowledge')">
+              <span>知识库证据</span>
+              <span class="doc-ev-source-count">{{currentKnowledgeRows.length}}</span>
+            </button>
+          </div>
+
+          <template v-if="pcEvidenceTab === 'emr'">
+            <div v-if="currentEvidenceDocGroups.length > 1" class="doc-ev-type-tabs" role="tablist" aria-label="按文书类型筛选">
+              <button type="button" role="tab"
+                      class="doc-ev-type-btn"
+                      :class="{active: pcEvidenceDocTypeFilter === 'all'}"
+                      :aria-selected="String(pcEvidenceDocTypeFilter === 'all')"
+                      @click="pcSelectEvidenceDocType('all')">
+                <span>全部</span>
+                <span class="doc-ev-type-num">{{currentEvidence.rows.length}}</span>
+              </button>
+              <button v-for="grp in currentEvidenceDocGroups" :key="grp.type"
+                      type="button" role="tab"
+                      class="doc-ev-type-btn"
+                      :class="{active: pcEvidenceDocTypeFilter === grp.type}"
+                      :aria-selected="String(pcEvidenceDocTypeFilter === grp.type)"
+                      @click="pcSelectEvidenceDocType(grp.type)">
+                <span>{{grp.type}}</span>
+                <span class="doc-ev-type-num">{{grp.rows.length}}</span>
+              </button>
+            </div>
+
+            <div v-if="visibleEvidenceDocGroups.length" class="doc-ev-groups">
+              <section v-for="grp in visibleEvidenceDocGroups" :key="grp.type" class="doc-ev-group">
+                <div class="doc-ev-group-head">
+                  <span class="doc-ev-group-left">
+                    <svg class="doc-ev-group-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9.5 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5.5L9.5 2Z"/>
+                      <path d="M9.5 2v3.5H13M5.5 8.5h5M5.5 11h3.5"/>
+                    </svg>
+                    <span class="doc-ev-group-title">{{grp.type}}</span>
+                  </span>
+                  <span class="doc-ev-group-count">{{grp.rows.length}} 条</span>
+                </div>
+                <div class="doc-ev-list">
+                  <article v-for="(r, i) in grp.rows" :key="i" class="doc-ev-item">
+                    <div class="doc-ev-item-meta">
+                      <b class="doc-ev-source">{{r.subTitle}}</b>
+                      <span v-if="r.time" class="doc-ev-time">{{r.time}}</span>
+                    </div>
+                    <p class="doc-ev-text">{{r.text}}</p>
+                  </article>
+                </div>
+              </section>
+            </div>
+            <div v-else class="doc-empty-inline">暂无病历证据</div>
+          </template>
+
+          <template v-else>
+            <div v-if="currentKnowledgeRows.length" class="doc-kb-list">
+              <article v-for="(kb, idx) in currentKnowledgeRows" :key="idx" class="doc-kb-item">
+                <h3 class="doc-kb-title">{{kb.title}}</h3>
+                <p class="doc-kb-content">{{kb.content}}</p>
+                <div class="doc-kb-source">
+                  <span class="doc-kb-source-label">来源：</span>
+                  <span class="doc-kb-book">{{kb.source}}</span>
+                  <span v-if="kb.chapter" class="doc-kb-sep">·</span>
+                  <span v-if="kb.chapter" class="doc-kb-chapter">{{kb.chapter}}</span>
+                </div>
+              </article>
+            </div>
+            <div v-else class="doc-empty-inline">暂无知识库证据</div>
+          </template>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Read-only Scheme Comparison Dialog (Shen Minghui) -->
+  <div v-if="isShenCase && shenCompareOpen" class="doc-shen-compare-mask" role="dialog" aria-modal="true" aria-label="方案对比" @click.self="shenCompareOpen = false">
+    <div class="doc-shen-compare-dialog">
+      <div class="doc-shen-compare-head">
+        <h3>方案对比</h3>
+        <button type="button" class="doc-drawer-close" aria-label="关闭方案对比" @click="shenCompareOpen = false">
+          <van-icon name="cross"></van-icon>
+        </button>
       </div>
-      <div v-if="allSchemeCards.length" class="doc-schemes-scroll">
-        <table class="doc-table doc-scheme-table">
+      <div class="doc-shen-compare-body">
+        <table class="doc-shen-compare-table">
           <thead>
             <tr>
-              <th class="doc-nowrap">方案</th>
-              <th>主诊断 / 主手术</th>
-              <th class="doc-nowrap">组别</th>
-              <th class="doc-num">支付标准</th>
-              <th class="doc-num">结余</th>
-              <th class="doc-num">较当前</th>
-              <th class="doc-center">操作</th>
+              <th>方案</th>
+              <th>主诊断</th>
+              <th>主要操作</th>
+              <th>分组编码</th>
+              <th class="is-num">支付标准</th>
+              <th class="is-num">预计盈亏</th>
+              <th class="is-num">费用倍率</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="scheme in allSchemeCards" :key="scheme.key"
-                :class="{'is-current': scheme.key === primary + '|' + mainSurgery}"
-                @click="scheme.key !== primary + '|' + mainSurgery && pcChooseScheme(scheme)">
-              <td class="doc-nowrap">
-                <span class="doc-scheme-idx">方案{{scheme.index}}</span>
-                <span v-if="scheme.baseline" class="doc-tag doc-tag-gray doc-ml4">基线</span>
-              </td>
+            <tr v-for="scheme in allSchemeCards"
+                :key="scheme.key"
+                :class="{'is-active': scheme.key === primary + '|' + mainSurgery}"
+                @click="pcChooseScheme(scheme)">
               <td>
-                <div class="doc-scheme-dx">{{scheme.diagnosis ? scheme.diagnosis.name : '—'}}</div>
-                <div class="doc-scheme-op">{{scheme.operation ? scheme.operation.name : '无主手术'}}</div>
+                <span class="doc-shen-cmp-title">方案{{scheme.index}}</span>
+                <span v-if="scheme.key === primary + '|' + mainSurgery" class="doc-shen-cmp-cur">当前</span>
               </td>
-              <td class="doc-nowrap"><span class="doc-code">{{scheme.group ? scheme.group.code : '—'}}</span></td>
-              <td class="doc-num">{{Number.isFinite(scheme.payment) ? pcFormatMoney(scheme.payment) : '—'}}</td>
-              <td class="doc-num">
-                <span :class="scheme.tone==='profit'?'is-profit':scheme.tone==='loss'?'is-loss':'is-balanced'">
-                  {{Number.isFinite(scheme.balance) ? pcFormatMoney(scheme.balance) : '—'}}
-                </span>
+              <td>{{scheme.diagnosis ? scheme.diagnosis.name : '系统未能确定'}}</td>
+              <td>{{scheme.operation ? (scheme.operation.id === 'm4' ? 'PCI' : scheme.operation.name) : '系统未能确定'}}</td>
+              <td class="doc-shen-cmp-code">{{scheme.group ? scheme.group.code : '系统未能确定'}}</td>
+              <td class="is-num">{{Number.isFinite(scheme.payment) ? '¥' + scheme.payment.toFixed(2) : '系统未能确定'}}</td>
+              <td class="is-num" :class="'is-' + scheme.tone">
+                {{Number.isFinite(scheme.balance) ? scheme.status + ' ¥' + Math.abs(scheme.balance).toFixed(2) : '系统未能确定'}}
               </td>
-              <td class="doc-num">
-                <span v-if="pcDelta(scheme).tone==='base'" class="doc-tag doc-tag-blue">基准</span>
-                <span v-else :class="pcDelta(scheme).tone==='profit'?'is-profit':pcDelta(scheme).tone==='loss'?'is-loss':'is-muted'">{{pcDelta(scheme).text}}</span>
-              </td>
-              <td class="doc-center">
-                <span v-if="scheme.key === primary + '|' + mainSurgery" class="doc-tag doc-tag-blue">当前</span>
-                <button v-else type="button" class="doc-link-btn" @click.stop="pcChooseScheme(scheme)">切换</button>
-              </td>
+              <td class="is-num">{{scheme.ratio}}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div v-else class="doc-empty-inline">暂无推荐方案</div>
     </div>
-  </section>
-
-  <!-- 3. Clean Single-Row Horizontal Grouping Path Strip -->
-  <section class="doc-path-strip" aria-label="入组路径">
-    <span class="doc-path-label">入组路径</span>
-    <div v-if="isXuTimeline" class="doc-path-steps">
-      <button v-for="(step, idx) in xuTimelineSteps" :key="idx" type="button"
-              class="doc-step-chip" :class="['is-' + step.status, {'is-active': pcInspector==='analysis' && pcActiveStep===idx}]"
-              :title="step.title + '：' + step.detail"
-              @click="pcOpenAnalysis(idx)">
-        <span class="doc-step-dot" :class="'is-' + step.status">{{step.status==='pass'?'✓':step.status==='warn'?'!':'—'}}</span>
-        <span class="doc-step-title">{{step.title}}</span>
-      </button>
-    </div>
-    <div v-else class="doc-path-steps">
-      <button v-for="(row, idx) in pathRows" :key="idx" type="button"
-              class="doc-step-chip" :class="['is-' + pcStepTone(row[0]), {'is-active': pcInspector==='analysis' && pcActiveStep===idx}]"
-              :title="row[0] + '：' + row[1]"
-              @click="pcOpenAnalysis(idx)">
-        <span class="doc-step-dot" :class="'is-' + pcStepTone(row[0])">{{pcStepTone(row[0])==='pass'?'✓':pcStepTone(row[0])==='warn'?'!':pcStepTone(row[0])==='skip'?'—':'i'}}</span>
-        <span class="doc-step-title">{{pcStepLabel(row[0])}}</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- 4. Bottom Independent-Scroll Split Workspace -->
-  <section class="doc-split">
-    <!-- Left Pane: Diagnosis & Procedures -->
-    <div class="doc-card doc-clinical-pane">
-      <div class="doc-card-bar">
-        <div class="doc-card-bar-left">
-          <h2>诊断与手术</h2>
-        </div>
-        <div v-if="pcHasAltCode()" class="doc-card-bar-right">
-          <select v-model="codeSystem" class="doc-select" aria-label="编码版本">
-            <option value="national">国临编码</option>
-            <option value="medical">医保编码</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="doc-pane-scroll">
-        <div v-for="block in clinicalHierarchy" :key="block.key" class="doc-clinical-sec">
-          <div class="doc-sec-bar">
-            <span>{{block.label.replace('列表','')}}（{{block.count}}）</span>
-          </div>
-          <table class="doc-table doc-clinical-table">
-            <thead>
-              <tr>
-                <th class="doc-col-cat">类别</th>
-                <th class="doc-col-code">编码</th>
-                <th>名称</th>
-                <th class="doc-col-ev">证据</th>
-              </tr>
-            </thead>
-            <tbody>
-              <template v-for="category in block.sections">
-                <tr v-for="(item, index) in category.items" :key="category.key+'-'+item.id"
-                    :class="{'is-selected': pcIsInspecting(item)}"
-                    @click="pcOpenEvidence(item)">
-                  <td class="doc-col-cat" :class="{'is-primary': index===0 && (category.key==='mainDiagnosis' || category.key==='mainProcedure')}">
-                    <span v-if="index===0">{{category.label}}</span>
-                  </td>
-                  <td class="doc-col-code"><span class="doc-code">{{displayCode(item)}}</span></td>
-                  <td>
-                    <span class="doc-item-name">{{item.name}}</span>
-                    <small v-if="item.correction" class="doc-correction">原编码：{{item.correction.originalCode}} {{item.correction.originalName}}</small>
-                  </td>
-                  <td class="doc-col-ev">
-                    <span class="doc-ev-badge" :class="'is-' + pcEvidenceTone(item.support)">{{item.support || '查看'}}</span>
-                  </td>
-                </tr>
-              </template>
-              <tr v-if="!block.count">
-                <td colspan="4" class="doc-empty-inline">暂无{{block.label.replace('列表','')}}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Pane: Always-Visible Evidence, Relationship & Full Path Details -->
-    <aside class="doc-card doc-evidence-pane" aria-label="病历证据与入组依据">
-      <div class="doc-pane-tabs" role="tablist">
-        <button type="button" role="tab" :class="{active: pcInspector==='evidence'}" :aria-selected="pcInspector==='evidence'" @click="pcSwitchInspector('evidence')">
-          病历证据
-        </button>
-        <button type="button" role="tab" :class="{active: pcInspector==='relation'}" :aria-selected="pcInspector==='relation'" @click="pcSwitchInspector('relation')">
-          主诊/手术关联
-        </button>
-        <button type="button" role="tab" :class="{active: pcInspector==='analysis'}" :aria-selected="pcInspector==='analysis'" @click="pcSwitchInspector('analysis')">
-          入组路径详情
-        </button>
-      </div>
-
-      <div class="doc-pane-scroll doc-ev-body" ref="pcInspectorBody">
-        <template v-if="pcInspector==='evidence' || pcInspector==='relation'">
-          <div v-if="evidenceItem" class="doc-ev-current">
-            <div class="doc-ev-current-head">
-              <span v-if="evidenceItem.type!=='relation'" class="doc-tag doc-tag-blue">{{pcItemRoleLabel(evidenceItem)}}</span>
-              <span v-else class="doc-tag doc-tag-blue">关联分析</span>
-              <span v-if="displayCode(evidenceItem)" class="doc-code">{{displayCode(evidenceItem)}}</span>
-              <b class="doc-ev-current-name">{{evidenceItem.name}}</b>
-              <span v-if="evidenceItem.support" class="doc-ev-badge" :class="'is-' + pcEvidenceTone(evidenceItem.support)">{{evidenceItem.support}}</span>
-            </div>
-            <div v-if="currentEvidence.reason" class="doc-ev-reason">
-              {{currentEvidence.reason}}
-            </div>
-          </div>
-          <div v-else class="doc-empty-inline">请选择诊断或手术</div>
-
-          <div class="doc-ev-list-head">
-            <span>支持证据（{{currentEvidence.rows.length}}）</span>
-          </div>
-
-          <div v-if="currentEvidence.rows.length" class="doc-ev-list">
-            <article v-for="(r, i) in currentEvidence.rows" :key="i" class="doc-ev-item">
-              <div class="doc-ev-item-meta">
-                <b class="doc-ev-source">{{r.title}}</b>
-                <span v-if="r.time" class="doc-ev-time">{{r.time}}</span>
-              </div>
-              <p class="doc-ev-text">{{r.text}}</p>
-            </article>
-          </div>
-          <div v-else class="doc-empty-inline">暂无证据</div>
-        </template>
-
-        <template v-else>
-          <div v-if="isXuTimeline" class="doc-full-steps">
-            <div v-for="(step, idx) in xuTimelineSteps" :key="idx" class="doc-full-step" :class="{'is-focus': pcActiveStep===idx}">
-              <span class="doc-step-dot" :class="'is-' + step.status">{{step.status==='pass'?'✓':step.status==='warn'?'!':'—'}}</span>
-              <div class="doc-full-step-box">
-                <div class="doc-full-step-head">
-                  <b>{{step.title}}</b>
-                  <span class="doc-tag" :class="step.status==='pass'?'doc-tag-green':step.status==='warn'?'doc-tag-amber':'doc-tag-gray'">
-                    {{step.status==='pass'?'通过':step.status==='warn'?'警告':'跳过'}}
-                  </span>
-                </div>
-                <div class="doc-step-segs">
-                  <span v-for="(seg, si) in step.segments" :key="si" :class="seg.t==='code'?'doc-seg-code':seg.t==='arrow'?'doc-seg-arrow':''">{{seg.t==='arrow'?'→':seg.v}}</span>
-                </div>
-                <p>{{step.detail}}</p>
-              </div>
-            </div>
-          </div>
-
-          <div v-else class="doc-full-steps">
-            <div v-for="(row, idx) in pathRows" :key="idx" class="doc-full-step" :class="{'is-focus': pcActiveStep===idx}">
-              <span class="doc-step-dot" :class="'is-' + pcStepTone(row[0])">{{pcStepTone(row[0])==='pass'?'✓':pcStepTone(row[0])==='warn'?'!':pcStepTone(row[0])==='skip'?'—':'i'}}</span>
-              <div class="doc-full-step-box">
-                <div class="doc-full-step-head">
-                  <b>{{pcStepLabel(row[0])}}</b>
-                  <span v-if="pcStepBadge(row[0])" class="doc-tag" :class="pcStepTone(row[0])==='pass'?'doc-tag-green':pcStepTone(row[0])==='warn'?'doc-tag-amber':pcStepTone(row[0])==='skip'?'doc-tag-gray':'doc-tag-blue'">
-                    {{pcStepBadge(row[0])}}
-                  </span>
-                </div>
-                <p>{{row[1]}}</p>
-              </div>
-            </div>
-          </div>
-        </template>
-      </div>
-    </aside>
-  </section>
+  </div>
 </div>
 </template>
 <van-popup v-model="uploadedPreviewVisible" position="center" class="u-uploaded-preview" role="dialog" aria-label="上传的病历文件"><div class="u-uploaded-preview-head"><b>{{uploadedPreviewName}}</b><button type="button" @click="closeUploadedPreview" aria-label="关闭文件"><van-icon name="cross"></van-icon></button></div><div class="u-uploaded-preview-body"><img v-if="uploadedPreviewKind==='image'" :src="uploadedPreviewUrl" :alt="uploadedPreviewName"><iframe v-else-if="uploadedPreviewKind==='pdf'" :src="uploadedPreviewUrl" title="病历文件预览"></iframe><pre v-else-if="uploadedPreviewKind==='text'">{{uploadedPreviewText}}</pre><div v-else class="u-uploaded-preview-empty"><van-icon name="description"></van-icon><p>文件已保存，可下载查看</p></div></div><div class="u-uploaded-preview-footer"><a :href="uploadedPreviewUrl" :download="uploadedPreviewName">下载文件</a></div></van-popup><van-popup v-model="settingsVisible" position="center" class="u-settings-popup u-grouping-settings" role="dialog" aria-modal="true" aria-label="设置"><div class="u-settings-header"><h3>设置</h3><button type="button" @click="settingsVisible=false" aria-label="关闭设置"><van-icon name="cross"></van-icon></button></div><div class="u-settings-body"><div class="u-grouping-options" role="radiogroup" aria-label="入组方式"><div class="u-grouping-mode-row"><label><input type="radio" name="grouping-mode" value="DRG" v-model="settingsDraftMode" @change="selectGroupingMode('DRG')"><span>DRG</span></label><select v-model="settingsDraftDrgScheme" aria-label="DRG具体方案"><option value="beijing-drg">北京市 DRG 2.0</option></select></div><div class="u-grouping-mode-row"><label><input type="radio" name="grouping-mode" value="DIP" v-model="settingsDraftMode" @change="selectGroupingMode('DIP')"><span>DIP</span></label><select v-model="settingsDraftDipScheme" aria-label="DIP具体方案"><option value="shaoguan-dip">韶关市 DIP 2.0</option></select></div></div><p v-if="settingsError" class="u-settings-error" role="alert">{{settingsError}}</p></div><div class="u-settings-footer"><button type="button" @click="settingsVisible=false">取消</button><button type="button" class="u-settings-save" @click="saveSettings" :disabled="settingsBusy">保存</button></div></van-popup>
 </div></div>
-<script src="vendor/vue.min.js"></script><script src="vendor/vant.min.js"></script><script src="workbench-data.js?v=40"></script><script src="evidence-data.js"></script><script src="zhou-record.js?v=40"></script><script>if(['localhost','127.0.0.1'].includes(location.hostname))document.write('<script src="local-preview-patients.js?v=2"><\/script>')</script><script src="workbench-retry.js?v=4"></script><script src="workbench.js?v=129"></script></body></html>
+<script src="vendor/vue.min.js"></script><script src="vendor/vant.min.js"></script><script src="workbench-data.js?v=41"></script><script src="evidence-data.js?v=4"></script><script src="zhou-record.js?v=40"></script><script>if(['localhost','127.0.0.1'].includes(location.hostname))document.write('<script src="local-preview-patients.js?v=4"><\/script>')</script><script src="workbench-retry.js?v=4"></script><script src="workbench.js?v=151"></script></body></html>
 
 
 

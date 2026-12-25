@@ -1,59 +1,92 @@
-<section class="smart-grouping" :class="{'sg-is-detail': current && current.sample}">
+<section class="smart-grouping" :class="{'sg-is-detail': current && current.hasWorkbench}">
   <template v-if="!current">
-    <div class="sg-page-head">
-      <div class="sg-page-title">
-        <h1>智能分组</h1>
-        <span class="sg-page-sub">患者列表 · 病历上传与入组工作台</span>
-      </div>
-      <div class="sg-page-stats">
-        <span>共 <b>{{allRowsCount}}</b> 例</span>
-        <span class="sg-stat-sep">·</span>
-        <span>示例结果 <b>{{sampleCount}}</b></span>
-        <span class="sg-stat-sep">·</span>
-        <span>待分组 <b>{{pendingCount}}</b></span>
-      </div>
-    </div>
     <div class="panel sg-list">
       <div class="sg-toolbar">
         <div class="sg-filters">
-          <el-input v-model="keyword" clearable size="small" prefix-icon="el-icon-search" placeholder="搜索患者姓名 / 住院号 / 文件名" aria-label="搜索患者"></el-input>
-          <el-select v-model="status" size="small" aria-label="分组状态">
-            <el-option label="全部状态" value=""></el-option>
-            <el-option label="示例结果" value="sample"></el-option>
-            <el-option label="待分组" value="pending"></el-option>
+          <el-input v-model="keyword" clearable size="small" prefix-icon="el-icon-search" placeholder="姓名 / 住院号" aria-label="搜索姓名或住院号"></el-input>
+          <el-select v-model="department" clearable filterable size="small" class="sg-select-dept" placeholder="科室" aria-label="科室">
+            <el-option label="全部科室" value=""></el-option>
+            <el-option v-for="item in departments" :key="item" :label="item" :value="item"></el-option>
           </el-select>
+          <el-select v-model="settlementMethod" clearable size="small" class="sg-select-settlement" placeholder="医疗结算方式" aria-label="医疗结算方式">
+            <el-option label="全部结算方式" value=""></el-option>
+            <el-option v-for="item in settlementMethods" :key="item" :label="item" :value="item"></el-option>
+          </el-select>
+          <div class="sg-range-field">
+            <span>入院时间</span>
+            <el-date-picker v-model="admissionRange" type="daterange" size="small" value-format="yyyy-MM-dd" start-placeholder="开始日期" end-placeholder="结束日期" range-separator="至" clearable></el-date-picker>
+          </div>
+          <div class="sg-range-field">
+            <span>出院时间</span>
+            <el-date-picker v-model="dischargeRange" type="daterange" size="small" value-format="yyyy-MM-dd" start-placeholder="开始日期" end-placeholder="结束日期" range-separator="至" clearable></el-date-picker>
+          </div>
+          <el-button v-if="hasActiveFilters" size="small" @click="resetFilters">重置</el-button>
         </div>
         <div class="sg-actions">
           <el-button type="primary" size="small" icon="el-icon-upload2" :loading="busy" :disabled="loading" @click="$refs.upload.click()">上传病历</el-button>
           <input ref="upload" type="file" multiple accept=".pdf,.doc,.docx,.txt,.json,.png,.jpg,.jpeg" hidden @change="upload">
         </div>
       </div>
+      <nav class="sg-tabs" role="tablist" aria-label="患者分组状态">
+        <button
+          v-for="tab in statusTabs"
+          :key="tab.key"
+          type="button"
+          role="tab"
+          class="sg-tab"
+          :class="{'is-active': activeTab === tab.key}"
+          :aria-selected="String(activeTab === tab.key)"
+          @click="selectTab(tab.key)"
+        >
+          <span>{{tab.label}}</span>
+          <span class="sg-tab-count">{{tab.count}}</span>
+        </button>
+      </nav>
       <div class="sg-table-wrap">
-        <el-table :data="pageRows" v-loading="loading" row-key="id" stripe empty-text="暂无符合条件的患者" size="medium" @row-click="open">
-          <el-table-column label="患者姓名" min-width="140">
+        <el-table :key="activeTab" :data="pageRows" v-loading="loading" row-key="id" :empty-text="emptyText" size="medium" :row-class-name="rowClassName" @row-click="handleRowClick">
+          <el-table-column label="患者姓名" :min-width="activeTab === 'failed' ? 92 : 124">
             <template slot-scope="{row}">
               <span class="sg-name">{{row.name || '待识别'}}</span>
             </template>
           </el-table-column>
-          <el-table-column label="住院号 / 病案号" min-width="150">
+          <el-table-column label="住院号" min-width="136">
             <template slot-scope="{row}">
               <span class="sg-mono">{{row.admission || '—'}}</span>
             </template>
           </el-table-column>
-          <el-table-column label="科室" min-width="130">
+          <el-table-column label="科室" :min-width="activeTab === 'failed' ? 84 : 104">
             <template slot-scope="{row}">{{row.department || '—'}}</template>
           </el-table-column>
-          <el-table-column label="病历文件" min-width="200" show-overflow-tooltip>
-            <template slot-scope="{row}">{{row.fileName || '—'}}</template>
-          </el-table-column>
-          <el-table-column label="分组状态" width="110" align="center">
+          <el-table-column label="入院时间" min-width="110">
             <template slot-scope="{row}">
-              <el-tag :type="row.sample ? 'success' : 'warning'" size="small" effect="light">{{row.sample ? '示例结果' : '待分组'}}</el-tag>
+              <span class="sg-date">{{row.admissionTime || '—'}}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="150" align="center" fixed="right">
+          <el-table-column label="出院时间" min-width="110">
             <template slot-scope="{row}">
-              <el-button type="text" size="small" @click.stop="open(row)">{{row.sample ? '进入工作台' : '查看病历'}}</el-button>
+              <span class="sg-date">{{row.dischargeTime || '—'}}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="医疗结算方式" min-width="114">
+            <template slot-scope="{row}">{{row.settlementMethod || '—'}}</template>
+          </el-table-column>
+          <el-table-column label="分组方案" min-width="124" show-overflow-tooltip>
+            <template slot-scope="{row}">{{row.groupingScheme || '—'}}</template>
+          </el-table-column>
+          <el-table-column label="分组状态" width="106" align="center">
+            <template slot-scope="{row}">
+              <el-tag :type="statusTagType(rowStatus(row))" size="small" effect="light">{{rowStatus(row)}}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="activeTab === 'failed'" label="失败原因" min-width="136" show-overflow-tooltip>
+            <template slot-scope="{row}">
+              <span class="sg-fail-reason">{{row.statusNote || '分组失败，请核对病历后重试'}}</span>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="showActionColumn" label="操作" :width="actionColumnWidth" align="center" fixed="right">
+            <template slot-scope="{row}">
+              <el-button v-if="canViewDetail(row)" type="text" size="small" @click.stop="open(row)">详情</el-button>
+              <el-button v-if="activeTab === 'failed'" type="text" size="small" @click.stop="openTimeDialog(row)">分析时间</el-button>
               <el-button v-if="!row.sample" type="text" size="small" class="sg-danger-btn" @click.stop="removeUpload(row)">删除</el-button>
             </template>
           </el-table-column>
@@ -64,8 +97,33 @@
       </div>
     </div>
   </template>
-  <template v-else-if="current.sample">
+  <template v-else-if="current.hasWorkbench">
     <iframe :key="current.id" class="sg-workbench" :src="groupingUrl" title="智能分组工作台"></iframe>
+  </template>
+  <template v-else-if="current.sample">
+    <div class="sg-file-topbar">
+      <div class="sg-file-topbar-left">
+        <el-button size="small" icon="el-icon-arrow-left" @click="back">返回患者列表</el-button>
+        <span class="sg-topbar-sep"></span>
+        <h2>{{current.name || '患者详情'}}</h2>
+        <span class="sg-mono sg-sub-code">{{current.admission}}</span>
+        <el-tag :type="statusTagType(rowStatus(current))" size="small">{{rowStatus(current)}}</el-tag>
+      </div>
+    </div>
+    <div class="panel sg-status-detail">
+      <div class="sg-meta-grid">
+        <div class="sg-meta-item"><span>科室</span><strong>{{current.department || '—'}}</strong></div>
+        <div class="sg-meta-item"><span>入院时间</span><strong class="sg-date">{{current.admissionTime || '—'}}</strong></div>
+        <div class="sg-meta-item"><span>出院时间</span><strong class="sg-date">{{current.dischargeTime || '—'}}</strong></div>
+        <div class="sg-meta-item"><span>医疗结算方式</span><strong>{{current.settlementMethod || '—'}}</strong></div>
+        <div class="sg-meta-item"><span>分组方案</span><strong>{{current.groupingScheme || '—'}}</strong></div>
+      </div>
+      <div class="sg-status-empty" :class="'is-' + statusTagType(rowStatus(current))">
+        <i :class="statusIcon(rowStatus(current))"></i>
+        <p class="sg-status-title">当前分组状态：{{rowStatus(current)}}</p>
+        <p class="sg-status-desc">{{current.statusNote || '暂无分组结果'}}</p>
+      </div>
+    </div>
   </template>
   <template v-else>
     <div class="sg-file-topbar">
@@ -74,7 +132,7 @@
         <span class="sg-topbar-sep"></span>
         <h2>{{current.name || '病历详情'}}</h2>
         <span class="sg-mono sg-sub-code">{{current.admission || current.fileName}}</span>
-        <el-tag type="warning" size="small">待分组</el-tag>
+        <el-tag :type="statusTagType(rowStatus(current))" size="small">{{rowStatus(current)}}</el-tag>
       </div>
       <div class="sg-file-topbar-right">
         <span class="sg-file-hint">病历已上传至本地，等待分组服务处理</span>
@@ -101,4 +159,23 @@
       </div>
     </div>
   </template>
+  <el-dialog
+    title="分析时间"
+    :visible.sync="timeDialogVisible"
+    width="460px"
+    append-to-body
+    custom-class="sg-time-dialog"
+  >
+    <div v-if="timeDialogRow" class="sg-time-body">
+      <dl class="sg-time-list">
+        <div v-for="step in timeDialogSteps" :key="step.key" class="sg-time-row">
+          <dt>{{step.label}}</dt>
+          <dd :class="{'is-empty': !step.done}">{{step.time}}</dd>
+        </div>
+      </dl>
+    </div>
+    <span slot="footer">
+      <el-button size="small" @click="timeDialogVisible = false">关闭</el-button>
+    </span>
+  </el-dialog>
 </section>

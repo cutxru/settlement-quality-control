@@ -37,6 +37,6 @@ function evaluateSpecialCase(patient,payment,actualCost){
 function createFeaturedDemoPatients(){const templates=createMockPatients();return [
 {template:4,name:'许桂芳',sex:'女',age:70,admission:'SIM1645499',hospitalDays:10,defaultActualCost:120},
 {template:3,name:'林启明',sex:'男',age:50,admission:'SIM1325468',weight:48000,hospitalDays:9,isCritical:false,ventilatorHours:0,defaultActualCost:20000},
-{template:3,name:'沈明辉',sex:'男',age:56,admission:'SIM4978068'},
+{template:3,name:'沈明辉',sex:'男',age:56,admission:'SIM4978068',defaultActualCost:248.60},
 {template:0,name:'郑志远',sex:'男',age:62,admission:'SIM9969980'}
 ].map(({template,...patient})=>({...templates[template],...patient,id:'featured-'+patient.admission,simulated:true,simulationTemplateId:templates[template].id,stage:template===0?'uncoded':'coded'}))}
