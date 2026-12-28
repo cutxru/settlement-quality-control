@@ -1,0 +1,1553 @@
+.sgd-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  min-width: 0;
+  background: #f4f6f9;
+  color: #1d2939;
+  font-size: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  overflow: hidden;
+}
+
+.sgd-page *,
+.sgd-page *::before,
+.sgd-page *::after {
+  box-sizing: border-box;
+}
+
+.sgd-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.sgd-dot {
+  color: #cbd5e1;
+  user-select: none;
+}
+
+/* 1. 全宽患者基本信息顶栏 */
+.sgd-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 54px;
+  padding: 10px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e9f0;
+}
+
+.sgd-topbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.sgd-topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-size: 14.5px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.sgd-topbar-std {
+  font-weight: 600;
+  color: #334155;
+}
+
+.sgd-back-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px 0 9px;
+  border: 1px solid #d5dce6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #344054;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sgd-back-btn:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #111827;
+}
+
+.sgd-back-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.sgd-topbar-divider {
+  width: 1px;
+  height: 18px;
+  background: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.sgd-patient-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sgd-patient-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 16px;
+  color: #475467;
+  line-height: 1.4;
+}
+
+/* 全宽主工作壳（无两侧多余留白，充满屏幕） */
+.sgd-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 14px;
+  overflow: hidden;
+}
+
+/* 2. 顶部全宽焦点区：分组结果 + 入组过程 */
+.sgd-overview-surface {
+  flex: 0 0 auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.sgd-result-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 18px;
+}
+
+.sgd-result-identity {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sgd-kicker-strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #2563eb;
+  line-height: 1.25;
+}
+
+.sgd-result-headline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.sgd-result-code {
+  font-size: 33px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.sgd-result-name {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* 中间结算指标带 */
+.sgd-settlement-metrics {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 18px;
+  border-left: 1px solid #eef2f6;
+  border-right: 1px solid #eef2f6;
+}
+
+.sgd-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sgd-metric-label {
+  font-size: 14px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.sgd-metric-val {
+  font-size: 17.5px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.sgd-metric-sub {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #64748b;
+  margin-left: 2px;
+}
+
+/* 右侧结余高亮区（第一视觉焦点） */
+.sgd-balance-highlight {
+  flex: 0 0 auto;
+  min-width: 248px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.sgd-balance-highlight.is-gain {
+  background: #f3fbf6;
+  border-color: #c6ebd4;
+}
+
+.sgd-balance-highlight.is-loss {
+  background: #fef5f5;
+  border-color: #f8d2d2;
+}
+
+.sgd-balance-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sgd-balance-label {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #475467;
+}
+
+.sgd-balance-state {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.sgd-balance-state.is-gain {
+  color: #0f8a4c;
+}
+
+.sgd-balance-state.is-loss {
+  color: #d12929;
+}
+
+.sgd-balance-amount {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.sgd-balance-amount.is-gain {
+  color: #0f8a4c;
+}
+
+.sgd-balance-amount.is-loss {
+  color: #d12929;
+}
+
+.sgd-balance-note {
+  font-size: 14px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* 入组过程紧凑横向流 */
+.sgd-process-band {
+  padding: 11px 18px 13px;
+  background: #fafbfd;
+  border-top: 1px solid #eef2f6;
+}
+
+.sgd-process-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 9px;
+}
+
+.sgd-sub-heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sgd-process-meta {
+  font-size: 14.5px;
+  color: #64748b;
+}
+
+.sgd-process-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 16px;
+}
+
+.sgd-step {
+  position: relative;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e6ebf2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sgd-step:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: #cbd5e1;
+  pointer-events: none;
+}
+
+.sgd-step.is-final {
+  background: #f5f9ff;
+  border-color: #bfdbfe;
+}
+
+.sgd-step-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.sgd-step-num {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.sgd-step.is-final .sgd-step-num {
+  color: #2563eb;
+}
+
+.sgd-step-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.sgd-step-val {
+  margin-left: auto;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.sgd-step.is-final .sgd-step-val {
+  color: #1d4ed8;
+}
+
+.sgd-step-detail {
+  margin: 0;
+  font-size: 14.5px;
+  color: #475467;
+  line-height: 1.45;
+}
+
+/* 3. 全宽三栏临床工作区 */
+.sgd-workspace-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 39fr) minmax(0, 35fr) minmax(0, 26fr);
+  gap: 12px;
+  overflow: hidden;
+}
+
+.sgd-pane {
+  min-width: 0;
+  min-height: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sgd-pane-knowledge {
+  background: #fcfdff;
+}
+
+.sgd-pane-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px 12px;
+  border-bottom: 1px solid #eef2f6;
+  background: #ffffff;
+}
+
+.sgd-pane-knowledge .sgd-pane-head {
+  background: #fcfdff;
+}
+
+.sgd-pane-head h3 {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.sgd-pane-title-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.sgd-pane-count {
+  font-size: 14.5px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.sgd-pane-note {
+  font-size: 14px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sgd-focus-indicator {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #2563eb;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.sgd-reset-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #2563eb;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sgd-reset-btn:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.sgd-pane-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sgd-pane-scroll-pad {
+  padding: 14px 16px 18px;
+}
+
+.sgd-pane-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sgd-pane-scroll::-webkit-scrollbar-thumb {
+  background: #d5dce6;
+  border-radius: 3px;
+}
+
+/* 栏 1 内各临床分节 */
+.sgd-section {
+  padding: 15px 16px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.sgd-section-last {
+  border-bottom: 0;
+}
+
+.sgd-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.sgd-section-head h4 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sgd-section-count {
+  font-size: 14.5px;
+  color: #64748b;
+}
+
+.sgd-severe-flag {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #d12929;
+}
+
+/* 分组基础参数 6 项网格（按内容长度分配列宽） */
+.sgd-factors-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.82fr) minmax(0, 0.98fr);
+  gap: 11px 14px;
+}
+
+.sgd-factor-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sgd-factor-item dt {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.sgd-factor-item dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.sgd-factor-item dd.is-severe {
+  color: #d12929;
+}
+
+.sgd-severe-note {
+  margin: 11px 0 0;
+  padding-top: 9px;
+  border-top: 1px dashed #e6ebf2;
+  font-size: 14.5px;
+  color: #475467;
+  line-height: 1.5;
+}
+
+.sgd-severe-note.is-severe {
+  color: #b42318;
+}
+
+/* 诊断与手术条目 */
+.sgd-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sgd-item-row {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  padding: 10px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.sgd-item-row:hover {
+  background: #f8fafc;
+}
+
+.sgd-item-row.is-active {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.sgd-item-row:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.sgd-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sgd-item-title-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.sgd-role-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.sgd-role-text.is-primary {
+  color: #2563eb;
+}
+
+.sgd-item-code {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.sgd-item-name {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sgd-impact-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.sgd-item-brief {
+  margin: 0;
+  font-size: 14.5px;
+  color: #475467;
+  line-height: 1.5;
+}
+
+.sgd-item-right {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.sgd-support-text {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.sgd-support-text.is-strong {
+  color: #0f8a4c;
+}
+
+.sgd-support-text.is-support {
+  color: #2563eb;
+}
+
+.sgd-support-text.is-warn {
+  color: #c26d0a;
+}
+
+.sgd-item-arrow {
+  font-size: 17px;
+  color: #94a3b8;
+  line-height: 1;
+}
+
+/* 诊断与手术关联分析 */
+.sgd-relation-verdict {
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sgd-relation-verdict.is-strong {
+  color: #0f8a4c;
+}
+
+.sgd-relation-verdict.is-support {
+  color: #2563eb;
+}
+
+.sgd-relation-verdict.is-warn {
+  color: #c26d0a;
+}
+
+.sgd-relation-block {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #fafbfd;
+  border: 1px solid #e6ebf2;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.sgd-relation-block:hover {
+  background: #f5f8fc;
+}
+
+.sgd-relation-block.is-active {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.sgd-relation-block:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.sgd-relation-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e9eef5;
+}
+
+.sgd-pair-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sgd-pair-role {
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+.sgd-pair-code {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2563eb;
+}
+
+.sgd-pair-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.sgd-pair-link {
+  font-size: 17px;
+  color: #94a3b8;
+  user-select: none;
+}
+
+.sgd-relation-summary {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: #334155;
+  line-height: 1.6;
+}
+
+.sgd-relation-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sgd-check-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.sgd-check-label {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.sgd-check-result {
+  font-weight: 600;
+  color: #2563eb;
+}
+
+.sgd-check-detail {
+  color: #475467;
+}
+
+/* 栏 2：病历证据文书类型 Tab */
+.sgd-doc-tabs-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+.sgd-doc-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 31px;
+  padding: 0 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #475467;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sgd-doc-tab:hover {
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.sgd-doc-tab.is-active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.sgd-doc-tab-num {
+  font-size: 13px;
+  opacity: 0.78;
+}
+
+/* 病历证据条目 */
+.sgd-record-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sgd-record-item {
+  padding: 13px 0;
+  border-top: 1px solid #f1f5f9;
+}
+
+.sgd-record-item:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.sgd-record-item:last-child {
+  padding-bottom: 0;
+}
+
+.sgd-record-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.sgd-record-title-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.sgd-record-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sgd-record-meta {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.sgd-expand-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #2563eb;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sgd-expand-btn:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.sgd-record-text {
+  margin: 0;
+  font-size: 16px;
+  color: #334155;
+  line-height: 1.65;
+}
+
+.sgd-record-full {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e6ebf2;
+}
+
+.sgd-record-full p {
+  margin: 0;
+  font-size: 16px;
+  color: #1e293b;
+  line-height: 1.7;
+}
+
+.sgd-mark {
+  background: #fef3c7;
+  color: #0f172a;
+  padding: 0 3px;
+  border-radius: 2px;
+}
+
+/* 栏 3：知识库证据条目 */
+.sgd-kb-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sgd-kb-item {
+  padding: 13px 0;
+  border-top: 1px solid #eef2f6;
+}
+
+.sgd-kb-item:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.sgd-kb-item:last-child {
+  padding-bottom: 0;
+}
+
+.sgd-kb-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 4px;
+  line-height: 1.45;
+}
+
+.sgd-kb-source {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 6px;
+  line-height: 1.45;
+}
+
+.sgd-kb-content {
+  margin: 0;
+  font-size: 16px;
+  color: #334155;
+  line-height: 1.65;
+}
+
+.sgd-ev-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 15px;
+  color: #64748b;
+}
+
+.sgd-ev-empty p {
+  margin: 0 0 8px;
+}
+
+/* 响应式适配：中等屏让顶部结算指标自然换行，避免挤压编码与结余 */
+@media (max-width: 1520px) {
+  .sgd-result-hero {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+
+  .sgd-settlement-metrics {
+    order: 3;
+    flex: 1 1 100%;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+  }
+
+  .sgd-metric-item {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .sgd-step-val {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .sgd-topbar-right .sgd-dot,
+  .sgd-topbar-cat {
+    display: none;
+  }
+}
+
+@media (max-width: 1320px) {
+  .sgd-shell {
+    overflow-y: auto;
+  }
+
+  .sgd-workspace-grid {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    overflow: visible;
+  }
+
+  .sgd-pane-knowledge {
+    grid-column: 1 / -1;
+  }
+
+  .sgd-pane,
+  .sgd-pane-scroll {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 960px) {
+  .sgd-topbar-right {
+    display: none;
+  }
+
+  .sgd-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sgd-step:not(:last-child)::after {
+    display: none;
+  }
+
+  .sgd-factors-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sgd-relation-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .sgd-pair-link {
+    display: none;
+  }
+}
+
+/* =========================================================
+   50/50 左右对半布局（顾明远单患者预览，严格锁定正文 16px 并等比例放大）
+   ========================================================= */
+.sgd-page.is-split {
+  font-size: 16px;
+}
+
+.sgd-page.is-split .sgd-topbar {
+  min-height: 58px;
+  padding: 10px 18px;
+}
+
+.sgd-page.is-split .sgd-back-btn {
+  height: 36px;
+  padding: 0 13px 0 10px;
+  font-size: 16px;
+}
+
+.sgd-page.is-split .sgd-patient-name {
+  font-size: 22px;
+}
+
+.sgd-page.is-split .sgd-patient-meta {
+  font-size: 16px;
+}
+
+.sgd-page.is-split .sgd-topbar-right {
+  font-size: 15px;
+}
+
+/* 左侧分组依据信息：正文统一 16px，各级等比例放大 */
+.sgd-page.is-split .sgd-pane-head {
+  padding: 14px 18px 13px;
+}
+
+.sgd-page.is-split .sgd-pane-head h3 {
+  font-size: 20px;
+}
+
+.sgd-page.is-split .sgd-pane-note,
+.sgd-page.is-split .sgd-section-count,
+.sgd-page.is-split .sgd-factor-item dt,
+.sgd-page.is-split .sgd-role-text,
+.sgd-page.is-split .sgd-impact-text,
+.sgd-page.is-split .sgd-pair-role,
+.sgd-page.is-split .sgd-record-meta,
+.sgd-page.is-split .sgd-kb-source {
+  font-size: 15px;
+}
+
+.sgd-page.is-split .sgd-section {
+  padding: 16px 18px;
+}
+
+.sgd-page.is-split .sgd-section-head h4 {
+  font-size: 18px;
+}
+
+.sgd-page.is-split .sgd-severe-flag,
+.sgd-page.is-split .sgd-relation-verdict {
+  font-size: 16px;
+}
+
+.sgd-page.is-split .sgd-factor-item dd,
+.sgd-page.is-split .sgd-severe-note,
+.sgd-page.is-split .sgd-item-brief,
+.sgd-page.is-split .sgd-support-text,
+.sgd-page.is-split .sgd-relation-summary,
+.sgd-page.is-split .sgd-check-row,
+.sgd-page.is-split .sgd-record-text,
+.sgd-page.is-split .sgd-record-full p,
+.sgd-page.is-split .sgd-kb-content,
+.sgd-page.is-split .sgd-expand-btn,
+.sgd-page.is-split .sgd-reset-btn,
+.sgd-page.is-split .sgd-focus-indicator,
+.sgd-page.is-split .sgd-kicker-strong,
+.sgd-page.is-split .sgd-ev-empty {
+  font-size: 16px;
+}
+
+.sgd-page.is-split .sgd-item-code,
+.sgd-page.is-split .sgd-pair-code {
+  font-size: 17px;
+}
+
+.sgd-page.is-split .sgd-item-name,
+.sgd-page.is-split .sgd-pair-name,
+.sgd-page.is-split .sgd-record-title,
+.sgd-page.is-split .sgd-kb-title,
+.sgd-page.is-split .sgd-sub-heading {
+  font-size: 18px;
+}
+
+.sgd-page.is-split .sgd-sub-heading {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sgd-page.is-split .sgd-item-arrow {
+  font-size: 18px;
+}
+
+.sgd-page.is-split .sgd-doc-tabs-bar {
+  padding: 11px 18px;
+  gap: 8px;
+}
+
+.sgd-page.is-split .sgd-doc-tab {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 16px;
+  gap: 5px;
+}
+
+.sgd-page.is-split .sgd-doc-tab-num {
+  font-size: 14px;
+}
+
+.sgd-page.is-split .sgd-pane-scroll-pad {
+  padding: 14px 18px 20px;
+}
+
+.sgd-page.is-split .sgd-metric-label,
+.sgd-page.is-split .sgd-metric-sub,
+.sgd-page.is-split .sgd-balance-label,
+.sgd-page.is-split .sgd-balance-state,
+.sgd-page.is-split .sgd-balance-note {
+  font-size: 15px;
+}
+
+.sgd-page.is-split .sgd-metric-val {
+  font-size: 19px;
+}
+
+.sgd-split-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  overflow: hidden;
+}
+
+.sgd-split-factors-grid {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.9fr) minmax(0, 0.85fr);
+  gap: 12px 16px;
+}
+
+.sgd-split-right {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* 右上：分组结果 + 入组过程 */
+.sgd-split-result {
+  flex: 0 0 auto;
+}
+
+.sgd-split-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px 13px;
+}
+
+.sgd-split-result-headline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.sgd-split-result .sgd-result-code {
+  font-size: 36px;
+}
+
+.sgd-split-result .sgd-result-name {
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.sgd-split-balance {
+  min-width: 248px;
+  padding: 10px 16px;
+}
+
+.sgd-split-balance .sgd-balance-amount {
+  font-size: 36px;
+}
+
+.sgd-split-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 11px 18px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.sgd-split-metrics .sgd-metric-item {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.sgd-split-process {
+  padding: 11px 18px 13px;
+  background: #fafbfd;
+  border-top: 1px solid #eef2f6;
+}
+
+.sgd-split-process-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.sgd-split-process-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sgd-split-process-meta {
+  font-size: 15px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sgd-split-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.sgd-split-step {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e6ebf2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sgd-split-step.is-final {
+  background: #f5f9ff;
+  border-color: #bfdbfe;
+}
+
+.sgd-split-step-label {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.sgd-split-step-label .sgd-step-num {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.sgd-split-step.is-final .sgd-step-num {
+  color: #2563eb;
+}
+
+.sgd-split-step-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sgd-split-step-val {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sgd-split-step.is-final .sgd-split-step-val {
+  color: #1d4ed8;
+}
+
+.sgd-split-step-detail {
+  margin: 4px 0 0;
+  padding-top: 5px;
+  border-top: 1px dashed #e6ebf2;
+  font-size: 16px;
+  color: #475467;
+  line-height: 1.5;
+}
+
+/* 右下：病历证据 + 知识库证据双 Tab */
+.sgd-split-evidence {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sgd-ev-tabs-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  border-bottom: 1px solid #eef2f6;
+  background: #ffffff;
+}
+
+.sgd-ev-tablist {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.sgd-ev-tab {
+  position: relative;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  height: 50px;
+  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #475467;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease;
+}
+
+.sgd-ev-tab:hover {
+  color: #0f172a;
+}
+
+.sgd-ev-tab:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.sgd-ev-tab.is-active {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.sgd-ev-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #2563eb;
+  border-radius: 2px 2px 0 0;
+}
+
+.sgd-ev-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sgd-ev-tab.is-active .sgd-ev-tab-count {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.sgd-ev-focus-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+@media (max-width: 1180px) {
+  .sgd-shell.is-split {
+    overflow-y: auto;
+  }
+
+  .sgd-split-grid {
+    flex: 0 0 auto;
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .sgd-split-right {
+    overflow: visible;
+  }
+
+  .sgd-shell.is-split .sgd-pane,
+  .sgd-shell.is-split .sgd-pane-scroll {
+    overflow: visible;
+  }
+}

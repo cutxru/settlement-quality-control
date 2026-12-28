@@ -1,0 +1,687 @@
+<div class="sgd-page" :class="{'is-split': splitLayout}" aria-label="智能分组详情">
+  <!-- 1. 患者基本信息顶栏（全宽） -->
+  <header class="sgd-topbar" aria-label="患者基本信息">
+    <div class="sgd-topbar-left">
+      <button type="button" class="sgd-back-btn" @click="$emit('back')">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5 5.5 8 10 12.5"/>
+        </svg>
+        <span>返回列表</span>
+      </button>
+      <span class="sgd-topbar-divider" aria-hidden="true"></span>
+      <h1 class="sgd-patient-name">{{detail.name}}</h1>
+      <div class="sgd-patient-meta">
+        <span class="sgd-mono">{{detail.admission}}</span>
+        <span class="sgd-dot" aria-hidden="true">·</span>
+        <span>{{detail.sex}}</span>
+        <span class="sgd-dot" aria-hidden="true">·</span>
+        <span>{{detail.factors.ageText}}</span>
+        <span class="sgd-dot" aria-hidden="true">·</span>
+        <span>{{detail.department}}</span>
+        <span class="sgd-dot" aria-hidden="true">·</span>
+        <span class="sgd-mono">{{detail.admissionDate}} 至 {{detail.dischargeDate}}</span>
+        <span class="sgd-dot" aria-hidden="true">·</span>
+        <span>住院 {{detail.factors.hospitalDaysText}}</span>
+      </div>
+    </div>
+    <div class="sgd-topbar-right">
+      <span class="sgd-topbar-std">{{detail.result.standard}}</span>
+      <span class="sgd-dot" aria-hidden="true">·</span>
+      <span class="sgd-topbar-cat">{{detail.result.shortCategory}}</span>
+    </div>
+  </header>
+
+  <div class="sgd-shell" :class="{'is-split': splitLayout}">
+    <!-- 50/50 左右对半布局（仅单患者预览） -->
+    <div v-if="splitLayout" class="sgd-split-grid">
+      <!-- 左半区（50%）：分组依据信息 -->
+      <section class="sgd-pane sgd-pane-clinical sgd-split-left" aria-label="分组依据信息">
+        <div class="sgd-pane-head">
+          <h3>分组依据信息</h3>
+          <span class="sgd-pane-note">点击诊断、手术或关联分析联动右侧证据</span>
+        </div>
+        <div class="sgd-pane-scroll">
+          <!-- 1. 分组基础参数 -->
+          <div class="sgd-section">
+            <div class="sgd-section-head">
+              <h4>基础参数</h4>
+              <span v-if="detail.factors.isSevere" class="sgd-severe-flag">重症病例</span>
+            </div>
+            <dl class="sgd-factors-grid sgd-split-factors-grid">
+              <div class="sgd-factor-item">
+                <dt>医疗付费方式</dt>
+                <dd>{{detail.factors.paymentMethod}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>机构级别</dt>
+                <dd>{{detail.factors.institutionLevel}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>年龄</dt>
+                <dd class="sgd-mono">{{detail.factors.ageText}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>体重</dt>
+                <dd class="sgd-mono">{{detail.factors.weight}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>住院天数</dt>
+                <dd class="sgd-mono">{{detail.factors.hospitalDaysText}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>是否重症</dt>
+                <dd :class="{'is-severe': detail.factors.isSevere}">{{detail.factors.severeText}}</dd>
+              </div>
+            </dl>
+            <p v-if="detail.factors.severeDetail" class="sgd-severe-note" :class="{'is-severe': detail.factors.isSevere}">
+              {{detail.factors.severeDetail}}
+            </p>
+          </div>
+
+          <!-- 2. 诊断列表 -->
+          <div class="sgd-section">
+            <div class="sgd-section-head">
+              <h4>诊断列表</h4>
+              <span class="sgd-section-count">共 {{detail.diagnoses.length}} 项</span>
+            </div>
+            <div class="sgd-item-list" role="list">
+              <button
+                v-for="item in detail.diagnoses"
+                :key="item.key"
+                type="button"
+                class="sgd-item-row"
+                :class="{'is-active': focusKey === item.key}"
+                @click="toggleFocus(item.key)"
+              >
+                <div class="sgd-item-main">
+                  <div class="sgd-item-title-line">
+                    <span class="sgd-role-text" :class="{'is-primary': item.isPrimary}">{{item.roleLabel}}</span>
+                    <span class="sgd-item-code sgd-mono">{{item.code}}</span>
+                    <span class="sgd-item-name">{{item.name}}</span>
+                    <span v-if="item.impactTag" class="sgd-impact-text">{{item.impactTag}}</span>
+                  </div>
+                  <p class="sgd-item-brief">{{item.brief}}</p>
+                </div>
+                <div class="sgd-item-right">
+                  <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                  <span class="sgd-item-arrow" aria-hidden="true">›</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. 手术列表 -->
+          <div class="sgd-section">
+            <div class="sgd-section-head">
+              <h4>手术列表</h4>
+              <span class="sgd-section-count">共 {{detail.procedures.length}} 项</span>
+            </div>
+            <div class="sgd-item-list" role="list">
+              <button
+                v-for="item in detail.procedures"
+                :key="item.key"
+                type="button"
+                class="sgd-item-row"
+                :class="{'is-active': focusKey === item.key}"
+                @click="toggleFocus(item.key)"
+              >
+                <div class="sgd-item-main">
+                  <div class="sgd-item-title-line">
+                    <span class="sgd-role-text" :class="{'is-primary': item.isPrimary}">{{item.roleLabel}}</span>
+                    <span class="sgd-item-code sgd-mono">{{item.code}}</span>
+                    <span class="sgd-item-name">{{item.name}}</span>
+                    <span v-if="item.impactTag" class="sgd-impact-text">{{item.impactTag}}</span>
+                  </div>
+                  <p class="sgd-item-brief">{{item.brief}}</p>
+                </div>
+                <div class="sgd-item-right">
+                  <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                  <span class="sgd-item-arrow" aria-hidden="true">›</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. 诊断与手术关联分析 -->
+          <div class="sgd-section sgd-section-last">
+            <div class="sgd-section-head">
+              <h4>诊断与手术关联分析</h4>
+              <span class="sgd-relation-verdict" :class="'is-' + detail.relation.tone">{{detail.relation.verdict}}</span>
+            </div>
+            <div
+              role="button"
+              tabindex="0"
+              class="sgd-relation-block"
+              :class="{'is-active': focusKey === detail.relation.key}"
+              @click="toggleFocus(detail.relation.key)"
+              @keydown.enter.prevent="toggleFocus(detail.relation.key)"
+            >
+              <div class="sgd-relation-pair">
+                <div class="sgd-pair-item">
+                  <span class="sgd-pair-role">主要诊断</span>
+                  <span class="sgd-mono sgd-pair-code">{{detail.relation.primaryDxCode}}</span>
+                  <strong class="sgd-pair-name">{{detail.relation.primaryDxName}}</strong>
+                </div>
+                <span class="sgd-pair-link" aria-hidden="true">⇄</span>
+                <div class="sgd-pair-item">
+                  <span class="sgd-pair-role">主要手术</span>
+                  <span class="sgd-mono sgd-pair-code">{{detail.relation.primaryProcCode}}</span>
+                  <strong class="sgd-pair-name">{{detail.relation.primaryProcName}}</strong>
+                </div>
+              </div>
+              <p class="sgd-relation-summary">{{detail.relation.summary}}</p>
+              <ul class="sgd-relation-checks">
+                <li v-for="chk in detail.relation.checks" :key="chk.label" class="sgd-check-row">
+                  <span class="sgd-check-label">{{chk.label}}</span>
+                  <span class="sgd-check-result">{{chk.result}}</span>
+                  <span class="sgd-check-detail">{{chk.detail}}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右半区（50%）：上部分组结果 + 下部病历证据/知识库证据双 Tab -->
+      <div class="sgd-split-right">
+        <!-- 右上：分组结果（编码、名称、结余、结算指标 + 紧凑入组过程） -->
+        <section class="sgd-pane sgd-split-result" aria-label="分组结果">
+          <div class="sgd-split-result-head">
+            <div class="sgd-result-identity">
+              <span class="sgd-kicker-strong">分组结果</span>
+              <div class="sgd-split-result-headline">
+                <strong class="sgd-result-code sgd-mono">{{detail.result.code}}</strong>
+                <h2 class="sgd-result-name">{{detail.result.name}}</h2>
+              </div>
+            </div>
+            <div
+              class="sgd-balance-highlight sgd-split-balance"
+              :class="settlement.isGain ? 'is-gain' : 'is-loss'"
+              aria-label="预计结余"
+            >
+              <div class="sgd-balance-top">
+                <span class="sgd-balance-label">预计结余</span>
+                <span class="sgd-balance-state" :class="settlement.isGain ? 'is-gain' : 'is-loss'">{{settlement.balanceStateText}}</span>
+              </div>
+              <div class="sgd-balance-amount sgd-mono" :class="settlement.isGain ? 'is-gain' : 'is-loss'">
+                {{settlement.balanceSign}} ¥ {{settlement.formattedAbsBalance}}
+              </div>
+              <div class="sgd-balance-note">{{detail.result.baseRateText}}</div>
+            </div>
+          </div>
+
+          <div class="sgd-split-metrics" aria-label="结算指标">
+            <div class="sgd-metric-item">
+              <span class="sgd-metric-label">支付标准</span>
+              <b class="sgd-metric-val sgd-mono">¥ {{settlement.formattedStandardPay}}</b>
+            </div>
+            <div class="sgd-metric-item">
+              <span class="sgd-metric-label">实际费用</span>
+              <b class="sgd-metric-val sgd-mono">¥ {{settlement.formattedActualCost}}</b>
+            </div>
+            <div class="sgd-metric-item">
+              <span class="sgd-metric-label">{{detail.result.weightLabel}}</span>
+              <b class="sgd-metric-val sgd-mono">{{detail.result.weightValue}}</b>
+            </div>
+            <div class="sgd-metric-item">
+              <span class="sgd-metric-label">费用倍率</span>
+              <b class="sgd-metric-val sgd-mono">{{settlement.ratio.toFixed(2)}} <span class="sgd-metric-sub">{{settlement.ratioLabel}}</span></b>
+            </div>
+          </div>
+
+          <div class="sgd-split-process" aria-label="入组过程">
+            <div class="sgd-split-process-head">
+              <div class="sgd-split-process-title-wrap">
+                <h3 class="sgd-sub-heading">入组过程</h3>
+                <span class="sgd-split-process-meta">{{detail.result.mdc}} · {{detail.result.adrg}}</span>
+              </div>
+              <button
+                type="button"
+                class="sgd-expand-btn"
+                :aria-expanded="String(processDetailExpanded)"
+                @click="processDetailExpanded = !processDetailExpanded"
+              >{{processDetailExpanded ? '收起说明' : '展开说明'}}</button>
+            </div>
+            <ol class="sgd-split-steps">
+              <li
+                v-for="(step, idx) in detail.processSteps"
+                :key="step.step"
+                class="sgd-split-step"
+                :class="{'is-final': idx === detail.processSteps.length - 1}"
+              >
+                <div class="sgd-split-step-label">
+                  <span class="sgd-step-num sgd-mono">{{step.step}}</span>
+                  <span class="sgd-split-step-title">{{step.title}}</span>
+                </div>
+                <strong class="sgd-split-step-val sgd-mono">{{step.value}}</strong>
+                <p v-if="processDetailExpanded" class="sgd-split-step-detail">{{step.detail}}</p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- 右下：病历证据 + 知识库证据（双 Tab 切换） -->
+        <section class="sgd-pane sgd-split-evidence" aria-label="循证依据">
+          <div class="sgd-ev-tabs-head">
+            <div class="sgd-ev-tablist" role="tablist" aria-label="证据类型">
+              <button
+                type="button"
+                role="tab"
+                class="sgd-ev-tab"
+                :class="{'is-active': evidenceTab === 'medical'}"
+                :aria-selected="String(evidenceTab === 'medical')"
+                @click="evidenceTab = 'medical'"
+              >
+                <span>病历证据</span>
+                <span class="sgd-ev-tab-count sgd-mono">{{evidence.medicalForFocusCount}}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="sgd-ev-tab"
+                :class="{'is-active': evidenceTab === 'knowledge'}"
+                :aria-selected="String(evidenceTab === 'knowledge')"
+                @click="evidenceTab = 'knowledge'"
+              >
+                <span>知识库证据</span>
+                <span class="sgd-ev-tab-count sgd-mono">{{evidence.knowledgeItems.length}}</span>
+              </button>
+            </div>
+            <div v-if="focusKey !== 'all'" class="sgd-ev-focus-bar">
+              <span class="sgd-focus-indicator">{{evidence.focusLabel}}</span>
+              <button type="button" class="sgd-reset-btn" @click="resetFocus">显示全部</button>
+            </div>
+          </div>
+
+          <!-- Tab 1：病历证据 -->
+          <template v-if="evidenceTab === 'medical'">
+            <div class="sgd-doc-tabs-bar" role="tablist" aria-label="文书类型筛选">
+              <button
+                v-for="tab in evidence.docTabs"
+                :key="tab.key"
+                type="button"
+                role="tab"
+                class="sgd-doc-tab"
+                :class="{'is-active': evidence.effectiveDocType === tab.key}"
+                :aria-selected="String(evidence.effectiveDocType === tab.key)"
+                @click="docType = tab.key"
+              >
+                <span>{{tab.label}}</span>
+                <span class="sgd-doc-tab-num sgd-mono">{{tab.count}}</span>
+              </button>
+            </div>
+
+            <div class="sgd-pane-scroll sgd-pane-scroll-pad">
+              <div v-if="evidence.medicalRecords.length" class="sgd-record-list">
+                <article
+                  v-for="rec in evidence.medicalRecords"
+                  :key="rec.id"
+                  class="sgd-record-item"
+                >
+                  <div class="sgd-record-top">
+                    <div class="sgd-record-title-line">
+                      <strong class="sgd-record-title">{{rec.sectionTitle}}</strong>
+                      <span class="sgd-record-meta">{{rec.docType}} · <span class="sgd-mono">{{rec.time}}</span></span>
+                    </div>
+                    <button
+                      type="button"
+                      class="sgd-expand-btn"
+                      :aria-expanded="String(isExpanded(rec.id))"
+                      @click="toggleExpand(rec.id)"
+                    >{{isExpanded(rec.id) ? '收起原文' : '展开原文'}}</button>
+                  </div>
+                  <p v-if="!isExpanded(rec.id)" class="sgd-record-text" v-html="highlightText(rec.summary, rec.highlight)"></p>
+                  <div v-else class="sgd-record-full">
+                    <p v-html="highlightText(rec.fullText, rec.highlight)"></p>
+                  </div>
+                </article>
+              </div>
+              <div v-else class="sgd-ev-empty">
+                <p>当前筛选条件下暂无对应病历证据</p>
+                <button type="button" class="sgd-reset-btn" @click="resetFocus">查看全部证据</button>
+              </div>
+            </div>
+          </template>
+
+          <!-- Tab 2：知识库证据 -->
+          <template v-else>
+            <div class="sgd-pane-scroll sgd-pane-scroll-pad">
+              <div v-if="evidence.knowledgeItems.length" class="sgd-kb-list">
+                <article
+                  v-for="kb in evidence.knowledgeItems"
+                  :key="kb.id"
+                  class="sgd-kb-item"
+                >
+                  <strong class="sgd-kb-title">{{kb.title}}</strong>
+                  <div class="sgd-kb-source">{{kb.source}} · {{kb.chapter}}</div>
+                  <p class="sgd-kb-content">{{kb.content}}</p>
+                </article>
+              </div>
+              <div v-else class="sgd-ev-empty">
+                <p>当前条目暂无直接关联的知识库规范</p>
+                <button v-if="focusKey !== 'all'" type="button" class="sgd-reset-btn" @click="resetFocus">显示全部规范</button>
+              </div>
+            </div>
+          </template>
+        </section>
+      </div>
+    </div>
+
+    <!-- 原全宽三栏布局（其余患者保持不变） -->
+    <template v-else>
+    <!-- 2. 顶部全宽核心区：分组结果（编码、名称、结余） + 入组过程 -->
+    <section class="sgd-overview-surface" aria-label="分组结果与入组过程">
+      <div class="sgd-result-hero">
+        <div class="sgd-result-identity">
+          <span class="sgd-kicker-strong">分组结果</span>
+          <div class="sgd-result-headline">
+            <strong class="sgd-result-code sgd-mono">{{detail.result.code}}</strong>
+            <h2 class="sgd-result-name">{{detail.result.name}}</h2>
+          </div>
+        </div>
+
+        <div class="sgd-settlement-metrics" aria-label="结算指标">
+          <div class="sgd-metric-item">
+            <span class="sgd-metric-label">支付标准</span>
+            <b class="sgd-metric-val sgd-mono">¥ {{settlement.formattedStandardPay}}</b>
+          </div>
+          <div class="sgd-metric-item">
+            <span class="sgd-metric-label">实际费用</span>
+            <b class="sgd-metric-val sgd-mono">¥ {{settlement.formattedActualCost}}</b>
+          </div>
+          <div class="sgd-metric-item">
+            <span class="sgd-metric-label">{{detail.result.weightLabel}}</span>
+            <b class="sgd-metric-val sgd-mono">{{detail.result.weightValue}}</b>
+          </div>
+          <div class="sgd-metric-item">
+            <span class="sgd-metric-label">费用倍率</span>
+            <b class="sgd-metric-val sgd-mono">{{settlement.ratio.toFixed(2)}} <span class="sgd-metric-sub">{{settlement.ratioLabel}}</span></b>
+          </div>
+        </div>
+
+        <div
+          class="sgd-balance-highlight"
+          :class="settlement.isGain ? 'is-gain' : 'is-loss'"
+          aria-label="预计结余"
+        >
+          <div class="sgd-balance-top">
+            <span class="sgd-balance-label">预计结余</span>
+            <span class="sgd-balance-state" :class="settlement.isGain ? 'is-gain' : 'is-loss'">{{settlement.balanceStateText}}</span>
+          </div>
+          <div class="sgd-balance-amount sgd-mono" :class="settlement.isGain ? 'is-gain' : 'is-loss'">
+            {{settlement.balanceSign}} ¥ {{settlement.formattedAbsBalance}}
+          </div>
+          <div class="sgd-balance-note">{{detail.result.baseRateText}}</div>
+        </div>
+      </div>
+
+      <!-- 入组过程（全宽横向流程带） -->
+      <div class="sgd-process-band" aria-label="入组过程">
+        <div class="sgd-process-head">
+          <h3 class="sgd-sub-heading">入组过程</h3>
+          <span class="sgd-process-meta">{{detail.result.mdc}} · {{detail.result.adrg}}</span>
+        </div>
+        <ol class="sgd-process-steps">
+          <li
+            v-for="(step, idx) in detail.processSteps"
+            :key="step.step"
+            class="sgd-step"
+            :class="{'is-final': idx === detail.processSteps.length - 1}"
+          >
+            <div class="sgd-step-top">
+              <span class="sgd-step-num sgd-mono">{{step.step}}</span>
+              <span class="sgd-step-title">{{step.title}}</span>
+              <strong class="sgd-step-val sgd-mono">{{step.value}}</strong>
+            </div>
+            <p class="sgd-step-detail">{{step.detail}}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. 全宽三栏临床工作区：分组临床要素 | 病历证据（含文书Tab） | 知识库证据 -->
+    <div class="sgd-workspace-grid">
+      <!-- 栏 1：分组需要用到的全部信息（基础参数 + 诊断列表 + 手术列表 + 关联分析） -->
+      <section class="sgd-pane sgd-pane-clinical" aria-label="分组依据信息">
+        <div class="sgd-pane-head">
+          <h3>分组依据信息</h3>
+          <span class="sgd-pane-note">点击诊断、手术或关联分析联动右侧证据</span>
+        </div>
+        <div class="sgd-pane-scroll">
+          <!-- 1. 分组基础参数 -->
+          <div class="sgd-section">
+            <div class="sgd-section-head">
+              <h4>基础参数</h4>
+              <span v-if="detail.factors.isSevere" class="sgd-severe-flag">重症病例</span>
+            </div>
+            <dl class="sgd-factors-grid">
+              <div class="sgd-factor-item">
+                <dt>医疗付费方式</dt>
+                <dd>{{detail.factors.paymentMethod}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>机构级别</dt>
+                <dd>{{detail.factors.institutionLevel}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>年龄</dt>
+                <dd class="sgd-mono">{{detail.factors.ageText}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>体重</dt>
+                <dd class="sgd-mono">{{detail.factors.weight}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>住院天数</dt>
+                <dd class="sgd-mono">{{detail.factors.hospitalDaysText}}</dd>
+              </div>
+              <div class="sgd-factor-item">
+                <dt>是否重症</dt>
+                <dd :class="{'is-severe': detail.factors.isSevere}">{{detail.factors.severeText}}</dd>
+              </div>
+            </dl>
+            <p v-if="detail.factors.severeDetail" class="sgd-severe-note" :class="{'is-severe': detail.factors.isSevere}">
+              {{detail.factors.severeDetail}}
+            </p>
+          </div>
+
+          <!-- 2. 诊断列表 -->
+          <div class="sgd-section">
+            <div class="sgd-section-head">
+              <h4>诊断列表</h4>
+              <span class="sgd-section-count">共 {{detail.diagnoses.length}} 项</span>
+            </div>
+            <div class="sgd-item-list" role="list">
+              <button
+                v-for="item in detail.diagnoses"
+                :key="item.key"
+                type="button"
+                class="sgd-item-row"
+                :class="{'is-active': focusKey === item.key}"
+                @click="toggleFocus(item.key)"
+              >
+                <div class="sgd-item-main">
+                  <div class="sgd-item-title-line">
+                    <span class="sgd-role-text" :class="{'is-primary': item.isPrimary}">{{item.roleLabel}}</span>
+                    <span class="sgd-item-code sgd-mono">{{item.code}}</span>
+                    <span class="sgd-item-name">{{item.name}}</span>
+                    <span v-if="item.impactTag" class="sgd-impact-text">{{item.impactTag}}</span>
+                  </div>
+                  <p class="sgd-item-brief">{{item.brief}}</p>
+                </div>
+                <div class="sgd-item-right">
+                  <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                  <span class="sgd-item-arrow" aria-hidden="true">›</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. 手术列表 -->
+          <div class="sgd-section">
+            <div class="sgd-section-head">
+              <h4>手术列表</h4>
+              <span class="sgd-section-count">共 {{detail.procedures.length}} 项</span>
+            </div>
+            <div class="sgd-item-list" role="list">
+              <button
+                v-for="item in detail.procedures"
+                :key="item.key"
+                type="button"
+                class="sgd-item-row"
+                :class="{'is-active': focusKey === item.key}"
+                @click="toggleFocus(item.key)"
+              >
+                <div class="sgd-item-main">
+                  <div class="sgd-item-title-line">
+                    <span class="sgd-role-text" :class="{'is-primary': item.isPrimary}">{{item.roleLabel}}</span>
+                    <span class="sgd-item-code sgd-mono">{{item.code}}</span>
+                    <span class="sgd-item-name">{{item.name}}</span>
+                    <span v-if="item.impactTag" class="sgd-impact-text">{{item.impactTag}}</span>
+                  </div>
+                  <p class="sgd-item-brief">{{item.brief}}</p>
+                </div>
+                <div class="sgd-item-right">
+                  <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                  <span class="sgd-item-arrow" aria-hidden="true">›</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. 诊断与手术关联分析 -->
+          <div class="sgd-section sgd-section-last">
+            <div class="sgd-section-head">
+              <h4>诊断与手术关联分析</h4>
+              <span class="sgd-relation-verdict" :class="'is-' + detail.relation.tone">{{detail.relation.verdict}}</span>
+            </div>
+            <div
+              role="button"
+              tabindex="0"
+              class="sgd-relation-block"
+              :class="{'is-active': focusKey === detail.relation.key}"
+              @click="toggleFocus(detail.relation.key)"
+              @keydown.enter.prevent="toggleFocus(detail.relation.key)"
+            >
+              <div class="sgd-relation-pair">
+                <div class="sgd-pair-item">
+                  <span class="sgd-pair-role">主要诊断</span>
+                  <span class="sgd-mono sgd-pair-code">{{detail.relation.primaryDxCode}}</span>
+                  <strong class="sgd-pair-name">{{detail.relation.primaryDxName}}</strong>
+                </div>
+                <span class="sgd-pair-link" aria-hidden="true">⇄</span>
+                <div class="sgd-pair-item">
+                  <span class="sgd-pair-role">主要手术</span>
+                  <span class="sgd-mono sgd-pair-code">{{detail.relation.primaryProcCode}}</span>
+                  <strong class="sgd-pair-name">{{detail.relation.primaryProcName}}</strong>
+                </div>
+              </div>
+              <p class="sgd-relation-summary">{{detail.relation.summary}}</p>
+              <ul class="sgd-relation-checks">
+                <li v-for="chk in detail.relation.checks" :key="chk.label" class="sgd-check-row">
+                  <span class="sgd-check-label">{{chk.label}}</span>
+                  <span class="sgd-check-result">{{chk.result}}</span>
+                  <span class="sgd-check-detail">{{chk.detail}}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 栏 2：病历证据（支持文书类型 Tab 与原位展开原文） -->
+      <section class="sgd-pane sgd-pane-medical" aria-label="病历证据">
+        <div class="sgd-pane-head">
+          <div class="sgd-pane-title-group">
+            <h3>病历证据</h3>
+            <span class="sgd-pane-count">共 {{evidence.medicalForFocusCount}} 条</span>
+            <span v-if="focusKey !== 'all'" class="sgd-focus-indicator">{{evidence.focusLabel}}</span>
+          </div>
+          <button
+            v-if="focusKey !== 'all'"
+            type="button"
+            class="sgd-reset-btn"
+            @click="resetFocus"
+          >显示全部</button>
+        </div>
+
+        <div class="sgd-doc-tabs-bar" role="tablist" aria-label="文书类型筛选">
+          <button
+            v-for="tab in evidence.docTabs"
+            :key="tab.key"
+            type="button"
+            role="tab"
+            class="sgd-doc-tab"
+            :class="{'is-active': evidence.effectiveDocType === tab.key}"
+            :aria-selected="String(evidence.effectiveDocType === tab.key)"
+            @click="docType = tab.key"
+          >
+            <span>{{tab.label}}</span>
+            <span class="sgd-doc-tab-num sgd-mono">{{tab.count}}</span>
+          </button>
+        </div>
+
+        <div class="sgd-pane-scroll sgd-pane-scroll-pad">
+          <div v-if="evidence.medicalRecords.length" class="sgd-record-list">
+            <article
+              v-for="rec in evidence.medicalRecords"
+              :key="rec.id"
+              class="sgd-record-item"
+            >
+              <div class="sgd-record-top">
+                <div class="sgd-record-title-line">
+                  <strong class="sgd-record-title">{{rec.sectionTitle}}</strong>
+                  <span class="sgd-record-meta">{{rec.docType}} · <span class="sgd-mono">{{rec.time}}</span></span>
+                </div>
+                <button
+                  type="button"
+                  class="sgd-expand-btn"
+                  :aria-expanded="String(isExpanded(rec.id))"
+                  @click="toggleExpand(rec.id)"
+                >{{isExpanded(rec.id) ? '收起原文' : '展开原文'}}</button>
+              </div>
+              <p v-if="!isExpanded(rec.id)" class="sgd-record-text" v-html="highlightText(rec.summary, rec.highlight)"></p>
+              <div v-else class="sgd-record-full">
+                <p v-html="highlightText(rec.fullText, rec.highlight)"></p>
+              </div>
+            </article>
+          </div>
+          <div v-else class="sgd-ev-empty">
+            <p>当前筛选条件下暂无对应病历证据</p>
+            <button type="button" class="sgd-reset-btn" @click="resetFocus">查看全部证据</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 栏 3：知识库证据（同屏直接展示，实时联动焦点） -->
+      <aside class="sgd-pane sgd-pane-knowledge" aria-label="知识库证据">
+        <div class="sgd-pane-head">
+          <div class="sgd-pane-title-group">
+            <h3>知识库证据</h3>
+            <span class="sgd-pane-count">共 {{evidence.knowledgeItems.length}} 条</span>
+          </div>
+          <span v-if="focusKey !== 'all'" class="sgd-pane-note">已按选中条目筛选</span>
+        </div>
+
+        <div class="sgd-pane-scroll sgd-pane-scroll-pad">
+          <div v-if="evidence.knowledgeItems.length" class="sgd-kb-list">
+            <article
+              v-for="kb in evidence.knowledgeItems"
+              :key="kb.id"
+              class="sgd-kb-item"
+            >
+              <strong class="sgd-kb-title">{{kb.title}}</strong>
+              <div class="sgd-kb-source">{{kb.source}} · {{kb.chapter}}</div>
+              <p class="sgd-kb-content">{{kb.content}}</p>
+            </article>
+          </div>
+          <div v-else class="sgd-ev-empty">
+            <p>当前条目暂无直接关联的知识库规范</p>
+            <button v-if="focusKey !== 'all'" type="button" class="sgd-reset-btn" @click="resetFocus">显示全部规范</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    </template>
+  </div>
+</div>

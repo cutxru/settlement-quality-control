@@ -1,10 +1,7 @@
 export const PATIENT_FILTER_CHIPS = [
-  { key: 'all', label: '全部' },
-  { key: 'DRG', label: 'DRG' },
-  { key: 'DIP', label: 'DIP' },
-  { key: '待审核', label: '待审核' },
-  { key: '有风险', label: '有风险' },
-  { key: 'loss', label: '亏损' },
+  { key: '已完成', label: '已完成' },
+  { key: '进行中', label: '进行中' },
+  { key: '分组失败', label: '分组失败' },
 ];
 
 export const COST_COLORS = {
@@ -67,12 +64,30 @@ export function getPatientHeadlineBalance(patient) {
   return Number((recommended.payStandard - patient.totalCost).toFixed(2));
 }
 
-export function filterPatients(patients, keyword = '', filterKey = 'all') {
+export function getGroupingStatusCounts(patients, keyword = '') {
+  const q = String(keyword || '').trim().toLowerCase();
+  const base = (patients || []).filter(p => {
+    if (!q) return true;
+    const hay = `${p.name} ${p.admissionNo} ${p.department}`.toLowerCase();
+    return hay.includes(q);
+  });
+  const counts = { 已完成: 0, 进行中: 0, 分组失败: 0 };
+  for (const p of base) {
+    const key = p.groupingStatus || '已完成';
+    if (key in counts) counts[key]++;
+  }
+  return counts;
+}
+
+export function filterPatients(patients, keyword = '', filterKey = '已完成') {
   const q = String(keyword || '').trim().toLowerCase();
   return (patients || []).filter(p => {
     if (q) {
       const hay = `${p.name} ${p.admissionNo} ${p.department}`.toLowerCase();
       if (!hay.includes(q)) return false;
+    }
+    if (filterKey === '已完成' || filterKey === '进行中' || filterKey === '分组失败') {
+      return (p.groupingStatus || '已完成') === filterKey;
     }
     if (filterKey === 'DRG' || filterKey === 'DIP') {
       return p.payMode === filterKey;
@@ -97,6 +112,182 @@ export function filterEvidence(patient, tab = 'medical', codeFilter = '') {
   return source.filter(item =>
     Array.isArray(item.codes) && item.codes.some(c => c === code || c.startsWith(code) || code.startsWith(c)),
   );
+}
+
+const EVIDENCE_CATEGORY_ORDER = ['入院记录', '病程记录', '手术记录', '检查报告', '检验报告', '产程记录'];
+
+export function getEvidenceCategory(ev) {
+  const section = String(ev?.section || '').trim();
+  if (!section) return '病历文书';
+  if (section === '既往史') return '入院记录';
+  const prefix = section.split('·')[0].trim();
+  if (prefix === '手术及操作记录') return '手术记录';
+  return prefix || '病历文书';
+}
+
+export function getEvidenceSubTitle(ev) {
+  const section = String(ev?.section || '').trim();
+  if (!section) return '病历摘录';
+  const parts = section.split('·').map(s => s.trim()).filter(Boolean);
+  return parts.length > 1 ? parts.slice(1).join(' · ') : parts[0];
+}
+
+export function getEvidenceText(ev) {
+  if (!ev) return '';
+  if (Array.isArray(ev.segments) && ev.segments.length) {
+    return ev.segments.map(seg => seg.text || '').join('');
+  }
+  return String(ev.fullRecordText || '');
+}
+
+export function groupEvidenceByCategory(items, categoryFilter = 'all') {
+  const map = new Map();
+  for (const item of items || []) {
+    const type = getEvidenceCategory(item);
+    if (!map.has(type)) map.set(type, []);
+    map.get(type).push(item);
+  }
+  const orderedTypes = [];
+  for (const name of EVIDENCE_CATEGORY_ORDER) {
+    if (map.has(name)) orderedTypes.push(name);
+  }
+  for (const name of map.keys()) {
+    if (!orderedTypes.includes(name)) orderedTypes.push(name);
+  }
+  const allGroups = orderedTypes.map(type => ({ type, items: map.get(type) }));
+  if (categoryFilter && categoryFilter !== 'all') {
+    return allGroups.filter(g => g.type === categoryFilter);
+  }
+  return allGroups;
+}
+
+export function getEvidenceSummary(patient, activeScheme, medicalItems = [], codeFilter = '') {
+  if (!patient) return '';
+  const code = String(codeFilter || '').trim();
+  if (code) {
+    const rows = [
+      ...(activeScheme?.diagnoses || []),
+      ...(activeScheme?.procedures || []),
+    ];
+    const matched = rows.find(r => (r.filterCode || r.code) === code || r.code === code);
+    const firstEvText = getEvidenceText(medicalItems[0]);
+    if (firstEvText && matched) {
+      return `${matched.name}（${matched.code}）${matched.effect ? '，' + matched.effect : ''}。${firstEvText}`;
+    }
+    if (firstEvText) return firstEvText;
+    if (matched) return `${matched.name}（${matched.code}）：${matched.effect || '当前暂无直接命中病历摘要'}`;
+    return '';
+  }
+  if (activeScheme) {
+    const alertText = activeScheme.qcAlerts?.[0]?.text;
+    if (alertText) return `${activeScheme.code} ${activeScheme.title}。${alertText}。`;
+    return `${activeScheme.code} ${activeScheme.title}（${activeScheme.groupStatus}）。`;
+  }
+  return '';
+}
+
+export function getGroupingAnalysisSteps(patient, scheme) {
+  if (!patient || !scheme) return [];
+  const isDip = patient.payMode === 'DIP';
+  const mainDiag = (scheme.diagnoses || []).find(d => d.role === '主要诊断') || scheme.diagnoses?.[0];
+  const mainProc = (scheme.procedures || [])[0];
+  const hasError = (scheme.qcAlerts || []).some(a => a.type === 'error');
+  const hasWarn = (scheme.qcAlerts || []).some(a => a.type === 'warning');
+  const qcStatus = hasError ? 'error' : (hasWarn ? 'warn' : 'pass');
+  const qcSummary = (scheme.qcAlerts || []).map(a => a.text).join('；') || '病案编码与病历依据一致，质控通过。';
+
+  return [
+    {
+      key: 'mdc',
+      title: isDip ? '病种目录判定' : 'MDC 判定',
+      code: scheme.mdc,
+      status: 'pass',
+      detail: mainDiag
+        ? `依据主要诊断 ${mainDiag.code}（${mainDiag.name}），归入 ${scheme.mdc}。`
+        : `归入 ${scheme.mdc}。`,
+    },
+    {
+      key: 'adrg',
+      title: isDip ? '手术与治疗组判定' : 'ADRG 核心组判定',
+      code: scheme.adrg,
+      status: 'pass',
+      detail: mainProc
+        ? `结合主要操作 ${mainProc.code}（${mainProc.name}），匹配 ${scheme.adrg}。`
+        : `按内科非手术路径匹配 ${scheme.adrg}。`,
+    },
+    {
+      key: 'final',
+      title: '并发症及质控核验',
+      code: `${scheme.code} · ${scheme.groupStatus}`,
+      status: qcStatus,
+      detail: qcSummary,
+    },
+  ];
+}
+
+export function getClinicalItemSupport(patient, item) {
+  if (!item) return { label: '查看证据', tone: 'neutral' };
+  if (item.cc === '异常') return { label: '编码偏差', tone: 'warn' };
+  if (item.cc === '待补录') return { label: '部分支持', tone: 'warn' };
+  const target = item.filterCode || item.code;
+  const medCount = filterEvidence(patient, 'medical', target).length;
+  const kbCount = filterEvidence(patient, 'knowledge', target).length;
+  if (medCount >= 1 && (kbCount >= 1 || item.role === '主要诊断' || item.role === '主要手术' || item.cc === 'MCC')) {
+    return { label: '强支持', tone: 'strong' };
+  }
+  if (medCount >= 1) return { label: '支持', tone: 'support' };
+  return { label: '部分支持', tone: 'warn' };
+}
+
+export function getRelationAnalysis(patient, scheme) {
+  if (!patient || !scheme) {
+    return { hasPair: false, summary: '暂无关联分析数据', dimensions: [] };
+  }
+  const diagnosis = (scheme.diagnoses || []).find(d => d.role === '主要诊断') || scheme.diagnoses?.[0] || null;
+  const operation = (scheme.procedures || [])[0] || null;
+  if (!diagnosis) {
+    return { hasPair: false, summary: '当前方案缺少主要诊断，无法生成主诊与手术关联分析。', dimensions: [] };
+  }
+
+  const hasError = (scheme.qcAlerts || []).some(a => a.type === 'error');
+  const hasWarn = (scheme.qcAlerts || []).some(a => a.type === 'warning');
+  const tone = hasError ? 'warn' : (hasWarn ? 'support' : 'strong');
+  const levelLabel = hasError ? '存在偏差' : (hasWarn ? '基本一致' : '高度一致');
+
+  const summary = operation
+    ? `主要诊断「${diagnosis.name}（${diagnosis.code}）」与主要手术「${operation.name}（${operation.code}）」共同触发 ${scheme.code}（${scheme.title}）。${scheme.qcAlerts?.[0]?.text || ''}`
+    : `主要诊断「${diagnosis.name}（${diagnosis.code}）」按内科路径归入 ${scheme.code}（${scheme.title}）。${scheme.qcAlerts?.[0]?.text || ''}`;
+
+  const dimensions = [
+    {
+      label: '主诊断与主手术匹配度',
+      detail: operation ? `${diagnosis.code} ⇄ ${operation.code}，决定核心分组 ${scheme.adrg}` : `${diagnosis.code} 无核心手术，归入内科治疗组`,
+      state: hasError ? '需复核' : '一致',
+      tone: hasError ? 'warn' : 'strong',
+    },
+    {
+      label: '并发症 / 合并症细化',
+      detail: scheme.groupStatus,
+      state: hasWarn || hasError ? '可优化' : '完整',
+      tone: hasWarn || hasError ? 'warn' : 'strong',
+    },
+    {
+      label: '病历与知识库依据覆盖',
+      detail: `共关联 ${patient.medicalEvidence?.length || 0} 条病历证据、${patient.knowledgeEvidence?.length || 0} 条知识库规则`,
+      state: (patient.medicalEvidence?.length || 0) > 0 ? '已溯源' : '待补充',
+      tone: (patient.medicalEvidence?.length || 0) > 0 ? 'support' : 'warn',
+    },
+  ];
+
+  return {
+    hasPair: true,
+    diagnosis,
+    operation,
+    tone,
+    levelLabel,
+    summary,
+    dimensions,
+  };
 }
 
 export function createCustomScheme(patient, draft) {
@@ -145,6 +336,7 @@ export function createInitialPatients() {
       sex: '男',
       age: 67,
       status: '待审核',
+      groupingStatus: '已完成',
       payMode: 'DRG',
       payModeBadge: 'DRG 付费',
       admissionNo: 'ZY20261202031',
@@ -159,7 +351,7 @@ export function createInitialPatients() {
       reimbursementRate: 0.8,
       totalCost: 41280.5,
       defaultSchemeId: 'zjg-3',
-      defaultCodeFilter: 'I10',
+      defaultCodeFilter: '',
       costBreakdown: [
         { key: 'drug', label: '药品费', amount: 9860.2, pct: 24, color: COST_COLORS.drug },
         { key: 'material', label: '耗材费', amount: 18420.0, pct: 45, color: COST_COLORS.material },
@@ -355,6 +547,7 @@ export function createInitialPatients() {
       sex: '女',
       age: 58,
       status: '已确认',
+      groupingStatus: '已完成',
       payMode: 'DIP',
       payModeBadge: 'DIP 付费',
       admissionNo: 'ZY20261205118',
@@ -486,6 +679,7 @@ export function createInitialPatients() {
       sex: '男',
       age: 45,
       status: '有风险',
+      groupingStatus: '分组失败',
       payMode: 'DRG',
       payModeBadge: 'DRG 付费',
       admissionNo: 'ZY20261128077',
@@ -617,6 +811,7 @@ export function createInitialPatients() {
       sex: '男',
       age: 72,
       status: '已确认',
+      groupingStatus: '已完成',
       payMode: 'DRG',
       payModeBadge: 'DRG 付费',
       admissionNo: 'ZY20261208009',
@@ -715,6 +910,7 @@ export function createInitialPatients() {
       sex: '女',
       age: 31,
       status: '已确认',
+      groupingStatus: '已完成',
       payMode: 'DIP',
       payModeBadge: 'DIP 付费',
       admissionNo: 'ZY20261210052',
@@ -792,6 +988,7 @@ export function createInitialPatients() {
       sex: '女',
       age: 61,
       status: '待审核',
+      groupingStatus: '进行中',
       payMode: 'DRG',
       payModeBadge: 'DRG 付费',
       admissionNo: 'ZY20261201066',

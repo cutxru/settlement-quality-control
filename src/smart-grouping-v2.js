@@ -7,8 +7,15 @@ import {
   formatMoney,
   getPatientHeadlineBalance,
   filterPatients,
+  getGroupingStatusCounts,
   filterEvidence,
-  createCustomScheme,
+  getEvidenceSubTitle,
+  getEvidenceText,
+  groupEvidenceByCategory,
+  getEvidenceSummary,
+  getGroupingAnalysisSteps,
+  getClinicalItemSupport,
+  getRelationAnalysis,
 } from './smart-grouping-v2-data.js';
 
 export default {
@@ -20,34 +27,41 @@ export default {
       patients,
       filterChips: PATIENT_FILTER_CHIPS,
       keyword: '',
-      activeFilter: 'all',
+      activeFilter: '已完成',
       activePatientId: first.id,
       activeSchemeId: first.defaultSchemeId || first.schemes[0].id,
       codeFilter: first.defaultCodeFilter || '',
+      clinicalTab: 'diagnosis',
+      analysisOpen: false,
       evidenceTab: 'medical',
-      regrouping: false,
+      evidenceDocTypeFilter: 'all',
       originEvidence: null,
-      newSchemeOpen: false,
-      newSchemeDraft: {
-        code: '',
-        title: '',
-        rw: '2.85',
-        rate: '12800',
-        ccLevel: '并发症等级 CC',
-      },
+      uploadOpen: false,
+      uploadFiles: [],
+      uploadDragover: false,
+      uploadError: '',
+      uploading: false,
     };
   },
   computed: {
+    filterCounts() {
+      return getGroupingStatusCounts(this.patients, this.keyword);
+    },
     filteredPatients() {
       return filterPatients(this.patients, this.keyword, this.activeFilter);
     },
     activePatient() {
-      return this.patients.find(p => p.id === this.activePatientId) || this.filteredPatients[0] || this.patients[0];
+      return this.filteredPatients.find(p => p.id === this.activePatientId) || this.filteredPatients[0] || this.patients[0];
     },
     activeScheme() {
       const p = this.activePatient;
       if (!p || !p.schemes.length) return null;
       return p.schemes.find(s => s.id === this.activeSchemeId) || p.schemes[0];
+    },
+    schemeTypeBadge() {
+      const status = String(this.activeScheme?.groupStatus || '');
+      const parts = status.split('·').map(s => s.trim()).filter(Boolean);
+      return parts[1] || parts[0] || '核心病组';
     },
     settlement() {
       if (!this.activePatient || !this.activeScheme) {
@@ -59,11 +73,29 @@ export default {
         this.activePatient.reimbursementRate,
       );
     },
-    clinicalRows() {
-      if (!this.activeScheme) return [];
-      const diag = (this.activeScheme.diagnoses || []).map(d => ({ ...d, kind: 'diag' }));
-      const proc = (this.activeScheme.procedures || []).map(p => ({ ...p, kind: 'proc' }));
-      return [...diag, ...proc];
+    diagnosisList() {
+      return this.activeScheme?.diagnoses || [];
+    },
+    primaryDiagnoses() {
+      return this.diagnosisList.filter(d => d.role === '主要诊断');
+    },
+    otherDiagnoses() {
+      return this.diagnosisList.filter(d => d.role !== '主要诊断');
+    },
+    procedureList() {
+      return this.activeScheme?.procedures || [];
+    },
+    primaryProcedures() {
+      return this.procedureList.filter(p => p.role === '主要手术' || p.role === '主要操作');
+    },
+    otherProcedures() {
+      return this.procedureList.filter(p => p.role !== '主要手术' && p.role !== '主要操作');
+    },
+    analysisSteps() {
+      return getGroupingAnalysisSteps(this.activePatient, this.activeScheme);
+    },
+    relationInfo() {
+      return getRelationAnalysis(this.activePatient, this.activeScheme);
     },
     medicalEvidenceList() {
       return filterEvidence(this.activePatient, 'medical', this.codeFilter);
@@ -71,10 +103,19 @@ export default {
     knowledgeEvidenceList() {
       return filterEvidence(this.activePatient, 'knowledge', this.codeFilter);
     },
-    activeEvidenceList() {
-      return this.evidenceTab === 'knowledge'
-        ? this.knowledgeEvidenceList
-        : this.medicalEvidenceList;
+    evidenceDocGroups() {
+      return groupEvidenceByCategory(this.medicalEvidenceList, 'all');
+    },
+    visibleEvidenceDocGroups() {
+      return groupEvidenceByCategory(this.medicalEvidenceList, this.evidenceDocTypeFilter);
+    },
+    evidenceSummary() {
+      return getEvidenceSummary(
+        this.activePatient,
+        this.activeScheme,
+        this.medicalEvidenceList,
+        this.codeFilter,
+      );
     },
   },
   mounted() {
@@ -87,47 +128,48 @@ export default {
   },
   methods: {
     formatMoney,
+    evidenceSubTitle: getEvidenceSubTitle,
+    evidencePlainText: getEvidenceText,
+    itemSupport(item) {
+      return getClinicalItemSupport(this.activePatient, item);
+    },
     patientBalance(patient) {
       return getPatientHeadlineBalance(patient);
-    },
-    statusToneClass(status) {
-      if (status === '已确认') return 'is-confirmed';
-      if (status === '有风险') return 'is-risk';
-      return 'is-pending';
-    },
-    ccToneClass(cc) {
-      if (cc === 'MCC') return 'is-mcc';
-      if (cc === 'CC') return 'is-cc';
-      if (cc === '异常' || cc === '待补录') return 'is-warn';
-      return 'is-neutral';
-    },
-    alertIcon(type) {
-      if (type === 'error') return '✕';
-      if (type === 'warning') return '!';
-      if (type === 'success') return '✓';
-      return 'i';
     },
     selectPatient(patient) {
       this.activePatientId = patient.id;
       this.activeSchemeId = patient.defaultSchemeId || patient.schemes[0].id;
       this.codeFilter = patient.defaultCodeFilter || '';
+      this.clinicalTab = 'diagnosis';
+      this.analysisOpen = false;
       this.evidenceTab = 'medical';
+      this.evidenceDocTypeFilter = 'all';
       this.originEvidence = null;
     },
     selectScheme(scheme) {
       this.activeSchemeId = scheme.id;
+      this.analysisOpen = false;
+    },
+    selectFilter(key) {
+      this.activeFilter = key;
+      const list = filterPatients(this.patients, this.keyword, key);
+      if (list.length && !list.some(p => p.id === this.activePatientId)) {
+        this.selectPatient(list[0]);
+      }
     },
     resetPatientFilters() {
       this.keyword = '';
-      this.activeFilter = 'all';
+      this.activeFilter = '已完成';
     },
     isClinicalRowActive(item) {
-      if (!this.codeFilter) return false;
+      if (!this.codeFilter || !item) return false;
       const target = item.filterCode || item.code;
       return this.codeFilter === target || this.codeFilter === item.code;
     },
     selectClinicalRow(item) {
+      if (!item) return;
       const target = item.filterCode || item.code;
+      this.evidenceDocTypeFilter = 'all';
       if (this.codeFilter === target) {
         this.codeFilter = '';
         return;
@@ -143,86 +185,96 @@ export default {
     },
     clearCodeFilter() {
       this.codeFilter = '';
+      this.evidenceDocTypeFilter = 'all';
+    },
+    copyText(text, label) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          this.$message.success(`已复制${label}：${text}`);
+        }).catch(() => {
+          this.$message.success(`已复制${label}：${text}`);
+        });
+      } else {
+        this.$message.success(`已复制${label}：${text}`);
+      }
     },
     openOriginModal(ev) {
       this.originEvidence = ev;
     },
-    openNewSchemeDialog() {
-      const isDip = this.activePatient?.payMode === 'DIP';
-      this.newSchemeDraft = {
-        code: isDip ? 'K80.0:51.23' : 'FM11',
-        title: '',
-        rw: isDip ? '1450' : '2.85',
-        rate: isDip ? '10' : '12800',
-        ccLevel: isDip ? '核心病种' : '并发症等级 CC',
-      };
-      this.newSchemeOpen = true;
+    openUploadDialog() {
+      this.uploadFiles = [];
+      this.uploadError = '';
+      this.uploadDragover = false;
+      this.uploading = false;
+      this.uploadOpen = true;
     },
-    submitNewScheme() {
-      if (!this.newSchemeDraft.code.trim() || !this.newSchemeDraft.title.trim()) {
-        this.$message.warning('请填写分组编码和分组名称');
+    closeUploadDialog() {
+      if (this.uploading) return;
+      this.uploadOpen = false;
+      this.uploadError = '';
+      this.uploadDragover = false;
+    },
+    appendUploadFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const allowedExt = /\.(pdf|docx?|xlsx?|csv|json|txt|xml)$/i;
+      const maxBytes = 20 * 1024 * 1024;
+      const errors = [];
+      const next = [...this.uploadFiles];
+      for (const file of files) {
+        if (!allowedExt.test(file.name)) {
+          errors.push(`不支持的文件格式：${file.name}`);
+          continue;
+        }
+        if (file.size > maxBytes) {
+          errors.push(`文件超过 20MB 限制：${file.name}`);
+          continue;
+        }
+        const exists = next.some(f => f.name === file.name && f.size === file.size);
+        if (!exists) next.push(file);
+      }
+      this.uploadFiles = next;
+      this.uploadError = errors.join('；');
+    },
+    handleUploadChange(event) {
+      this.appendUploadFiles(event.target?.files);
+      if (event.target) event.target.value = '';
+    },
+    handleUploadDrop(event) {
+      this.uploadDragover = false;
+      this.appendUploadFiles(event.dataTransfer?.files);
+    },
+    removeUploadFile(idx) {
+      this.uploadFiles.splice(idx, 1);
+      if (!this.uploadFiles.length) this.uploadError = '';
+    },
+    formatFileSize(bytes) {
+      const size = Number(bytes) || 0;
+      if (size < 1024) return `${size} B`;
+      if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+      return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+    },
+    submitUpload() {
+      if (this.uploading) return;
+      if (!this.uploadFiles.length) {
+        this.uploadError = '请先选择需要上传的病历文件';
         return;
       }
-      const created = createCustomScheme(this.activePatient, this.newSchemeDraft);
-      this.activePatient.schemes.push(created);
-      this.activeSchemeId = created.id;
-      this.newSchemeOpen = false;
-      this.$message.success(`已新建并切换至 ${created.name}（${created.code}）`);
-    },
-    async confirmCurrentScheme() {
-      const p = this.activePatient;
-      const s = this.activeScheme;
-      if (!p || !s) return;
-      try {
-        await this.$confirm(
-          `确认将「${s.name} · ${s.code}」设为患者 ${p.name} 的最终入组方案吗？`,
-          '确认当前方案',
-          {
-            confirmButtonText: '确认方案',
-            cancelButtonText: '取消',
-            type: 'info',
-          },
-        );
-      } catch {
-        return;
-      }
-      p.status = '已确认';
-      p.confirmedSchemeId = s.id;
-      p.defaultSchemeId = s.id;
-      this.$message.success(`已确认 ${p.name} 的 ${s.name}（${s.code}）`);
-    },
-    regroupPatient() {
-      if (this.regrouping || !this.activePatient) return;
-      this.regrouping = true;
-      const patientName = this.activePatient.name;
+      this.uploading = true;
+      this.uploadError = '';
+      const count = this.uploadFiles.length;
       setTimeout(() => {
-        this.regrouping = false;
-        this.$message.success(`已完成 ${patientName} 的智能重新分组校验`);
-      }, 450);
-    },
-    exportSettlement() {
-      const p = this.activePatient;
-      const s = this.activeScheme;
-      if (!p || !s) return;
-      const st = this.settlement;
-      const rows = [
-        ['患者姓名', '住院号', '科室', '付费模式', '当前方案', '分组编码', '分组名称', '支付标准', '实际总费用', '预计盈亏', '统筹基金支付', '个人自付'],
-        [p.name, p.admissionNo, p.department, p.payMode, s.name, s.code, s.title, st.payStandard.toFixed(2), st.totalCost.toFixed(2), st.balance.toFixed(2), st.fundPay.toFixed(2), st.selfPay.toFixed(2)],
-      ];
-      const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replaceAll('"', '""')}"`).join(',')).join('\r\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${p.name}_${s.code}_结算清单.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      this.$message.success(`已导出 ${p.name} 结算清单`);
+        this.uploading = false;
+        this.uploadOpen = false;
+        this.uploadFiles = [];
+        this.$message.success(`已成功上传 ${count} 个病历文件`);
+      }, 600);
     },
     handleKeydown(event) {
       if (event.key === 'Escape') {
         if (this.originEvidence) this.originEvidence = null;
-        if (this.newSchemeOpen) this.newSchemeOpen = false;
+        if (this.uploadOpen && !this.uploading) this.closeUploadDialog();
       }
     },
   },

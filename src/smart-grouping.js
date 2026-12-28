@@ -1,5 +1,6 @@
 import './smart-grouping.css';
 import template from './smart-grouping.html?raw';
+import SmartGroupingDetail from './smart-grouping-detail.js';
 
 const settlementMethods = [
   '职工',
@@ -16,6 +17,7 @@ const settlementMethods = [
 const groupingStatuses = ['未开始', '执行中', '已完成', '分组失败'];
 
 const samplePatients = [
+  ['顾明远', 'SIM20260718', '心血管内科', '2026-07-10', '2026-07-18', '职工', '北京市 DRG 2.0', '已完成', true, '', '2026-07-18 14:20:05', '2026-07-18 14:20:14', '2026-07-18 14:21:03', '2026-07-18 14:21:18'],
   ['沈明辉', 'SIM4978068', '心血管内科', '2026-05-01', '2026-05-21', '职工', '韶关市 DIP 2.0', '已完成', true, '', '2026-05-21 10:15:02', '2026-05-21 10:15:10', '2026-05-21 10:16:08', '2026-05-21 10:16:24'],
   ['周丽华', 'SIM20260519', '神经内科', '2026-05-14', '2026-05-20', '贫困救助', '北京市 DRG 2.0', '执行中', false, '正在解析病历诊断、手术记录并匹配分组规则，请稍候查看结果。', '2026-05-20 14:22:18', '2026-05-20 14:22:26', '', ''],
   ['郑志远', 'SIM9969980', '呼吸内科', '2026-05-01', '2026-07-15', '居民', '北京市 DRG 2.0', '已完成', true, '', '2026-07-15 09:05:31', '2026-07-15 09:05:40', '2026-07-15 09:06:52', '2026-07-15 09:07:11'],
@@ -147,6 +149,7 @@ async function readPatient(file) {
 }
 
 export default {
+  components: { SmartGroupingDetail },
   template,
   data() {
     return {
@@ -247,6 +250,9 @@ export default {
       if (this.activeTab === 'completed') return '暂无已完成分组的患者';
       if (this.activeTab === 'inProgress') return '暂无进行中的患者';
       return '暂无分组失败的患者';
+    },
+    isGuDetail() {
+      return !!(this.current && this.current.admission === 'SIM20260718');
     },
     groupingUrl() {
       const params = new URLSearchParams({ admission: this.current.admission });

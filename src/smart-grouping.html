@@ -98,7 +98,7 @@
     </div>
   </template>
   <template v-else-if="current.hasWorkbench">
-    <iframe :key="current.id" class="sg-workbench" :src="groupingUrl" title="智能分组工作台"></iframe>
+    <smart-grouping-detail :patient="current" :split-layout="isGuDetail" @back="back"></smart-grouping-detail>
   </template>
   <template v-else-if="current.sample">
     <div class="sg-file-topbar">

@@ -2,8 +2,23 @@
   <!-- Column 1: Patient List -->
   <aside class="sg2-left" aria-label="患者列表">
     <div class="sg2-left-head">
-      <h2>患者列表</h2>
-      <span class="sg2-count">共 {{filteredPatients.length}} 人</span>
+      <div class="sg2-left-title">
+        <h2>患者列表</h2>
+        <span class="sg2-count">{{filteredPatients.length}} 人</span>
+      </div>
+      <button
+        type="button"
+        class="sg2-upload-btn"
+        aria-label="上传病历"
+        @click="openUploadDialog"
+      >
+        <svg class="sg2-upload-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 10.5V2.5"/>
+          <path d="M4.5 6 8 2.5 11.5 6"/>
+          <path d="M2.5 11.5v1a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-1"/>
+        </svg>
+        <span>上传</span>
+      </button>
     </div>
     <div class="sg2-search-wrap">
       <input
@@ -29,8 +44,11 @@
         class="sg2-chip"
         :class="{'is-active': activeFilter === chip.key}"
         :aria-pressed="String(activeFilter === chip.key)"
-        @click="activeFilter = chip.key"
-      >{{chip.label}}</button>
+        @click="selectFilter(chip.key)"
+      >
+        <span>{{chip.label}}</span>
+        <span class="sg2-chip-count">{{filterCounts[chip.key] || 0}}</span>
+      </button>
     </div>
 
     <div class="sg2-patient-list" role="listbox" aria-label="患者列表">
@@ -68,371 +86,558 @@
     </div>
   </aside>
 
-  <!-- Column 2: Main Grouping & Settlement Workspace -->
-  <div class="sg2-center" v-if="activePatient && activeScheme">
-    <!-- Patient Overview Card -->
-    <section class="sg2-card sg2-patient-banner" aria-label="患者基本信息">
-      <div class="sg2-banner-top">
-        <div class="sg2-banner-id">
-          <div class="sg2-avatar" aria-hidden="true">{{activePatient.surname}}</div>
-          <div class="sg2-banner-text">
-            <div class="sg2-banner-title-line">
-              <h1>{{activePatient.name}}</h1>
-              <span class="sg2-banner-demo">{{activePatient.sex}} · {{activePatient.age}}岁</span>
-              <span class="sg2-status-tag" :class="statusToneClass(activePatient.status)">{{activePatient.status}}</span>
-              <span class="sg2-pay-tag">{{activePatient.payModeBadge}}</span>
-            </div>
-            <p class="sg2-banner-sub">
-              住院号 {{activePatient.admissionNo}} · 主治医师 {{activePatient.doctor}} · {{activePatient.ward}}
-            </p>
-          </div>
-        </div>
-        <div class="sg2-banner-actions">
-          <button type="button" class="sg2-btn sg2-btn-ghost" :disabled="regrouping" @click="exportSettlement">
-            导出结算清单
-          </button>
-          <button type="button" class="sg2-btn sg2-btn-ghost" :disabled="regrouping" @click="regroupPatient">
-            {{regrouping ? '重新分组中…' : '重新分组'}}
-          </button>
-          <button type="button" class="sg2-btn sg2-btn-primary" :disabled="regrouping" @click="confirmCurrentScheme">
-            {{activePatient.confirmedSchemeId === activeScheme.id && activePatient.status === '已确认' ? '已确认当前方案' : '确认当前方案'}}
-          </button>
-        </div>
+  <!-- Right Workspace: Xu Guifang-inspired Detail Layout -->
+  <div class="sg2-workspace" v-if="activePatient && activeScheme">
+    <!-- Single-Row Patient Topbar -->
+    <header class="sg2-topbar" aria-label="患者基本信息">
+      <div class="sg2-topbar-row">
+        <h1 class="sg2-patient-name">{{activePatient.name}}</h1>
+        <span class="sg2-code-chip sg2-mono">{{activePatient.admissionNo}}</span>
+        <span class="sg2-meta-sep" aria-hidden="true">·</span>
+        <span class="sg2-meta-text">{{activePatient.department}}</span>
+        <span class="sg2-meta-sep" aria-hidden="true">·</span>
+        <span class="sg2-meta-text">{{activePatient.sex}} / {{activePatient.age}}岁</span>
+        <span class="sg2-meta-sep" aria-hidden="true">·</span>
+        <span class="sg2-meta-text sg2-mono">{{activePatient.admissionDate}} 至 {{activePatient.dischargeDate}}（共{{activePatient.stayDays}}天）</span>
+        <span class="sg2-meta-sep" aria-hidden="true">·</span>
+        <span class="sg2-meta-tag is-blue">{{activePatient.insuranceType}}</span>
       </div>
+    </header>
 
-      <div class="sg2-meta-strip">
-        <div class="sg2-meta-cell">
-          <span class="sg2-meta-label">入院时间</span>
-          <strong class="sg2-meta-val sg2-mono">{{activePatient.admissionDate}}</strong>
-        </div>
-        <div class="sg2-meta-cell">
-          <span class="sg2-meta-label">出院时间</span>
-          <strong class="sg2-meta-val sg2-mono">{{activePatient.dischargeDate}}</strong>
-        </div>
-        <div class="sg2-meta-cell">
-          <span class="sg2-meta-label">住院天数</span>
-          <strong class="sg2-meta-val">{{activePatient.stayDays}} 天</strong>
-        </div>
-        <div class="sg2-meta-cell">
-          <span class="sg2-meta-label">科室</span>
-          <strong class="sg2-meta-val">{{activePatient.department}}</strong>
-        </div>
-        <div class="sg2-meta-cell">
-          <span class="sg2-meta-label">医疗付费方式</span>
-          <strong class="sg2-meta-val sg2-truncate" :title="activePatient.insuranceType">{{activePatient.insuranceType}}</strong>
-        </div>
-        <div class="sg2-meta-cell">
-          <span class="sg2-meta-label">住院总费用</span>
-          <strong class="sg2-meta-val sg2-mono sg2-total-cost">¥ {{formatMoney(activePatient.totalCost)}}</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- Schemes Switcher -->
-    <section class="sg2-schemes-section" aria-label="分组方案">
-      <div class="sg2-section-bar">
-        <div class="sg2-section-bar-left">
-          <h3>分组方案</h3>
-          <span class="sg2-section-hint">共 {{activePatient.schemes.length}} 个 · 点击切换</span>
-        </div>
-        <button type="button" class="sg2-add-scheme-btn" @click="openNewSchemeDialog">+ 新建方案</button>
-      </div>
-
-      <div class="sg2-scheme-grid">
+    <!-- Unified Scheme Tabs + 2-Column Panel -->
+    <div class="sg2-tabs-workspace">
+      <nav class="sg2-scheme-tabs" role="tablist" aria-label="分组方案">
         <button
-          v-for="scheme in activePatient.schemes"
+          v-for="(scheme, idx) in activePatient.schemes"
           :key="scheme.id"
           type="button"
-          class="sg2-scheme-card"
+          role="tab"
+          class="sg2-scheme-tab"
           :class="{'is-active': activeScheme.id === scheme.id}"
-          :aria-pressed="String(activeScheme.id === scheme.id)"
+          :aria-selected="String(activeScheme.id === scheme.id)"
+          :title="scheme.code + ' ' + scheme.title"
           @click="selectScheme(scheme)"
         >
-          <div class="sg2-scheme-top">
-            <span class="sg2-scheme-name">{{scheme.name}}</span>
-            <span v-if="scheme.recommended" class="sg2-scheme-badge is-rec">★ 系统推荐</span>
-            <span v-else-if="scheme.nonCompliant" class="sg2-scheme-badge is-bad">不合规</span>
-            <span v-else-if="scheme.custom" class="sg2-scheme-badge is-custom">新建方案</span>
-          </div>
-          <div class="sg2-scheme-title-row">
-            <strong class="sg2-scheme-code sg2-mono">{{scheme.code}}</strong>
-            <span class="sg2-scheme-desc" :title="scheme.title">{{scheme.title}}</span>
-          </div>
-          <div class="sg2-scheme-metrics">
-            <div class="sg2-sm-item">
-              <span>{{activePatient.payMode === 'DIP' ? '病种分值' : '权重 RW'}}</span>
-              <strong class="sg2-mono">{{activePatient.payMode === 'DIP' ? scheme.rw.toFixed(0) : scheme.rw.toFixed(2)}}</strong>
-            </div>
-            <div class="sg2-sm-item">
-              <span>支付标准</span>
-              <strong class="sg2-mono">{{formatMoney(scheme.payStandard)}}</strong>
-            </div>
-            <div class="sg2-sm-item">
-              <span>预计盈亏</span>
-              <strong
-                class="sg2-mono"
-                :class="(scheme.payStandard - activePatient.totalCost) < 0 ? 'is-loss' : 'is-gain'"
-              >{{formatMoney(scheme.payStandard - activePatient.totalCost, { signed: true })}}</strong>
-            </div>
-          </div>
+          <span class="sg2-scheme-tab-title">方案{{idx + 1}}</span>
+          <span
+            class="sg2-scheme-tab-state"
+            :class="(scheme.payStandard - activePatient.totalCost) < 0 ? 'is-loss' : 'is-gain'"
+          >{{(scheme.payStandard - activePatient.totalCost) < 0 ? '超支' : '结余'}}</span>
         </button>
-      </div>
-    </section>
+      </nav>
 
-    <!-- Middle 2-Column Split: Grouping Result + Settlement Info -->
-    <div class="sg2-mid-grid">
-      <!-- Grouping Result Card -->
-      <section class="sg2-card sg2-result-card" aria-label="当前方案分组结果">
-        <div class="sg2-card-head">
-          <div class="sg2-card-title">
-            <i class="sg2-title-bar" aria-hidden="true"></i>
-            <h3>当前方案分组结果 · {{activeScheme.name}}</h3>
-          </div>
-          <span class="sg2-engine-pill">{{activePatient.payMode}} 分组器</span>
-        </div>
-
-        <div class="sg2-group-hero">
-          <div class="sg2-hero-code sg2-mono" :class="{'is-long': activeScheme.code.length > 6}">{{activeScheme.code}}</div>
-          <div class="sg2-hero-info">
-            <div class="sg2-hero-name">{{activeScheme.title}}</div>
-            <div class="sg2-hero-status">{{activeScheme.groupStatus}}</div>
-          </div>
-        </div>
-
-        <div class="sg2-group-kv">
-          <div class="sg2-kv-item">
-            <span class="sg2-kv-label">{{activePatient.payMode === 'DIP' ? '病种目录大类' : 'MDC 主要诊断大类'}}</span>
-            <strong class="sg2-kv-val sg2-truncate" :title="activeScheme.mdc">{{activeScheme.mdc}}</strong>
-          </div>
-          <div class="sg2-kv-item">
-            <span class="sg2-kv-label">{{activePatient.payMode === 'DIP' ? 'DIP 组合核心' : 'ADRG 核心分组'}}</span>
-            <strong class="sg2-kv-val sg2-truncate" :title="activeScheme.adrg">{{activeScheme.adrg}}</strong>
-          </div>
-          <div class="sg2-kv-item">
-            <span class="sg2-kv-label">{{activePatient.payMode === 'DIP' ? '基准分值' : '相对权重 RW'}}</span>
-            <strong class="sg2-kv-val sg2-mono">{{activePatient.payMode === 'DIP' ? activeScheme.rw.toFixed(1) : activeScheme.rw.toFixed(2)}}</strong>
-          </div>
-          <div class="sg2-kv-item">
-            <span class="sg2-kv-label">{{activePatient.payMode === 'DIP' ? '点值（元/分）' : '费率（元/RW）'}}</span>
-            <strong class="sg2-kv-val sg2-mono">{{formatMoney(activeScheme.rate)}}</strong>
-          </div>
-        </div>
-
-        <div class="sg2-qc-section">
-          <div class="sg2-sub-label">质控提示</div>
-          <div class="sg2-qc-list">
-            <div
-              v-for="(alert, idx) in activeScheme.qcAlerts"
-              :key="idx"
-              class="sg2-qc-alert"
-              :class="'is-' + alert.type"
-            >
-              <span class="sg2-qc-icon" aria-hidden="true">{{alertIcon(alert.type)}}</span>
-              <span>{{alert.text}}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Settlement Information Card -->
-      <section class="sg2-card sg2-settlement-card" aria-label="结算信息">
-        <div class="sg2-card-head">
-          <div class="sg2-card-title">
-            <i class="sg2-title-bar" aria-hidden="true"></i>
-            <h3>结算信息</h3>
-          </div>
-          <span class="sg2-card-note">预结算 · 以医保最终清算为准</span>
-        </div>
-
-        <div class="sg2-kpi-grid">
-          <div class="sg2-kpi-box">
-            <div class="sg2-kpi-label">医保支付标准</div>
-            <div class="sg2-kpi-value sg2-mono">¥ {{formatMoney(settlement.payStandard)}}</div>
-            <div class="sg2-kpi-sub sg2-mono">
-              {{activePatient.payMode === 'DIP' ? activeScheme.rw.toFixed(0) + ' 分' : activeScheme.rw.toFixed(2) + ' RW'}} × {{formatMoney(activeScheme.rate)}}
-            </div>
-          </div>
-          <div class="sg2-kpi-box">
-            <div class="sg2-kpi-label">实际住院总费用</div>
-            <div class="sg2-kpi-value sg2-mono">¥ {{formatMoney(settlement.totalCost)}}</div>
-            <div class="sg2-kpi-sub">
-              <span>费用倍率 {{settlement.ratio.toFixed(2)}} · </span>
-              <span class="sg2-ratio-badge" :class="'is-' + settlement.ratioTone">{{settlement.ratioLabel}}</span>
-            </div>
-          </div>
-          <div class="sg2-kpi-box" :class="settlement.isLoss ? 'is-loss-box' : 'is-gain-box'">
-            <div class="sg2-kpi-label">预计盈亏（结余 / 超支）</div>
-            <div class="sg2-kpi-value sg2-mono" :class="settlement.isLoss ? 'is-loss' : 'is-gain'">
-              {{formatMoney(settlement.balance, { signed: true })}}
-            </div>
-            <div class="sg2-kpi-sub" :class="settlement.isLoss ? 'is-loss' : 'is-gain'">
-              {{settlement.isLoss ? '超支' : '结余'}} {{settlement.diffPct.toFixed(1)}}%
-            </div>
-          </div>
-        </div>
-
-        <div class="sg2-pay-kv">
-          <div class="sg2-kv-item">
-            <span class="sg2-kv-label">统筹基金支付</span>
-            <strong class="sg2-kv-val sg2-mono" :title="'¥ ' + formatMoney(settlement.fundPay)">¥ {{formatMoney(settlement.fundPay)}}</strong>
-          </div>
-          <div class="sg2-kv-item">
-            <span class="sg2-kv-label">个人自付</span>
-            <strong class="sg2-kv-val sg2-mono">¥ {{formatMoney(settlement.selfPay)}}</strong>
-          </div>
-          <div class="sg2-kv-item">
-            <span class="sg2-kv-label">报销比例</span>
-            <strong class="sg2-kv-val sg2-mono">{{settlement.reimbursementPct.toFixed(1)}}%</strong>
-          </div>
-          <div class="sg2-kv-item">
-            <span class="sg2-kv-label">结算方式</span>
-            <strong class="sg2-kv-val">{{activePatient.settlementMethod}}</strong>
-          </div>
-        </div>
-
-        <div class="sg2-cost-struct">
-          <div class="sg2-sub-label">费用结构</div>
-          <div class="sg2-stacked-bar" role="img" aria-label="住院费用结构占比图">
-            <span
-              v-for="slice in activePatient.costBreakdown"
-              :key="slice.key"
-              class="sg2-bar-seg"
-              :style="{ width: slice.pct + '%', backgroundColor: slice.color }"
-              :title="slice.label + '：¥ ' + formatMoney(slice.amount) + '（' + slice.pct + '%）'"
-            ></span>
-          </div>
-          <div class="sg2-cost-legend">
-            <div v-for="slice in activePatient.costBreakdown" :key="slice.key" class="sg2-legend-item">
-              <div class="sg2-legend-left">
-                <i class="sg2-legend-swatch" :style="{ backgroundColor: slice.color }"></i>
-                <span class="sg2-legend-name">{{slice.label}}</span>
+      <div class="sg2-scheme-panel" role="tabpanel">
+        <!-- Left Pane: Grouping Result + Collapsible Analysis + Clinical Lists -->
+        <div class="sg2-col-left" :class="{'is-analysis-open': analysisOpen}">
+          <div class="sg2-result-shell">
+            <section class="sg2-result-card" aria-label="分组结果与核心结算">
+              <div class="sg2-pane-head">
+                <div class="sg2-pane-head-left">
+                  <h2>分组结果</h2>
+                  <span class="sg2-std-label">{{activePatient.payMode === 'DIP' ? 'DIP 2.0' : 'DRG 2.0'}}</span>
+                </div>
               </div>
-              <div class="sg2-legend-right sg2-mono">
-                <strong>{{formatMoney(slice.amount)}}</strong>
-                <span>{{slice.pct}}%</span>
+
+              <div class="sg2-result-body">
+                <div class="sg2-result-top-row">
+                  <div class="sg2-group-main">
+                    <div class="sg2-group-code-row">
+                      <strong class="sg2-group-code sg2-mono">{{activeScheme.code}}</strong>
+                      <span class="sg2-std-type" :class="{'is-bad': activeScheme.nonCompliant}">
+                        {{activeScheme.nonCompliant ? '不合规' : (activeScheme.recommended ? '系统推荐' : schemeTypeBadge)}}
+                      </span>
+                    </div>
+                    <p class="sg2-group-name" :title="activeScheme.title">{{activeScheme.title}}</p>
+                  </div>
+
+                  <div class="sg2-balance-col">
+                    <span class="sg2-kpi-label">预计结余</span>
+                    <div class="sg2-balance-val-row">
+                      <b class="sg2-balance-val sg2-mono" :class="settlement.isLoss ? 'is-loss' : 'is-gain'">
+                        {{settlement.isLoss ? '- ¥ ' + formatMoney(Math.abs(settlement.balance)) : '+ ¥ ' + formatMoney(settlement.balance)}}
+                      </b>
+                      <span class="sg2-status-chip" :class="settlement.isLoss ? 'is-loss' : 'is-gain'">
+                        {{settlement.isLoss ? '超支' : '结余'}}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sg2-settlement-strip">
+                  <div class="sg2-kpi">
+                    <span class="sg2-kpi-label">支付标准</span>
+                    <b class="sg2-kpi-val sg2-mono">¥ {{formatMoney(settlement.payStandard)}}</b>
+                  </div>
+                  <div class="sg2-kpi">
+                    <span class="sg2-kpi-label">实际费用</span>
+                    <b class="sg2-kpi-val sg2-mono">¥ {{formatMoney(settlement.totalCost)}}</b>
+                  </div>
+                  <div class="sg2-kpi">
+                    <span class="sg2-kpi-label">{{activePatient.payMode === 'DIP' ? '最终分值' : '权重 RW'}}</span>
+                    <b class="sg2-kpi-val sg2-mono">{{activePatient.payMode === 'DIP' ? activeScheme.rw.toFixed(1) : activeScheme.rw.toFixed(2)}}</b>
+                  </div>
+                  <div class="sg2-kpi">
+                    <span class="sg2-kpi-label">费用倍率</span>
+                    <b class="sg2-kpi-val sg2-mono">{{settlement.ratio.toFixed(2)}}</b>
+                  </div>
+                  <div class="sg2-kpi">
+                    <span class="sg2-kpi-label">结算类型</span>
+                    <b class="sg2-kpi-val">{{settlement.ratioLabel}}</b>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+            </section>
 
-    <!-- Bottom Card: Diagnosis & Procedure List -->
-    <section class="sg2-card sg2-clinical-card" aria-label="诊断及手术信息">
-      <div class="sg2-card-head">
-        <div class="sg2-card-title">
-          <i class="sg2-title-bar" aria-hidden="true"></i>
-          <h3>诊断及手术信息</h3>
-        </div>
-        <span class="sg2-card-note">点击行可联动查看对应证据</span>
-      </div>
-
-      <div class="sg2-clinical-table-wrap">
-        <table class="sg2-clinical-table">
-          <thead>
-            <tr>
-              <th style="width: 96px">类型</th>
-              <th style="width: 118px">编码</th>
-              <th>名称</th>
-              <th style="width: 170px">分组作用</th>
-              <th style="width: 90px; text-align: right">标记</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="item in clinicalRows"
-              :key="item.kind + '-' + item.code"
-              class="sg2-clinical-row"
-              :class="{'is-selected': isClinicalRowActive(item)}"
-              tabindex="0"
-              @click="selectClinicalRow(item)"
-              @keydown.enter.prevent="selectClinicalRow(item)"
-            >
-              <td>
-                <span class="sg2-role-pill" :class="item.kind === 'proc' ? 'is-proc' : (item.role === '主要诊断' ? 'is-main' : 'is-sub')">
-                  {{item.role}}
+            <!-- Collapsible Grouping Analysis -->
+            <div class="sg2-analysis-box">
+              <button
+                type="button"
+                class="sg2-analysis-toggle"
+                :aria-expanded="String(analysisOpen)"
+                @click="analysisOpen = !analysisOpen"
+              >
+                <span class="sg2-analysis-toggle-left">
+                  <span class="sg2-analysis-title">入组分析</span>
+                  <span class="sg2-analysis-count">共 {{analysisSteps.length}} 步</span>
                 </span>
-              </td>
-              <td class="sg2-mono sg2-code-cell">{{item.code}}</td>
-              <td class="sg2-name-cell">{{item.name}}</td>
-              <td class="sg2-effect-cell">{{item.effect}}</td>
-              <td style="text-align: right">
-                <span class="sg2-cc-pill" :class="ccToneClass(item.cc)">{{item.cc}}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <!-- Column 3: Evidence Traceability -->
-  <aside class="sg2-right" aria-label="证据溯源">
-    <div class="sg2-right-head">
-      <h2>证据溯源</h2>
-      <button
-        v-if="codeFilter"
-        type="button"
-        class="sg2-filter-pill"
-        :title="'点击清除 ' + codeFilter + ' 筛选'"
-        @click="clearCodeFilter"
-      >
-        <span>筛选: {{codeFilter}}</span>
-        <span class="sg2-pill-x" aria-hidden="true">×</span>
-      </button>
-    </div>
-
-    <div class="sg2-ev-tabs" role="tablist" aria-label="证据类型切换">
-      <button
-        type="button"
-        role="tab"
-        class="sg2-ev-tab"
-        :class="{'is-active': evidenceTab === 'medical'}"
-        :aria-selected="String(evidenceTab === 'medical')"
-        @click="evidenceTab = 'medical'"
-      >病历证据 ({{medicalEvidenceList.length}})</button>
-      <button
-        type="button"
-        role="tab"
-        class="sg2-ev-tab"
-        :class="{'is-active': evidenceTab === 'knowledge'}"
-        :aria-selected="String(evidenceTab === 'knowledge')"
-        @click="evidenceTab = 'knowledge'"
-      >知识库证据 ({{knowledgeEvidenceList.length}})</button>
-    </div>
-
-    <div class="sg2-ev-body">
-      <article v-for="ev in activeEvidenceList" :key="ev.id" class="sg2-ev-card">
-        <div class="sg2-ev-card-head">
-          <div class="sg2-ev-doc-title">
-            <svg class="sg2-doc-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M4 2h5.5L13 5.5V14H4V2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-              <path d="M9.5 2v3.5H13" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-            </svg>
-            <strong>{{ev.section}}</strong>
+                <span class="sg2-analysis-toggle-right">
+                  <span>{{analysisOpen ? '收起' : '展开'}}</span>
+                  <svg class="sg2-chevron" :class="{'is-open': analysisOpen}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+                  </svg>
+                </span>
+              </button>
+              <div v-if="analysisOpen" class="sg2-analysis-body">
+                <ol class="sg2-steps-list">
+                  <li v-for="(step, sIdx) in analysisSteps" :key="step.key" class="sg2-step-item" :class="'is-' + step.status">
+                    <span class="sg2-step-dot" :class="'is-' + step.status">{{sIdx + 1}}</span>
+                    <div class="sg2-step-content">
+                      <div class="sg2-step-head">
+                        <strong>{{step.title}}</strong>
+                        <span class="sg2-step-code">{{step.code}}</span>
+                      </div>
+                      <p class="sg2-step-detail">{{step.detail}}</p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
           </div>
-          <span class="sg2-ev-time sg2-mono">{{ev.time}}</span>
-        </div>
-        <p class="sg2-ev-snippet">
-          <template v-for="(seg, sIdx) in ev.segments">
-            <mark v-if="seg.highlight" :key="sIdx" class="sg2-hl">{{seg.text}}</mark>
-            <span v-else :key="sIdx">{{seg.text}}</span>
-          </template>
-        </p>
-        <div class="sg2-ev-footer">
-          <span class="sg2-ev-code sg2-mono">{{ev.displayCode}}</span>
-          <button type="button" class="sg2-origin-btn" @click="openOriginModal(ev)">查看原文 →</button>
-        </div>
-      </article>
 
-      <div v-if="!activeEvidenceList.length" class="sg2-ev-empty">
-        <p>{{evidenceTab === 'knowledge' ? '当前筛选条件下暂无知识库证据' : '当前筛选条件下暂无病历证据'}}</p>
-        <button v-if="codeFilter" type="button" class="sg2-link-btn" @click="clearCodeFilter">
-          查看全部证据
-        </button>
+          <!-- Clinical Pane: 诊断列表 / 手术列表 / 关联分析 -->
+          <section class="sg2-clinical-pane" aria-label="诊断与手术分析">
+            <div class="sg2-clinical-head">
+              <div class="sg2-clinical-switch" role="tablist" aria-label="临床视角切换">
+                <button
+                  type="button"
+                  role="tab"
+                  class="sg2-clinical-tab"
+                  :class="{'is-active': clinicalTab === 'diagnosis'}"
+                  :aria-selected="String(clinicalTab === 'diagnosis')"
+                  @click="clinicalTab = 'diagnosis'"
+                >
+                  <span>诊断列表</span>
+                  <span class="sg2-clinical-count">{{diagnosisList.length}}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="sg2-clinical-tab"
+                  :class="{'is-active': clinicalTab === 'procedure'}"
+                  :aria-selected="String(clinicalTab === 'procedure')"
+                  @click="clinicalTab = 'procedure'"
+                >
+                  <span>手术列表</span>
+                  <span class="sg2-clinical-count">{{procedureList.length}}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="sg2-clinical-tab"
+                  :class="{'is-active': clinicalTab === 'relation'}"
+                  :aria-selected="String(clinicalTab === 'relation')"
+                  @click="clinicalTab = 'relation'"
+                >
+                  <span>关联分析</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="sg2-clinical-scroll">
+              <!-- 诊断列表 -->
+              <div v-if="clinicalTab === 'diagnosis'" class="sg2-cg-groups">
+                <div v-if="primaryDiagnoses.length" class="sg2-cg-group">
+                  <div class="sg2-cg-head">
+                    <span class="sg2-cg-dot is-primary" aria-hidden="true"></span>
+                    <span class="sg2-cg-title">主诊</span>
+                  </div>
+                  <div class="sg2-cg-list">
+                    <div
+                      v-for="item in primaryDiagnoses"
+                      :key="'pdiag-' + item.code"
+                      role="button"
+                      tabindex="0"
+                      class="sg2-cg-row"
+                      :class="{'is-selected': isClinicalRowActive(item)}"
+                      @click="selectClinicalRow(item)"
+                      @keydown.enter.self="selectClinicalRow(item)"
+                    >
+                      <div class="sg2-cg-inline">
+                        <span class="sg2-cg-code-wrap">
+                          <span class="sg2-cg-code sg2-mono">{{item.code}}</span>
+                          <button type="button" class="sg2-copy-btn" :title="'复制编码 ' + item.code" :aria-label="'复制编码 ' + item.code" @click.stop="copyText(item.code, '编码')">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                              <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                            </svg>
+                          </button>
+                        </span>
+                        <span class="sg2-cg-name-wrap">
+                          <span class="sg2-cg-name">{{item.name}}</span>
+                          <button type="button" class="sg2-copy-btn" :title="'复制名称 ' + item.name" :aria-label="'复制名称 ' + item.name" @click.stop="copyText(item.name, '名称')">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                              <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                            </svg>
+                          </button>
+                        </span>
+                      </div>
+                      <span class="sg2-ev-trigger" :class="'is-' + itemSupport(item).tone">
+                        <span class="sg2-ev-dot"></span>
+                        <span>{{itemSupport(item).label}}</span>
+                        <span class="sg2-ev-arrow" aria-hidden="true">›</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-if="otherDiagnoses.length" class="sg2-cg-group">
+                  <div class="sg2-cg-head">
+                    <span class="sg2-cg-dot is-other" aria-hidden="true"></span>
+                    <span class="sg2-cg-title">其他诊断</span>
+                    <span class="sg2-cg-count">共{{otherDiagnoses.length}}项</span>
+                  </div>
+                  <div class="sg2-cg-list">
+                    <div
+                      v-for="item in otherDiagnoses"
+                      :key="'odiag-' + item.code"
+                      role="button"
+                      tabindex="0"
+                      class="sg2-cg-row"
+                      :class="{'is-selected': isClinicalRowActive(item)}"
+                      @click="selectClinicalRow(item)"
+                      @keydown.enter.self="selectClinicalRow(item)"
+                    >
+                      <div class="sg2-cg-inline">
+                        <span class="sg2-cg-code-wrap">
+                          <span class="sg2-cg-code sg2-mono">{{item.code}}</span>
+                          <button type="button" class="sg2-copy-btn" :title="'复制编码 ' + item.code" :aria-label="'复制编码 ' + item.code" @click.stop="copyText(item.code, '编码')">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                              <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                            </svg>
+                          </button>
+                        </span>
+                        <span class="sg2-cg-name-wrap">
+                          <span class="sg2-cg-name">{{item.name}}</span>
+                          <button type="button" class="sg2-copy-btn" :title="'复制名称 ' + item.name" :aria-label="'复制名称 ' + item.name" @click.stop="copyText(item.name, '名称')">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                              <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                            </svg>
+                          </button>
+                        </span>
+                      </div>
+                      <span class="sg2-ev-trigger" :class="'is-' + itemSupport(item).tone">
+                        <span class="sg2-ev-dot"></span>
+                        <span>{{itemSupport(item).label}}</span>
+                        <span class="sg2-ev-arrow" aria-hidden="true">›</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 手术列表 -->
+              <div v-else-if="clinicalTab === 'procedure'" class="sg2-cg-groups">
+                <template v-if="procedureList.length">
+                  <div v-if="primaryProcedures.length" class="sg2-cg-group">
+                    <div class="sg2-cg-head">
+                      <span class="sg2-cg-dot is-primary" aria-hidden="true"></span>
+                      <span class="sg2-cg-title">主要手术</span>
+                    </div>
+                    <div class="sg2-cg-list">
+                      <div
+                        v-for="item in primaryProcedures"
+                        :key="'pproc-' + item.code"
+                        role="button"
+                        tabindex="0"
+                        class="sg2-cg-row"
+                        :class="{'is-selected': isClinicalRowActive(item)}"
+                        @click="selectClinicalRow(item)"
+                        @keydown.enter.self="selectClinicalRow(item)"
+                      >
+                        <div class="sg2-cg-inline">
+                          <span class="sg2-cg-code-wrap">
+                            <span class="sg2-cg-code sg2-mono">{{item.code}}</span>
+                            <button type="button" class="sg2-copy-btn" :title="'复制编码 ' + item.code" :aria-label="'复制编码 ' + item.code" @click.stop="copyText(item.code, '编码')">
+                              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                                <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                              </svg>
+                            </button>
+                          </span>
+                          <span class="sg2-cg-name-wrap">
+                            <span class="sg2-cg-name">{{item.name}}</span>
+                            <button type="button" class="sg2-copy-btn" :title="'复制名称 ' + item.name" :aria-label="'复制名称 ' + item.name" @click.stop="copyText(item.name, '名称')">
+                              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                                <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                              </svg>
+                            </button>
+                          </span>
+                        </div>
+                        <span class="sg2-ev-trigger" :class="'is-' + itemSupport(item).tone">
+                          <span class="sg2-ev-dot"></span>
+                          <span>{{itemSupport(item).label}}</span>
+                          <span class="sg2-ev-arrow" aria-hidden="true">›</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div v-if="otherProcedures.length" class="sg2-cg-group">
+                    <div class="sg2-cg-head">
+                      <span class="sg2-cg-dot is-other" aria-hidden="true"></span>
+                      <span class="sg2-cg-title">其他操作</span>
+                      <span class="sg2-cg-count">共{{otherProcedures.length}}项</span>
+                    </div>
+                    <div class="sg2-cg-list">
+                      <div
+                        v-for="item in otherProcedures"
+                        :key="'oproc-' + item.code"
+                        role="button"
+                        tabindex="0"
+                        class="sg2-cg-row"
+                        :class="{'is-selected': isClinicalRowActive(item)}"
+                        @click="selectClinicalRow(item)"
+                        @keydown.enter.self="selectClinicalRow(item)"
+                      >
+                        <div class="sg2-cg-inline">
+                          <span class="sg2-cg-code-wrap">
+                            <span class="sg2-cg-code sg2-mono">{{item.code}}</span>
+                            <button type="button" class="sg2-copy-btn" :title="'复制编码 ' + item.code" :aria-label="'复制编码 ' + item.code" @click.stop="copyText(item.code, '编码')">
+                              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                                <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                              </svg>
+                            </button>
+                          </span>
+                          <span class="sg2-cg-name-wrap">
+                            <span class="sg2-cg-name">{{item.name}}</span>
+                            <button type="button" class="sg2-copy-btn" :title="'复制名称 ' + item.name" :aria-label="'复制名称 ' + item.name" @click.stop="copyText(item.name, '名称')">
+                              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+                                <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/>
+                              </svg>
+                            </button>
+                          </span>
+                        </div>
+                        <span class="sg2-ev-trigger" :class="'is-' + itemSupport(item).tone">
+                          <span class="sg2-ev-dot"></span>
+                          <span>{{itemSupport(item).label}}</span>
+                          <span class="sg2-ev-arrow" aria-hidden="true">›</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+                <div v-else class="sg2-ev-empty"><p>当前方案无手术及操作记录</p></div>
+              </div>
+
+              <!-- 关联分析 -->
+              <div v-else class="sg2-rel-panel">
+                <template v-if="relationInfo.hasPair">
+                  <div class="sg2-rel-head">
+                    <span class="sg2-rel-title">主诊断与主手术关联</span>
+                    <span class="sg2-rel-badge" :class="'is-' + relationInfo.tone">{{relationInfo.levelLabel}}</span>
+                  </div>
+                  <p class="sg2-rel-summary">{{relationInfo.summary}}</p>
+                  <div class="sg2-rel-pair">
+                    <div class="sg2-rel-node" role="button" tabindex="0" @click="selectClinicalRow(relationInfo.diagnosis)">
+                      <div class="sg2-rel-node-top">
+                        <span class="sg2-meta-tag is-blue">主诊</span>
+                        <span class="sg2-cg-code sg2-mono">{{relationInfo.diagnosis.code}}</span>
+                      </div>
+                      <div class="sg2-rel-node-name">{{relationInfo.diagnosis.name}}</div>
+                    </div>
+                    <span v-if="relationInfo.operation" class="sg2-rel-link" aria-hidden="true">⇄</span>
+                    <div v-if="relationInfo.operation" class="sg2-rel-node" role="button" tabindex="0" @click="selectClinicalRow(relationInfo.operation)">
+                      <div class="sg2-rel-node-top">
+                        <span class="sg2-meta-tag is-gray">主手术</span>
+                        <span class="sg2-cg-code sg2-mono">{{relationInfo.operation.code}}</span>
+                      </div>
+                      <div class="sg2-rel-node-name">{{relationInfo.operation.name}}</div>
+                    </div>
+                  </div>
+                  <div class="sg2-rel-dims">
+                    <div class="sg2-rel-dims-head">核验维度</div>
+                    <ul class="sg2-rel-dim-list">
+                      <li v-for="(dim, dIdx) in relationInfo.dimensions" :key="dIdx" class="sg2-rel-dim-item">
+                        <div class="sg2-rel-dim-left">
+                          <span class="sg2-rel-dim-label">{{dim.label}}</span>
+                          <span class="sg2-rel-dim-detail">{{dim.detail}}</span>
+                        </div>
+                        <span class="sg2-rel-badge" :class="'is-' + dim.tone">{{dim.state}}</span>
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+                <div v-else class="sg2-ev-empty"><p>{{relationInfo.summary}}</p></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Pane: 分析证据 -->
+        <aside class="sg2-col-right" aria-label="分析证据">
+          <div class="sg2-right-head">
+            <h2>分析证据</h2>
+            <button
+              v-if="codeFilter"
+              type="button"
+              class="sg2-clear-filter-link"
+              :title="'清除 ' + codeFilter + ' 筛选'"
+              @click="clearCodeFilter"
+            >显示全部</button>
+          </div>
+
+          <div class="sg2-ev-body">
+            <div v-if="evidenceSummary" class="sg2-ev-current">
+              <div class="sg2-ev-reason">{{evidenceSummary}}</div>
+            </div>
+
+            <div class="sg2-ev-source-tabs" role="tablist" aria-label="证据来源切换">
+              <button
+                type="button"
+                role="tab"
+                class="sg2-ev-source-tab"
+                :class="{'is-active': evidenceTab === 'medical'}"
+                :aria-selected="String(evidenceTab === 'medical')"
+                @click="evidenceTab = 'medical'"
+              >
+                <span>病历证据</span>
+                <span class="sg2-ev-source-count">{{medicalEvidenceList.length}}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="sg2-ev-source-tab"
+                :class="{'is-active': evidenceTab === 'knowledge'}"
+                :aria-selected="String(evidenceTab === 'knowledge')"
+                @click="evidenceTab = 'knowledge'"
+              >
+                <span>知识库证据</span>
+                <span class="sg2-ev-source-count">{{knowledgeEvidenceList.length}}</span>
+              </button>
+            </div>
+
+            <template v-if="evidenceTab === 'medical'">
+              <div v-if="evidenceDocGroups.length > 1" class="sg2-ev-type-tabs" role="tablist" aria-label="按文书类型筛选">
+                <button
+                  type="button"
+                  role="tab"
+                  class="sg2-ev-type-btn"
+                  :class="{'is-active': evidenceDocTypeFilter === 'all'}"
+                  :aria-selected="String(evidenceDocTypeFilter === 'all')"
+                  @click="evidenceDocTypeFilter = 'all'"
+                >
+                  <span>全部</span>
+                  <span class="sg2-ev-type-num">{{medicalEvidenceList.length}}</span>
+                </button>
+                <button
+                  v-for="grp in evidenceDocGroups"
+                  :key="grp.type"
+                  type="button"
+                  role="tab"
+                  class="sg2-ev-type-btn"
+                  :class="{'is-active': evidenceDocTypeFilter === grp.type}"
+                  :aria-selected="String(evidenceDocTypeFilter === grp.type)"
+                  @click="evidenceDocTypeFilter = grp.type"
+                >
+                  <span>{{grp.type}}</span>
+                  <span class="sg2-ev-type-num">{{grp.items.length}}</span>
+                </button>
+              </div>
+
+              <div v-if="visibleEvidenceDocGroups.length" class="sg2-ev-groups">
+                <section v-for="grp in visibleEvidenceDocGroups" :key="grp.type" class="sg2-ev-group">
+                  <div class="sg2-ev-group-head">
+                    <span class="sg2-ev-group-left">
+                      <svg class="sg2-ev-group-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9.5 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V5.5L9.5 2Z"/>
+                        <path d="M9.5 2v3.5H13M5.5 8.5h5M5.5 11h3.5"/>
+                      </svg>
+                      <span class="sg2-ev-group-title">{{grp.type}}</span>
+                    </span>
+                    <span class="sg2-ev-group-count">{{grp.items.length}} 条</span>
+                  </div>
+                  <div class="sg2-ev-list">
+                    <article
+                      v-for="ev in grp.items"
+                      :key="ev.id"
+                      class="sg2-ev-item"
+                      tabindex="0"
+                      title="点击查看文书原文"
+                      @click="openOriginModal(ev)"
+                      @keydown.enter.prevent="openOriginModal(ev)"
+                    >
+                      <div class="sg2-ev-item-meta">
+                        <b class="sg2-ev-source">{{evidenceSubTitle(ev)}}</b>
+                        <span v-if="ev.time" class="sg2-ev-time">{{ev.time}}</span>
+                      </div>
+                      <p class="sg2-ev-text">{{evidencePlainText(ev)}}</p>
+                    </article>
+                  </div>
+                </section>
+              </div>
+              <div v-else class="sg2-ev-empty">
+                <p>暂无病历证据</p>
+                <button v-if="codeFilter" type="button" class="sg2-link-btn" @click="clearCodeFilter">查看全部证据</button>
+              </div>
+            </template>
+
+            <template v-else>
+              <div v-if="knowledgeEvidenceList.length" class="sg2-kb-list">
+                <article
+                  v-for="kb in knowledgeEvidenceList"
+                  :key="kb.id"
+                  class="sg2-kb-item"
+                  tabindex="0"
+                  title="点击查看完整规则"
+                  @click="openOriginModal(kb)"
+                  @keydown.enter.prevent="openOriginModal(kb)"
+                >
+                  <h3 class="sg2-kb-title">{{kb.section}}</h3>
+                  <p class="sg2-kb-content">{{evidencePlainText(kb)}}</p>
+                  <div class="sg2-kb-source">
+                    <span class="sg2-kb-source-label">来源：</span>
+                    <span class="sg2-kb-book">{{kb.fullRecordTitle}}</span>
+                    <span v-if="kb.time" class="sg2-kb-sep">·</span>
+                    <span v-if="kb.time" class="sg2-kb-chapter">{{kb.time}}</span>
+                  </div>
+                </article>
+              </div>
+              <div v-else class="sg2-ev-empty">
+                <p>暂无知识库证据</p>
+                <button v-if="codeFilter" type="button" class="sg2-link-btn" @click="clearCodeFilter">查看全部证据</button>
+              </div>
+            </template>
+          </div>
+        </aside>
       </div>
     </div>
-  </aside>
+  </div>
 
   <!-- Original Medical Record Modal -->
   <div v-if="originEvidence" class="sg2-modal-backdrop" role="dialog" aria-modal="true" :aria-label="originEvidence.fullRecordTitle" @click.self="originEvidence = null">
@@ -466,41 +671,65 @@
     </div>
   </div>
 
-  <!-- Create Custom Scheme Modal -->
-  <div v-if="newSchemeOpen" class="sg2-modal-backdrop" role="dialog" aria-modal="true" aria-label="新建分组方案" @click.self="newSchemeOpen = false">
+  <!-- Upload Patient Files Modal -->
+  <div v-if="uploadOpen" class="sg2-modal-backdrop" role="dialog" aria-modal="true" aria-label="上传病历" @click.self="closeUploadDialog">
     <div class="sg2-modal sg2-modal-sm">
       <div class="sg2-modal-head">
-        <h3>新建分组方案</h3>
-        <button type="button" class="sg2-modal-close" aria-label="关闭新建方案弹窗" @click="newSchemeOpen = false">×</button>
+        <h3>上传病历</h3>
+        <button type="button" class="sg2-modal-close" aria-label="关闭上传弹窗" :disabled="uploading" @click="closeUploadDialog">×</button>
       </div>
-      <form class="sg2-modal-body sg2-form" @submit.prevent="submitNewScheme">
-        <label class="sg2-field">
-          <span>分组编码 <em>*</em></span>
-          <input v-model="newSchemeDraft.code" type="text" placeholder="例如 FM11 或 K80.0:51.23" required>
+      <div class="sg2-modal-body">
+        <label
+          class="sg2-dropzone"
+          :class="{'is-dragover': uploadDragover}"
+          @dragover.prevent="uploadDragover = true"
+          @dragleave.prevent="uploadDragover = false"
+          @drop.prevent="handleUploadDrop"
+        >
+          <input
+            ref="uploadInput"
+            type="file"
+            class="sg2-file-input"
+            multiple
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.json,.txt,.xml"
+            @change="handleUploadChange"
+          >
+          <svg class="sg2-drop-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4"/>
+            <path d="M7 9l5-5 5 5"/>
+            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <p class="sg2-drop-title">点击选择文件，或拖拽文件到此处</p>
+          <p class="sg2-drop-hint">支持 PDF、Word、Excel、CSV、JSON、XML、TXT 格式，单个文件不超过 20MB</p>
         </label>
-        <label class="sg2-field">
-          <span>分组名称 <em>*</em></span>
-          <input v-model="newSchemeDraft.title" type="text" placeholder="例如 经皮冠状动脉支架植入，伴严重并发症" required>
-        </label>
-        <div class="sg2-form-row">
-          <label class="sg2-field">
-            <span>{{activePatient.payMode === 'DIP' ? '病种分值' : '相对权重 RW'}}</span>
-            <input v-model="newSchemeDraft.rw" type="number" step="0.01" min="0.01" required>
-          </label>
-          <label class="sg2-field">
-            <span>{{activePatient.payMode === 'DIP' ? '点值（元/分）' : '费率（元/RW）'}}</span>
-            <input v-model="newSchemeDraft.rate" type="number" step="1" min="1" required>
-          </label>
-        </div>
-        <label class="sg2-field">
-          <span>并发症 / 分组说明</span>
-          <input v-model="newSchemeDraft.ccLevel" type="text" placeholder="例如 并发症等级 MCC">
-        </label>
-        <div class="sg2-modal-foot sg2-modal-foot-inline">
-          <button type="button" class="sg2-btn sg2-btn-ghost" @click="newSchemeOpen = false">取消</button>
-          <button type="submit" class="sg2-btn sg2-btn-primary">保存方案</button>
-        </div>
-      </form>
+
+        <div v-if="uploadError" class="sg2-upload-error" role="alert">{{uploadError}}</div>
+
+        <ul v-if="uploadFiles.length" class="sg2-upload-list">
+          <li v-for="(file, idx) in uploadFiles" :key="file.name + '-' + file.size + '-' + idx" class="sg2-upload-item">
+            <div class="sg2-upload-file-meta">
+              <span class="sg2-upload-file-name" :title="file.name">{{file.name}}</span>
+              <span class="sg2-upload-file-size">{{formatFileSize(file.size)}}</span>
+            </div>
+            <button
+              type="button"
+              class="sg2-upload-remove"
+              :disabled="uploading"
+              :aria-label="'移除 ' + file.name"
+              @click="removeUploadFile(idx)"
+            >×</button>
+          </li>
+        </ul>
+      </div>
+      <div class="sg2-modal-foot">
+        <button type="button" class="sg2-btn sg2-btn-ghost" :disabled="uploading" @click="closeUploadDialog">取消</button>
+        <button
+          type="button"
+          class="sg2-btn sg2-btn-primary"
+          :disabled="uploading || !uploadFiles.length"
+          @click="submitUpload"
+        >{{uploading ? '上传中…' : '开始上传'}}</button>
+      </div>
     </div>
   </div>
 </section>

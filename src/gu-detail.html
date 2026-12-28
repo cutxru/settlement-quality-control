@@ -1,0 +1,355 @@
+<div class="gd-page">
+  <header class="gd-topbar">
+    <div class="gd-topbar-left">
+      <button type="button" class="gd-back-btn" @click="$emit('back')">
+        <i class="el-icon-arrow-left" aria-hidden="true"></i>
+        <span>返回列表</span>
+      </button>
+      <span class="gd-sep" aria-hidden="true"></span>
+      <h1 class="gd-patient-name">{{ info.name }}</h1>
+      <span class="gd-patient-demo">{{ info.sex }} · {{ info.age }} 岁</span>
+      <span class="gd-sep" aria-hidden="true"></span>
+      <span class="gd-meta-item">住院号 {{ info.admission }}</span>
+      <span class="gd-sep" aria-hidden="true"></span>
+      <span class="gd-meta-item">{{ info.department }}</span>
+      <span class="gd-sep" aria-hidden="true"></span>
+      <span class="gd-meta-item">{{ info.admissionDate }} 至 {{ info.dischargeDate }}（{{ info.hospitalDays }} 天）</span>
+    </div>
+    <button type="button" class="gd-case-btn" @click="caseDialogVisible = true">
+      <i class="el-icon-document" aria-hidden="true"></i>
+      <span>病案信息</span>
+    </button>
+  </header>
+
+  <div class="gd-scroll">
+    <div class="gd-container">
+      <!-- Blue Hero Grouping Result Card -->
+      <section class="gd-hero" :class="{'is-downgrade': activeScheme === 'FM15'}" aria-label="分组结果">
+        <div class="gd-hero-left">
+          <div class="gd-hero-status">
+            <i class="el-icon-circle-check" aria-hidden="true"></i>
+            <span>{{ scheme.statusText }}</span>
+            <span class="gd-hero-pipe" aria-hidden="true">|</span>
+            <span>{{ info.groupingScheme }}</span>
+          </div>
+          <div class="gd-hero-title-row">
+            <span class="gd-hero-code">{{ scheme.code }}</span>
+            <h2 class="gd-hero-name">{{ scheme.name }}</h2>
+          </div>
+          <p class="gd-hero-sub">{{ scheme.subtitle }}</p>
+        </div>
+
+        <div class="gd-hero-metrics">
+          <div class="gd-hero-metric">
+            <span class="gd-hero-metric-label">支付标准</span>
+            <strong class="gd-hero-metric-val">¥ {{ money(settlement.standardPay) }}</strong>
+          </div>
+          <div class="gd-hero-metric">
+            <span class="gd-hero-metric-label">实际费用</span>
+            <strong class="gd-hero-metric-val">¥ {{ money(settlement.actualCost) }}</strong>
+          </div>
+          <div class="gd-hero-metric">
+            <span class="gd-hero-metric-label">{{ settlement.isGain ? '预计结余' : '预计超支' }}</span>
+            <strong class="gd-hero-metric-val" :class="settlement.isGain ? 'is-gain' : 'is-loss'">
+              {{ settlement.isGain ? '¥ ' + money(settlement.balance) : '- ¥ ' + money(Math.abs(settlement.balance)) }}
+            </strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Tabbed Content Card -->
+      <section class="gd-card">
+        <div class="gd-card-head">
+          <nav class="gd-tabs" role="tablist" aria-label="分组详情视图">
+            <button
+              v-for="tab in tabs"
+              :key="tab.key"
+              type="button"
+              role="tab"
+              class="gd-tab"
+              :class="{'is-active': activeTab === tab.key}"
+              :aria-selected="String(activeTab === tab.key)"
+              @click="activeTab = tab.key"
+            >
+              {{ tab.label }}
+            </button>
+          </nav>
+
+          <div class="gd-head-right">
+            <div class="gd-scheme-toggle" role="group" aria-label="切换分组方案">
+              <button
+                v-for="code in schemeCodes"
+                :key="code"
+                type="button"
+                class="gd-scheme-btn"
+                :class="{'is-active': activeScheme === code}"
+                :aria-pressed="String(activeScheme === code)"
+                @click="activeScheme = code"
+              >
+                {{ code }}
+              </button>
+            </div>
+            <button type="button" class="gd-compare-btn" @click="compareDialogVisible = true">
+              <i class="el-icon-sort gd-rotate-icon" aria-hidden="true"></i>
+              <span>方案对比</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: 入组依据 -->
+        <div v-if="activeTab === 'basis'" class="gd-basis-wrap">
+          <div class="gd-basis-head">
+            <div class="gd-col-dx">
+              <i class="el-icon-first-aid-kit" aria-hidden="true"></i>
+              <span>诊断与手术</span>
+            </div>
+            <div class="gd-col-ev">
+              <i class="el-icon-document" aria-hidden="true"></i>
+              <span>病历证据</span>
+            </div>
+          </div>
+
+          <div class="gd-basis-list">
+            <article
+              v-for="item in items"
+              :key="item.id"
+              class="gd-basis-row"
+              :class="{'is-excluded': activeScheme === 'FM15' && item.excludedInFM15}"
+              tabindex="0"
+              role="button"
+              :aria-label="'查看' + item.name + '病历原文'"
+              @click="openExcerpt(item)"
+              @keydown.enter.prevent="openExcerpt(item)"
+            >
+              <div class="gd-col-dx gd-dx-cell">
+                <span class="gd-role-pill" :class="'is-' + item.roleType">{{ item.role }}</span>
+                <div class="gd-dx-info">
+                  <div class="gd-dx-title-line">
+                    <strong class="gd-dx-name">{{ item.name }}</strong>
+                    <span v-if="item.ccTag && activeScheme === 'FM13'" class="gd-cc-tag">{{ item.ccTag }}</span>
+                    <span v-else-if="item.excludedInFM15 && activeScheme === 'FM15'" class="gd-excluded-tag">未计入 CC</span>
+                  </div>
+                  <span class="gd-dx-code">{{ item.code }}</span>
+                </div>
+              </div>
+
+              <div class="gd-col-ev gd-ev-cell">
+                <p class="gd-ev-text">
+                  <span>{{ item.evidencePrefix }}</span><mark class="gd-hl">{{ item.evidenceHighlight }}</mark><span>{{ item.evidenceSuffix }}</span>
+                </p>
+                <div class="gd-ev-meta">
+                  <span>{{ item.docSource }}</span>
+                  <span class="gd-ev-dot" aria-hidden="true">|</span>
+                  <span>{{ item.docDate }}</span>
+                  <span v-if="item.excludedInFM15 && activeScheme === 'FM15'" class="gd-ev-note">{{ item.fm15Note }}</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Tab 2: 入组路径 -->
+        <div v-else-if="activeTab === 'path'" class="gd-path-wrap">
+          <ol class="gd-path-list">
+            <li v-for="(step, idx) in scheme.steps" :key="step.step" class="gd-path-step" :class="{'is-final': idx === scheme.steps.length - 1}">
+              <div class="gd-step-rail">
+                <span class="gd-step-num">{{ step.step }}</span>
+                <span v-if="idx < scheme.steps.length - 1" class="gd-step-line" aria-hidden="true"></span>
+              </div>
+              <div class="gd-step-body">
+                <div class="gd-step-top">
+                  <strong class="gd-step-title">{{ step.title }}</strong>
+                  <span class="gd-step-result">{{ step.result }}</span>
+                </div>
+                <p class="gd-step-detail">{{ step.detail }}</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Tab 3: 结算明细 -->
+        <div v-else class="gd-settlement-wrap">
+          <div class="gd-kpi-grid">
+            <div class="gd-kpi">
+              <span class="gd-kpi-label">相对权重（RW）</span>
+              <strong class="gd-kpi-val">{{ settlement.rw.toFixed(2) }}</strong>
+              <span class="gd-kpi-sub">基础费率 ¥ {{ money(settlement.baseRate) }} / RW</span>
+            </div>
+            <div class="gd-kpi">
+              <span class="gd-kpi-label">医保支付标准</span>
+              <strong class="gd-kpi-val">¥ {{ money(settlement.standardPay) }}</strong>
+              <span class="gd-kpi-sub">{{ settlement.rw.toFixed(2) }} × {{ money(settlement.baseRate) }}</span>
+            </div>
+            <div class="gd-kpi">
+              <span class="gd-kpi-label">住院实际费用</span>
+              <strong class="gd-kpi-val">¥ {{ money(settlement.actualCost) }}</strong>
+              <span class="gd-kpi-sub">费用倍率 {{ settlement.ratio.toFixed(2) }} · {{ settlement.ratioLabel }}</span>
+            </div>
+            <div class="gd-kpi" :class="settlement.isGain ? 'is-gain-kpi' : 'is-loss-kpi'">
+              <span class="gd-kpi-label">{{ settlement.isGain ? '预计结余' : '预计超支' }}</span>
+              <strong class="gd-kpi-val">{{ settlement.isGain ? '¥ ' + money(settlement.balance) : '- ¥ ' + money(Math.abs(settlement.balance)) }}</strong>
+              <span class="gd-kpi-sub">{{ settlement.isGain ? '结余比例 ' : '超支比例 ' }}{{ settlement.balancePct.toFixed(1) }}%</span>
+            </div>
+          </div>
+
+          <div class="gd-fund-strip">
+            <div class="gd-fund-item">
+              <span>统筹基金支付</span>
+              <strong>¥ {{ money(settlement.fundPay) }}</strong>
+            </div>
+            <div class="gd-fund-item">
+              <span>个人自付</span>
+              <strong>¥ {{ money(settlement.selfPay) }}</strong>
+            </div>
+            <div class="gd-fund-item">
+              <span>报销比例</span>
+              <strong>{{ settlement.reimburseRate.toFixed(1) }}%</strong>
+            </div>
+            <div class="gd-fund-item">
+              <span>结算方式</span>
+              <strong>按病组付费（DRG）</strong>
+            </div>
+          </div>
+
+          <div class="gd-cost-section">
+            <div class="gd-cost-head">
+              <h3>费用构成明细</h3>
+              <span>合计 ¥ {{ money(costBreakdown.total) }}</span>
+            </div>
+            <div class="gd-stacked-bar" role="img" aria-label="住院费用结构占比图">
+              <span
+                v-for="item in costBreakdown.items"
+                :key="item.key"
+                class="gd-bar-seg"
+                :style="{ width: item.pct + '%', background: item.color }"
+                :title="item.label + '：¥ ' + money(item.amount) + '（' + item.pct.toFixed(1) + '%）'"
+              ></span>
+            </div>
+            <table class="gd-cost-table">
+              <thead>
+                <tr>
+                  <th>费用类别</th>
+                  <th class="is-right">金额（元）</th>
+                  <th class="is-right">占比</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in costBreakdown.items" :key="item.key">
+                  <td>
+                    <span class="gd-swatch" :style="{ background: item.color }"></span>
+                    <span>{{ item.label }}</span>
+                  </td>
+                  <td class="is-right gd-mono">{{ money(item.amount) }}</td>
+                  <td class="is-right gd-mono">{{ item.pct.toFixed(1) }}%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Case Info Modal -->
+  <el-dialog title="病案信息" :visible.sync="caseDialogVisible" width="560px" append-to-body custom-class="gd-dialog">
+    <dl class="gd-case-grid">
+      <div><dt>患者姓名</dt><dd>{{ info.name }}</dd></div>
+      <div><dt>性别 / 年龄</dt><dd>{{ info.sex }} · {{ info.age }} 岁</dd></div>
+      <div><dt>住院号</dt><dd class="gd-mono">{{ info.admission }}</dd></div>
+      <div><dt>出院科室</dt><dd>{{ info.department }}</dd></div>
+      <div><dt>所在病区</dt><dd>{{ info.ward }}</dd></div>
+      <div><dt>主治医师</dt><dd>{{ info.physician }}</dd></div>
+      <div><dt>入院时间</dt><dd class="gd-mono">{{ info.admissionDate }}</dd></div>
+      <div><dt>出院时间</dt><dd class="gd-mono">{{ info.dischargeDate }}</dd></div>
+      <div><dt>住院天数</dt><dd>{{ info.hospitalDays }} 天</dd></div>
+      <div><dt>离院方式</dt><dd>{{ info.dischargeWay }}</dd></div>
+      <div class="gd-span-2"><dt>医疗付费方式</dt><dd>{{ info.settlementMethod }}</dd></div>
+      <div class="gd-span-2"><dt>主诉</dt><dd>{{ info.chiefComplaint }}</dd></div>
+    </dl>
+    <span slot="footer">
+      <el-button size="small" type="primary" @click="caseDialogVisible = false">关闭</el-button>
+    </span>
+  </el-dialog>
+
+  <!-- Scheme Comparison Modal -->
+  <el-dialog title="方案对比（FM13 vs FM15）" :visible.sync="compareDialogVisible" width="680px" append-to-body custom-class="gd-dialog">
+    <table class="gd-compare-table">
+      <thead>
+        <tr>
+          <th>对比项</th>
+          <th :class="{'is-current-col': activeScheme === 'FM13'}">FM13（推荐）</th>
+          <th :class="{'is-current-col': activeScheme === 'FM15'}">FM15（降组参考）</th>
+          <th>差值（FM13 − FM15）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>分组名称</td>
+          <td>经皮冠状动脉支架植入</td>
+          <td>经皮冠状动脉支架植入</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>并发症等级</td>
+          <td><span class="gd-cc-tag">CC</span> 一般并发症或合并症</td>
+          <td>无并发症或合并症</td>
+          <td>关键项：心力衰竭</td>
+        </tr>
+        <tr>
+          <td>相对权重（RW）</td>
+          <td class="gd-mono">{{ comparison.fm13.rw.toFixed(2) }}</td>
+          <td class="gd-mono">{{ comparison.fm15.rw.toFixed(2) }}</td>
+          <td class="gd-mono is-pos">+{{ comparison.rwDiff.toFixed(2) }}</td>
+        </tr>
+        <tr>
+          <td>支付标准</td>
+          <td class="gd-mono">¥ {{ money(comparison.fm13.standardPay) }}</td>
+          <td class="gd-mono">¥ {{ money(comparison.fm15.standardPay) }}</td>
+          <td class="gd-mono is-pos">+¥ {{ money(comparison.payDiff) }}</td>
+        </tr>
+        <tr>
+          <td>实际费用</td>
+          <td class="gd-mono">¥ {{ money(comparison.fm13.actualCost) }}</td>
+          <td class="gd-mono">¥ {{ money(comparison.fm15.actualCost) }}</td>
+          <td class="gd-mono">¥ 0.00</td>
+        </tr>
+        <tr>
+          <td>预计盈亏</td>
+          <td class="gd-mono is-pos">¥ {{ money(comparison.fm13.balance) }}</td>
+          <td class="gd-mono is-neg">- ¥ {{ money(Math.abs(comparison.fm15.balance)) }}</td>
+          <td class="gd-mono is-pos">+¥ {{ money(comparison.balanceDiff) }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="gd-compare-tip">差异说明：病程记录及超声心动图支持心力衰竭（I50.900，CC）诊断，按编码规则纳入后可由 FM15 提升至 FM13，增加支付标准 ¥ {{ money(comparison.payDiff) }}。</p>
+    <span slot="footer">
+      <el-button size="small" @click="selectSchemeFromCompare('FM15')">查看 FM15</el-button>
+      <el-button size="small" type="primary" @click="selectSchemeFromCompare('FM13')">采用 FM13</el-button>
+    </span>
+  </el-dialog>
+
+  <!-- Medical Record Excerpt Modal -->
+  <el-dialog
+    :title="activeExcerpt ? activeExcerpt.name + '（' + activeExcerpt.code + '）' : '病历原文'"
+    :visible.sync="excerptDialogVisible"
+    width="580px"
+    append-to-body
+    custom-class="gd-dialog"
+  >
+    <div v-if="activeExcerpt" class="gd-excerpt-body">
+      <div class="gd-excerpt-meta">
+        <span>{{ activeExcerpt.docSource }}</span>
+        <span>{{ activeExcerpt.docDate }}</span>
+      </div>
+      <div class="gd-excerpt-label">核心依据句</div>
+      <p class="gd-excerpt-box">
+        {{ activeExcerpt.evidencePrefix }}<mark class="gd-hl">{{ activeExcerpt.evidenceHighlight }}</mark>{{ activeExcerpt.evidenceSuffix }}
+      </p>
+      <div class="gd-excerpt-label">病历原文节选</div>
+      <p class="gd-excerpt-box is-full">{{ activeExcerpt.fullExcerpt }}</p>
+    </div>
+    <span slot="footer">
+      <el-button size="small" type="primary" @click="excerptDialogVisible = false">关闭</el-button>
+    </span>
+  </el-dialog>
+</div>
