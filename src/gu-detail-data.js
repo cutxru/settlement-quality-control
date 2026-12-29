@@ -126,7 +126,7 @@ export const GU_SCHEMES = {
       { step: '02', title: '治疗方式分流', result: '外科手术组', detail: '存在主要手术 36.0700（经皮冠状动脉药物洗脱支架置入术），进入手术操作组。' },
       { step: '03', title: '核心疾病诊断相关组（ADRG）', result: 'FM1', detail: '主要手术匹配「经皮冠状动脉支架植入」，入组核心组 FM1。' },
       { step: '04', title: '并发症与合并症判定（CC/MCC）', result: '命中 CC', detail: '其他诊断 I50.900（心力衰竭）经病历证据核实为一般并发症/合并症（CC），排除项核验通过。' },
-      { step: '05', title: '最终 DRG 入组结果', result: 'FM13', detail: 'FM1 + 一般并发症/合并症（CC）→ 最终入组 FM13，相对权重 RW 2.65。' },
+      { step: '05', title: '最终 DRG 入组结果', result: 'FM13', detail: 'FM1 + 一般并发症/合并症（CC）→ 最终入组 FM13，权重 2.65。' },
     ],
   },
   FM15: {
@@ -146,7 +146,7 @@ export const GU_SCHEMES = {
       { step: '02', title: '治疗方式分流', result: '外科手术组', detail: '存在主要手术 36.0700（经皮冠状动脉药物洗脱支架置入术），进入手术操作组。' },
       { step: '03', title: '核心疾病诊断相关组（ADRG）', result: 'FM1', detail: '主要手术匹配「经皮冠状动脉支架植入」，入组核心组 FM1。' },
       { step: '04', title: '并发症与合并症判定（CC/MCC）', result: '未命中', detail: '假设不纳入 I50.900（心力衰竭）CC 诊断，其他诊断 I10.x00 未触发 CC/MCC。' },
-      { step: '05', title: '最终 DRG 入组结果', result: 'FM15', detail: 'FM1 + 无并发症/合并症 → 降组至 FM15，相对权重 RW 2.21。' },
+      { step: '05', title: '最终 DRG 入组结果', result: 'FM15', detail: 'FM1 + 无并发症/合并症 → 降组至 FM15，权重 2.21。' },
     ],
   },
 };

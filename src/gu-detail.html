@@ -135,7 +135,7 @@
 
               <div class="gd-col-ev gd-ev-cell">
                 <p class="gd-ev-text">
-                  <span>{{ item.evidencePrefix }}</span><mark class="gd-hl">{{ item.evidenceHighlight }}</mark><span>{{ item.evidenceSuffix }}</span>
+                  <span>{{ item.evidencePrefix }}</span><span>{{ item.evidenceHighlight }}</span><span>{{ item.evidenceSuffix }}</span>
                 </p>
                 <div class="gd-ev-meta">
                   <span>{{ item.docSource }}</span>
@@ -171,9 +171,9 @@
         <div v-else class="gd-settlement-wrap">
           <div class="gd-kpi-grid">
             <div class="gd-kpi">
-              <span class="gd-kpi-label">相对权重（RW）</span>
+              <span class="gd-kpi-label">权重</span>
               <strong class="gd-kpi-val">{{ settlement.rw.toFixed(2) }}</strong>
-              <span class="gd-kpi-sub">基础费率 ¥ {{ money(settlement.baseRate) }} / RW</span>
+              <span class="gd-kpi-sub">基础费率 ¥ {{ money(settlement.baseRate) }}</span>
             </div>
             <div class="gd-kpi">
               <span class="gd-kpi-label">医保支付标准</span>
@@ -296,7 +296,7 @@
           <td>关键项：心力衰竭</td>
         </tr>
         <tr>
-          <td>相对权重（RW）</td>
+          <td>权重</td>
           <td class="gd-mono">{{ comparison.fm13.rw.toFixed(2) }}</td>
           <td class="gd-mono">{{ comparison.fm15.rw.toFixed(2) }}</td>
           <td class="gd-mono is-pos">+{{ comparison.rwDiff.toFixed(2) }}</td>
@@ -343,7 +343,7 @@
       </div>
       <div class="gd-excerpt-label">核心依据句</div>
       <p class="gd-excerpt-box">
-        {{ activeExcerpt.evidencePrefix }}<mark class="gd-hl">{{ activeExcerpt.evidenceHighlight }}</mark>{{ activeExcerpt.evidenceSuffix }}
+        {{ activeExcerpt.evidencePrefix }}{{ activeExcerpt.evidenceHighlight }}{{ activeExcerpt.evidenceSuffix }}
       </p>
       <div class="gd-excerpt-label">病历原文节选</div>
       <p class="gd-excerpt-box is-full">{{ activeExcerpt.fullExcerpt }}</p>

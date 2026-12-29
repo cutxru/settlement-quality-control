@@ -1,0 +1,748 @@
+<div class="de-root">
+  <!-- Left Panel: EMR Document Navigation -->
+  <aside class="de-emr-nav" :class="{ 'is-collapsed': navCollapsed }" aria-label="病历文书目录">
+    <div class="de-emr-nav-top">
+      <button
+        type="button"
+        class="de-hamburger-btn"
+        :title="navCollapsed ? '展开病历目录' : '收起病历目录'"
+        :aria-label="navCollapsed ? '展开病历目录' : '收起病历目录'"
+        :aria-expanded="String(!navCollapsed)"
+        @click="navCollapsed = !navCollapsed"
+      >
+        <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
+          <path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="de-emr-nav-list">
+      <button
+        v-for="item in menuItems"
+        :key="item.id"
+        type="button"
+        class="de-emr-nav-item"
+        :class="{ 'is-active': activeDocId === item.id }"
+        :title="item.label"
+        @click="selectDoc(item.id)"
+      >
+        <span v-if="!navCollapsed" class="de-emr-nav-label">{{ item.label }}</span>
+        <span v-else class="de-emr-nav-abbr">{{ item.label.slice(0, 1) }}</span>
+        <span v-if="item.count > 0 && !navCollapsed" class="de-emr-badge">{{ item.count }}</span>
+        <svg
+          v-if="item.expandable && !navCollapsed"
+          class="de-emr-chevron"
+          :class="{ 'is-open': activeDocId === item.id }"
+          viewBox="0 0 12 12"
+          width="11"
+          height="11"
+          aria-hidden="true"
+        >
+          <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Center Panel: EMR Document Viewer -->
+  <section class="de-doc-pane" ref="docPane" aria-label="病历内容区">
+    <!-- 病案首页 -->
+    <div v-if="activeDocId === 'homepage'" class="de-doc-sheet">
+      <h1 class="de-doc-title">病案首页</h1>
+
+      <div class="de-doc-meta-bar">
+        <span><label>病案号</label><strong>{{ patientHeader.caseNo }}</strong></span>
+        <span><label>住院号</label><strong>{{ patientHeader.admissionNo }}</strong></span>
+        <span><label>入院时间</label><strong>{{ patientHeader.admissionTime }}</strong></span>
+        <span><label>姓名</label><strong>{{ patientHeader.name }}</strong></span>
+        <span><label>性别</label><strong>{{ patientHeader.sex }}</strong></span>
+        <span><label>年龄</label><strong>{{ patientHeader.age }}</strong></span>
+      </div>
+
+      <!-- 患者基本信息 -->
+      <section class="de-doc-section">
+        <h2 class="de-doc-section-title">患者基本信息</h2>
+        <div class="de-info-grid">
+          <template v-for="(row, rIdx) in homepage.basicRows">
+            <div
+              v-for="(cell, cIdx) in row"
+              :key="'basic-' + rIdx + '-' + cIdx"
+              class="de-info-cell"
+              :class="[cell.span ? 'de-span-' + cell.span : '', !cell.label ? 'de-info-cell-empty' : '']"
+            >
+              <span v-if="cell.label" class="de-info-label">{{ cell.label }}</span>
+              <span v-if="cell.label" class="de-info-value">{{ cell.value }}</span>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <!-- 入院出院信息 -->
+      <section class="de-doc-section">
+        <h2 class="de-doc-section-title">入院出院信息</h2>
+        <div class="de-info-grid">
+          <template v-for="(row, rIdx) in homepage.admissionRows">
+            <div
+              v-for="(cell, cIdx) in row"
+              :key="'adm-' + rIdx + '-' + cIdx"
+              class="de-info-cell"
+              :class="[cell.span ? 'de-span-' + cell.span : '', !cell.label ? 'de-info-cell-empty' : '']"
+            >
+              <span v-if="cell.label" class="de-info-label">{{ cell.label }}</span>
+              <span v-if="cell.label" class="de-info-value">{{ cell.value }}</span>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <!-- 诊断列表 -->
+      <section class="de-doc-section">
+        <h2 class="de-doc-section-title">诊断列表</h2>
+        <div class="de-table-wrap">
+          <table class="de-doc-table de-diag-table">
+            <thead>
+              <tr>
+                <th style="width: 50%">名称</th>
+                <th style="width: 25%">编码</th>
+                <th style="width: 25%">入院病情</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="diag in homepage.diagnoses"
+                :key="diag.code"
+                :class="{ 'is-highlighted': highlightedCode && diag.code.slice(0, 5) === highlightedCode.slice(0, 5) }"
+              >
+                <td>{{ diag.name }}</td>
+                <td class="de-mono">{{ diag.code }}</td>
+                <td>{{ diag.condition }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="de-main-diag-summary">
+          <span><label>主要诊断名称</label><strong>{{ homepage.mainDiagnosisName }}</strong></span>
+          <span><label>主要诊断编码</label><strong class="de-mono">{{ homepage.mainDiagnosisCode }}</strong></span>
+        </div>
+      </section>
+
+      <!-- 手术列表 -->
+      <section class="de-doc-section de-doc-section-last">
+        <h2 class="de-doc-section-title">手术列表</h2>
+        <div class="de-table-wrap">
+          <table class="de-doc-table de-surg-table">
+            <thead>
+              <tr>
+                <th rowspan="2">名称</th>
+                <th rowspan="2">编码</th>
+                <th rowspan="2">日期</th>
+                <th rowspan="2">级别</th>
+                <th rowspan="2">愈合</th>
+                <th rowspan="2">择期</th>
+                <th colspan="3" class="de-th-center">手术操作</th>
+                <th colspan="2" class="de-th-center">麻醉</th>
+              </tr>
+              <tr>
+                <th class="de-th-center">术者</th>
+                <th class="de-th-center">Ⅰ助</th>
+                <th class="de-th-center">Ⅱ助</th>
+                <th class="de-th-center">方式</th>
+                <th class="de-th-center">麻醉师</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="sur in homepage.surgeries"
+                :key="sur.code"
+                :class="{ 'is-highlighted': highlightedCode === sur.code }"
+              >
+                <td>{{ sur.name }}</td>
+                <td class="de-mono">{{ sur.code }}</td>
+                <td class="de-mono">{{ sur.date }}</td>
+                <td>{{ sur.level }}</td>
+                <td>{{ sur.healing }}</td>
+                <td>{{ sur.elective }}</td>
+                <td class="de-td-center">{{ sur.surgeon }}</td>
+                <td class="de-td-center">{{ sur.firstAssist }}</td>
+                <td class="de-td-center">{{ sur.secondAssist }}</td>
+                <td class="de-td-center">{{ sur.anesthesiaMethod }}</td>
+                <td class="de-td-center">{{ sur.anesthesiologist }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 其他病历文书 -->
+    <div v-else-if="activeDocument" class="de-doc-sheet">
+      <h1 class="de-doc-title">{{ activeDocument.title }}</h1>
+      <div class="de-doc-meta-bar">
+        <span><label>患者</label><strong>{{ patientHeader.name }}（{{ patientHeader.sex }}，{{ patientHeader.age }}）</strong></span>
+        <span><label>病案号</label><strong class="de-mono">{{ patientHeader.caseNo }}</strong></span>
+        <span class="de-doc-subtitle-inline">{{ activeDocument.subtitle }}</span>
+      </div>
+
+      <section
+        v-for="(sec, sIdx) in activeDocument.sections"
+        :key="sec.heading"
+        class="de-doc-section"
+        :class="{ 'de-doc-section-last': sIdx === activeDocument.sections.length - 1 }"
+      >
+        <h2 class="de-doc-section-title">{{ sec.heading }}</h2>
+        <div class="de-record-rows">
+          <div v-for="row in sec.rows" :key="row.label" class="de-record-row">
+            <span class="de-record-label">{{ row.label }}</span>
+            <p class="de-record-text">{{ row.value }}</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 空状态 -->
+    <div v-else class="de-doc-empty">
+      <div class="de-doc-empty-title">{{ activeMenuItem ? activeMenuItem.label : '病历文书' }}暂无记录</div>
+      <p class="de-doc-empty-desc">当前住院次未产生该类文书记录，可切换其他已归档病历继续核对。</p>
+      <button type="button" class="de-btn-secondary" @click="selectDoc('homepage')">返回病案首页</button>
+    </div>
+  </section>
+
+  <!-- Right Panel: DRG Enrollment Preview & Clinical Checks -->
+  <aside class="de-right-pane" aria-label="医保入组与质控核查">
+    <header class="de-right-header">
+      <div class="de-right-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="de-right-tab"
+          :class="{ 'is-active': rightTab === 'medication' }"
+          :aria-selected="String(rightTab === 'medication')"
+          @click="rightTab = 'medication'"
+        >用药核查</button>
+        <button
+          type="button"
+          role="tab"
+          class="de-right-tab"
+          :class="{ 'is-active': rightTab === 'surgery' }"
+          :aria-selected="String(rightTab === 'surgery')"
+          @click="rightTab = 'surgery'"
+        >手术核查</button>
+        <button
+          type="button"
+          role="tab"
+          class="de-right-tab"
+          :class="{ 'is-active': rightTab === 'preview' }"
+          :aria-selected="String(rightTab === 'preview')"
+          @click="rightTab = 'preview'"
+        >医保入组预览</button>
+      </div>
+      <button type="button" class="de-back-qc-btn" @click="handleBackToQc">返回质控</button>
+    </header>
+
+    <!-- Tab: 医保入组预览 -->
+    <div v-if="rightTab === 'preview'" class="de-right-body">
+      <!-- Card 1: DRG 分组结果 -->
+      <section class="de-card de-drg-card">
+        <div class="de-card-head">
+          <div class="de-card-head-left">
+            <h2 class="de-card-title">DRG 分组结果</h2>
+            <span class="de-card-version">{{ activeScheme.version }}</span>
+          </div>
+          <button
+            type="button"
+            class="de-other-schemes-btn"
+            @click="openOtherSchemes"
+          >
+            <span>其他方案</span>
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 第 1 条：分组结果（默认显示编号、名称、结余，其余折叠） -->
+        <div class="de-drg-result-body">
+          <div class="de-drg-summary">
+            <div class="de-drg-summary-main">
+              <span class="de-drg-code de-mono">{{ activeScheme.drgCode }}</span>
+              <div class="de-drg-name">{{ activeScheme.drgName }}</div>
+            </div>
+            <div class="de-drg-summary-balance">
+              <div class="de-drg-balance-label">
+                <span>结余</span>
+                <span class="de-status-tag" :class="settlement.isLoss ? 'is-loss' : 'is-surplus'">
+                  {{ settlement.balanceTag }}
+                </span>
+              </div>
+              <div class="de-kpi-value de-drg-balance-value de-mono" :class="settlement.isLoss ? 'is-loss-text' : 'is-surplus-text'">
+                {{ settlement.balanceText }}
+              </div>
+            </div>
+          </div>
+
+          <div v-if="resultDetailsExpanded" class="de-kpi-details">
+            <div class="de-kpi-cards-row">
+              <div class="de-kpi-box">
+                <div class="de-kpi-label">支付标准</div>
+                <div class="de-kpi-value de-mono">{{ settlement.standardPayText }}</div>
+              </div>
+
+              <div class="de-kpi-box">
+                <div class="de-kpi-label">
+                  <span>实际费用</span>
+                  <button
+                    v-if="!editingCost"
+                    type="button"
+                    class="de-edit-cost-btn"
+                    title="修改实际费用测算结余"
+                    aria-label="修改实际费用"
+                    @click="startEditCost"
+                  >
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                      <path d="M11.6 2.4a1.4 1.4 0 0 1 2 2L6.2 11.8l-2.9.8.8-2.9 7.5-7.3z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                      <path d="M2.5 13.8h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button
+                    v-if="!editingCost"
+                    type="button"
+                    class="de-refresh-cost-btn"
+                    :class="{ 'is-spinning': refreshingCost }"
+                    :disabled="refreshingCost"
+                    title="刷新最新实际费用"
+                    aria-label="刷新实际费用"
+                    @click="refreshActualCost"
+                  >
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                      <path d="M13.2 8a5.2 5.2 0 1 1-1.35-3.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                      <path d="M12.5 2.4v2.7h-2.7" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button
+                    v-if="!editingCost && isCostOverridden"
+                    type="button"
+                    class="de-reset-cost-btn"
+                    @click="resetActualCost"
+                  >重置</button>
+                </div>
+                <div v-if="!editingCost" class="de-kpi-value de-mono">{{ settlement.actualCostText }}</div>
+                <div v-else class="de-cost-editor">
+                  <input
+                    ref="costInput"
+                    v-model="costDraft"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="de-cost-input de-mono"
+                    aria-label="输入实际费用金额"
+                    placeholder="请输入金额"
+                    @keyup.enter="saveActualCost"
+                    @keyup.esc="cancelEditCost"
+                  />
+                  <div class="de-cost-editor-actions">
+                    <button type="button" class="de-cost-save" @click="saveActualCost">保存</button>
+                    <button type="button" class="de-cost-cancel" @click="cancelEditCost">取消</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="de-kpi-strip">
+              <div class="de-kpi-strip-item">
+                <span class="de-kpi-strip-label">权重</span>
+                <strong class="de-kpi-strip-val de-mono">{{ settlement.weightText }}</strong>
+              </div>
+              <span class="de-kpi-strip-sep" aria-hidden="true"></span>
+              <div class="de-kpi-strip-item">
+                <span class="de-kpi-strip-label">费用倍率</span>
+                <strong class="de-kpi-strip-val de-mono">{{ settlement.costRatioText }}</strong>
+              </div>
+              <span class="de-kpi-strip-sep" aria-hidden="true"></span>
+              <div class="de-kpi-strip-item">
+                <span class="de-kpi-strip-label">结算类型</span>
+                <span class="de-ratio-tag" :class="'is-' + settlement.ratioTone">
+                  {{ settlement.settlementType }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 第 2 条：入组过程（默认显示简略链条，详细过程折叠） -->
+        <div class="de-process-body">
+          <div class="de-process-brief">
+            <div class="de-process-brief-head">
+              <span class="de-process-brief-title">入组过程</span>
+            </div>
+            <div class="de-process-chain">
+              <template v-for="(node, nIdx) in activeScheme.processChain">
+                <span :key="'node-' + nIdx" class="de-process-chain-node de-mono">{{ node }}</span>
+                <span
+                  v-if="nIdx < activeScheme.processChain.length - 1"
+                  :key="'arrow-' + nIdx"
+                  class="de-process-chain-arrow"
+                  aria-hidden="true"
+                >→</span>
+              </template>
+            </div>
+          </div>
+
+          <ol v-if="processDetailsExpanded" class="de-process-list">
+            <li v-for="(step, idx) in activeScheme.groupingSteps" :key="step.stage" class="de-process-item">
+              <div class="de-process-node">{{ idx + 1 }}</div>
+              <div class="de-process-content">
+                <div class="de-process-stage">{{ step.stage }}</div>
+                <div class="de-process-result">{{ step.result }}</div>
+                <p class="de-process-detail">{{ step.detail }}</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- 底部双栏展开/收起操作条 -->
+        <div class="de-drg-footer-bar">
+          <button
+            type="button"
+            class="de-drg-footer-btn"
+            :class="{ 'is-open': resultDetailsExpanded }"
+            :aria-expanded="String(resultDetailsExpanded)"
+            @click="resultDetailsExpanded = !resultDetailsExpanded"
+          >
+            <span>{{ resultDetailsExpanded ? '收起分组详情' : '展开分组详情' }}</span>
+            <span class="de-footer-caret" :class="{ 'is-open': resultDetailsExpanded }" aria-hidden="true">▾</span>
+          </button>
+          <span class="de-drg-footer-sep" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="de-drg-footer-btn"
+            :class="{ 'is-open': processDetailsExpanded }"
+            :aria-expanded="String(processDetailsExpanded)"
+            @click="processDetailsExpanded = !processDetailsExpanded"
+          >
+            <span>{{ processDetailsExpanded ? '收起详细过程' : '展开详细过程' }}</span>
+            <span class="de-footer-caret" :class="{ 'is-open': processDetailsExpanded }" aria-hidden="true">▾</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Card 2: 诊断列表 / 手术列表 / 关联分析 -->
+      <section class="de-card de-clinical-card">
+        <div class="de-seg-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class="de-seg-tab"
+            :class="{ 'is-active': clinicalTab === 'diagnosis' }"
+            :aria-selected="String(clinicalTab === 'diagnosis')"
+            @click="clinicalTab = 'diagnosis'"
+          >诊断列表 ({{ diagnosisCount }})</button>
+          <button
+            type="button"
+            role="tab"
+            class="de-seg-tab"
+            :class="{ 'is-active': clinicalTab === 'surgery' }"
+            :aria-selected="String(clinicalTab === 'surgery')"
+            @click="clinicalTab = 'surgery'"
+          >手术列表 ({{ surgeryCount }})</button>
+          <button
+            type="button"
+            role="tab"
+            class="de-seg-tab"
+            :class="{ 'is-active': clinicalTab === 'relation' }"
+            :aria-selected="String(clinicalTab === 'relation')"
+            @click="clinicalTab = 'relation'"
+          >关联分析</button>
+        </div>
+
+        <!-- 诊断列表 -->
+        <div v-if="clinicalTab === 'diagnosis'" class="de-clinical-body">
+          <div
+            v-for="group in activeScheme.diagnosisGroups"
+            :key="group.key"
+            class="de-clinical-group"
+          >
+            <button
+              type="button"
+              class="de-group-header"
+              :aria-expanded="String(!collapsedGroups[group.key])"
+              @click="toggleGroup(group.key)"
+            >
+              <span class="de-group-marker" :style="{ background: group.markerColor }"></span>
+              <span class="de-group-title">{{ group.title }}</span>
+              <span class="de-group-count">共{{ group.items.length }}项</span>
+              <span class="de-group-line" aria-hidden="true"></span>
+              <svg
+                class="de-group-chevron"
+                :class="{ 'is-collapsed': collapsedGroups[group.key] }"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                aria-hidden="true"
+              >
+                <path d="M2.5 4.2L6 7.7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <div v-show="!collapsedGroups[group.key]" class="de-group-items">
+              <div
+                v-for="item in group.items"
+                :key="item.code"
+                class="de-clinical-item"
+                :class="{ 'is-primary': group.key === 'main' }"
+              >
+                <div class="de-clinical-item-main">
+                  <div class="de-clinical-item-left">
+                    <div class="de-code-line">
+                      <span v-if="item.showStatusIcon && group.key === 'main'" class="de-strong-icon" title="强病历证据支持" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="15" height="15">
+                          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                          <path d="M8 4.7v3.8M8 10.9v.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                      </span>
+                      <span class="de-code-text de-mono" :class="{ 'is-primary-code': group.key === 'main' }">{{ item.code }}</span>
+                      <button
+                        type="button"
+                        class="de-copy-btn"
+                        :title="'复制编码 ' + item.code"
+                        :aria-label="'复制编码 ' + item.code"
+                        @click="copyText(item.code, '编码')"
+                      >
+                        <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true">
+                          <rect x="5" y="4.5" width="7.5" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                          <path d="M3.5 11V3.5A1.2 1.2 0 0 1 4.7 2.3H10" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="de-name-line">
+                      <span class="de-name-text">{{ item.name }}</span>
+                      <button
+                        type="button"
+                        class="de-copy-btn"
+                        :title="'复制名称 ' + item.name"
+                        :aria-label="'复制名称 ' + item.name"
+                        @click="copyText(item.name, '名称')"
+                      >
+                        <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true">
+                          <rect x="5" y="4.5" width="7.5" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                          <path d="M3.5 11V3.5A1.2 1.2 0 0 1 4.7 2.3H10" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="de-support-btn"
+                    :class="'is-' + item.supportLevel"
+                    :aria-expanded="String(!!expandedEvidence[item.code])"
+                    @click="toggleEvidence(item.code)"
+                  >
+                    <span>{{ item.supportLabel }}</span>
+                    <svg
+                      class="de-support-chevron"
+                      :class="{ 'is-open': expandedEvidence[item.code] }"
+                      viewBox="0 0 12 12"
+                      width="11"
+                      height="11"
+                      aria-hidden="true"
+                    >
+                      <path d="M2.5 4.2L6 7.7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div v-if="expandedEvidence[item.code]" class="de-evidence-drawer">
+                  <div class="de-evidence-head">
+                    <span class="de-evidence-field">{{ item.evidenceField }}</span>
+                    <span class="de-evidence-doctype">{{ item.evidenceDocType }}</span>
+                  </div>
+                  <p class="de-evidence-text">{{ item.evidenceText }}</p>
+                  <div class="de-evidence-foot">
+                    <button
+                      type="button"
+                      class="de-locate-btn"
+                      @click="locateInEmr(item.targetDocId, item.code)"
+                    >定位至{{ item.evidenceDocType }}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 手术列表 -->
+        <div v-else-if="clinicalTab === 'surgery'" class="de-clinical-body">
+          <div
+            v-for="group in activeScheme.surgeryGroups"
+            :key="group.key"
+            class="de-clinical-group"
+          >
+            <button
+              type="button"
+              class="de-group-header"
+              :aria-expanded="String(!collapsedGroups[group.key])"
+              @click="toggleGroup(group.key)"
+            >
+              <span class="de-group-marker" :style="{ background: group.markerColor }"></span>
+              <span class="de-group-title">{{ group.title }}</span>
+              <span class="de-group-count">共{{ group.items.length }}项</span>
+              <span class="de-group-line" aria-hidden="true"></span>
+              <svg
+                class="de-group-chevron"
+                :class="{ 'is-collapsed': collapsedGroups[group.key] }"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                aria-hidden="true"
+              >
+                <path d="M2.5 4.2L6 7.7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <div v-show="!collapsedGroups[group.key]" class="de-group-items">
+              <div
+                v-for="item in group.items"
+                :key="item.code"
+                class="de-clinical-item"
+                :class="{ 'is-primary': group.key === 'mainSurgery' }"
+              >
+                <div class="de-clinical-item-main">
+                  <div class="de-clinical-item-left">
+                    <div class="de-code-line">
+                      <span v-if="item.showStatusIcon && group.key === 'mainSurgery'" class="de-strong-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="15" height="15">
+                          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                          <path d="M8 4.7v3.8M8 10.9v.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                      </span>
+                      <span class="de-code-text de-mono" :class="{ 'is-primary-code': group.key === 'mainSurgery' }">{{ item.code }}</span>
+                      <button
+                        type="button"
+                        class="de-copy-btn"
+                        :title="'复制编码 ' + item.code"
+                        :aria-label="'复制编码 ' + item.code"
+                        @click="copyText(item.code, '编码')"
+                      >
+                        <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true">
+                          <rect x="5" y="4.5" width="7.5" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                          <path d="M3.5 11V3.5A1.2 1.2 0 0 1 4.7 2.3H10" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="de-name-line">
+                      <span class="de-name-text">{{ item.name }}</span>
+                      <button
+                        type="button"
+                        class="de-copy-btn"
+                        :title="'复制名称 ' + item.name"
+                        :aria-label="'复制名称 ' + item.name"
+                        @click="copyText(item.name, '名称')"
+                      >
+                        <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true">
+                          <rect x="5" y="4.5" width="7.5" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                          <path d="M3.5 11V3.5A1.2 1.2 0 0 1 4.7 2.3H10" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="de-support-btn"
+                    :class="'is-' + item.supportLevel"
+                    :aria-expanded="String(!!expandedEvidence[item.code])"
+                    @click="toggleEvidence(item.code)"
+                  >
+                    <span>{{ item.supportLabel }}</span>
+                    <svg
+                      class="de-support-chevron"
+                      :class="{ 'is-open': expandedEvidence[item.code] }"
+                      viewBox="0 0 12 12"
+                      width="11"
+                      height="11"
+                      aria-hidden="true"
+                    >
+                      <path d="M2.5 4.2L6 7.7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div v-if="expandedEvidence[item.code]" class="de-evidence-drawer">
+                  <div class="de-evidence-head">
+                    <span class="de-evidence-field">{{ item.evidenceField }}</span>
+                    <span class="de-evidence-doctype">{{ item.evidenceDocType }}</span>
+                  </div>
+                  <p class="de-evidence-text">{{ item.evidenceText }}</p>
+                  <div class="de-evidence-foot">
+                    <button
+                      type="button"
+                      class="de-locate-btn"
+                      @click="locateInEmr(item.targetDocId, item.code)"
+                    >定位至{{ item.evidenceDocType }}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 关联分析 -->
+        <div v-else class="de-relation-body">
+          <div class="de-relation-head">
+            <span class="de-relation-tag">{{ activeScheme.relationAnalysis.tag }}</span>
+            <span class="de-relation-pair de-mono">{{ activeScheme.relationAnalysis.pairLabel }}</span>
+          </div>
+          <p class="de-relation-paragraph">{{ activeScheme.relationAnalysis.summary }}</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab: 用药核查 -->
+    <div v-else-if="rightTab === 'medication'" class="de-right-body">
+      <section class="de-card de-check-card">
+        <div class="de-card-head">
+          <div class="de-card-head-left">
+            <h2 class="de-card-title">用药合理性核查</h2>
+            <span class="de-card-version">共 {{ medicationChecks.length }} 项</span>
+          </div>
+        </div>
+        <div class="de-check-list">
+          <article v-for="check in medicationChecks" :key="check.id" class="de-check-item">
+            <div class="de-check-item-head">
+              <strong class="de-check-name">{{ check.name }}</strong>
+              <span class="de-check-badge" :class="'is-' + check.status">{{ check.statusText }}</span>
+            </div>
+            <p class="de-check-detail">{{ check.detail }}</p>
+            <button type="button" class="de-locate-btn" @click="locateInEmr(check.targetDocId, '')">
+              {{ check.targetDocLabel }}
+            </button>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab: 手术核查 -->
+    <div v-else class="de-right-body">
+      <section class="de-card de-check-card">
+        <div class="de-card-head">
+          <div class="de-card-head-left">
+            <h2 class="de-card-title">手术合规与编码核查</h2>
+            <span class="de-card-version">共 {{ surgeryChecks.length }} 项</span>
+          </div>
+        </div>
+        <div class="de-check-list">
+          <article v-for="check in surgeryChecks" :key="check.id" class="de-check-item">
+            <div class="de-check-item-head">
+              <strong class="de-check-name">{{ check.name }}</strong>
+              <span class="de-check-badge" :class="'is-' + check.status">{{ check.statusText }}</span>
+            </div>
+            <p class="de-check-detail">{{ check.detail }}</p>
+            <button type="button" class="de-locate-btn" @click="locateInEmr(check.targetDocId, '43.9901')">
+              {{ check.targetDocLabel }}
+            </button>
+          </article>
+        </div>
+      </section>
+    </div>
+  </aside>
+</div>

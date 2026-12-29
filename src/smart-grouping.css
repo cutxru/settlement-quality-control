@@ -156,7 +156,8 @@
 }
 .smart-grouping .el-table th { background: #f8fafc !important; color: #475467; font-weight: 600; font-size: 16px; }
 .smart-grouping .el-table td { font-size: 16px; }
-.smart-grouping .el-table .cell { font-size: 16px; line-height: 24px; }
+.smart-grouping .el-table .cell { font-size: 16px; line-height: 24px; padding-left: 8px; padding-right: 8px; }
+.smart-grouping .el-table th .cell { white-space: nowrap; }
 .smart-grouping .el-table .el-tag { font-size: 15px; height: 28px; line-height: 26px; }
 .smart-grouping .el-table .el-button--text { font-size: 16px; padding: 0 4px; }
 .smart-grouping .el-table .el-table__row.sg-row-clickable { cursor: pointer; }
@@ -287,6 +288,38 @@
   font-size: 14px;
   color: #475467;
   font-weight: 500;
+}
+
+.sg-op-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.sg-detail-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2563eb;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.sg-detail-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.sg-detail-link:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 .sg-time-row dd {
   margin: 0;

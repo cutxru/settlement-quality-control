@@ -44,36 +44,36 @@
       </nav>
       <div class="sg-table-wrap">
         <el-table :key="activeTab" :data="pageRows" v-loading="loading" row-key="id" :empty-text="emptyText" size="medium" :row-class-name="rowClassName" @row-click="handleRowClick">
-          <el-table-column label="患者姓名" :min-width="activeTab === 'failed' ? 92 : 124">
+          <el-table-column label="患者姓名" :min-width="activeTab === 'failed' ? 92 : 108">
             <template slot-scope="{row}">
               <span class="sg-name">{{row.name || '待识别'}}</span>
             </template>
           </el-table-column>
-          <el-table-column label="住院号" min-width="136">
+          <el-table-column label="住院号" min-width="126">
             <template slot-scope="{row}">
               <span class="sg-mono">{{row.admission || '—'}}</span>
             </template>
           </el-table-column>
-          <el-table-column label="科室" :min-width="activeTab === 'failed' ? 84 : 104">
+          <el-table-column label="科室" :min-width="activeTab === 'failed' ? 84 : 100">
             <template slot-scope="{row}">{{row.department || '—'}}</template>
           </el-table-column>
-          <el-table-column label="入院时间" min-width="110">
+          <el-table-column label="入院时间" min-width="108">
             <template slot-scope="{row}">
               <span class="sg-date">{{row.admissionTime || '—'}}</span>
             </template>
           </el-table-column>
-          <el-table-column label="出院时间" min-width="110">
+          <el-table-column label="出院时间" min-width="108">
             <template slot-scope="{row}">
               <span class="sg-date">{{row.dischargeTime || '—'}}</span>
             </template>
           </el-table-column>
-          <el-table-column label="医疗结算方式" min-width="114">
+          <el-table-column label="医疗结算方式" min-width="116">
             <template slot-scope="{row}">{{row.settlementMethod || '—'}}</template>
           </el-table-column>
-          <el-table-column label="分组方案" min-width="124" show-overflow-tooltip>
+          <el-table-column label="分组方案" min-width="134" show-overflow-tooltip>
             <template slot-scope="{row}">{{row.groupingScheme || '—'}}</template>
           </el-table-column>
-          <el-table-column label="分组状态" width="106" align="center">
+          <el-table-column label="分组状态" width="88" align="center">
             <template slot-scope="{row}">
               <el-tag :type="statusTagType(rowStatus(row))" size="small" effect="light">{{rowStatus(row)}}</el-tag>
             </template>
@@ -85,9 +85,41 @@
           </el-table-column>
           <el-table-column v-if="showActionColumn" label="操作" :width="actionColumnWidth" align="center" fixed="right">
             <template slot-scope="{row}">
-              <el-button v-if="canViewDetail(row)" type="text" size="small" @click.stop="open(row)">详情</el-button>
-              <el-button v-if="activeTab === 'failed'" type="text" size="small" @click.stop="openTimeDialog(row)">分析时间</el-button>
-              <el-button v-if="!row.sample" type="text" size="small" class="sg-danger-btn" @click.stop="removeUpload(row)">删除</el-button>
+              <div class="sg-op-actions">
+                <a
+                  v-if="canViewDetail(row)"
+                  class="sg-detail-link"
+                  :href="detailHref(row)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  @click.stop
+                >详情</a>
+                <template v-if="canShowExtraSceneLinks(row)">
+                  <a
+                    class="sg-detail-link"
+                    :href="detailHref(row, 'repeat')"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    @click.stop
+                  >重复</a>
+                  <a
+                    class="sg-detail-link"
+                    :href="detailHref(row, 'noPayment')"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    @click.stop
+                  >无支付标准</a>
+                  <a
+                    class="sg-detail-link"
+                    :href="detailHref(row, 'ungrouped')"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    @click.stop
+                  >未入组</a>
+                </template>
+                <el-button v-if="activeTab === 'failed'" type="text" size="small" @click.stop="openTimeDialog(row)">分析时间</el-button>
+                <el-button v-if="!row.sample" type="text" size="small" class="sg-danger-btn" @click.stop="removeUpload(row)">删除</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -98,7 +130,7 @@
     </div>
   </template>
   <template v-else-if="current.hasWorkbench">
-    <smart-grouping-detail :patient="current" :split-layout="isGuDetail" @back="back"></smart-grouping-detail>
+    <smart-grouping-detail :patient="current" :split-layout="isGuDetail" :scene="detailScene" @back="back"></smart-grouping-detail>
   </template>
   <template v-else-if="current.sample">
     <div class="sg-file-topbar">

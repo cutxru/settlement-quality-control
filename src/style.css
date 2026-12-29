@@ -35,4 +35,10 @@ body.sg-detail-active .layout{height:100vh;min-height:100vh;overflow:hidden}
 body.sg-detail-active .workspace{height:100vh;min-height:100vh;overflow:hidden}
 body.sg-detail-active .main{padding:0;overflow:hidden;height:100vh}
 body.sg-detail-active .workspace>footer{display:none}
+.layout.is-standalone-detail{display:block}
+.layout.is-standalone-detail .workspace{width:100%;max-width:100%;margin-left:0}
+a.link{text-decoration:none;display:inline-flex;align-items:center}
+a.link:hover{text-decoration:underline}
+a.qc-link-btn{text-decoration:none;display:inline-flex;align-items:center;padding:4px 0}
+a.qc-link-btn:hover{text-decoration:underline}
 

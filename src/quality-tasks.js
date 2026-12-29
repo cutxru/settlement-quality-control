@@ -5,6 +5,7 @@ import SettlementImport from './settlement-import.js';
 import {runConfiguredRules} from './quality-engine.js';
 import {QUALITY_TASK_KEY,loadQualityTasks,qualityTaskStats,createQualityTask,createWorkflowDemo,matchCase,retryable,finishAttempt,taskTime} from './quality-tasks-model.js';
 import {admissionDate,dischargeDate} from './patient-list.js';
+import {buildDetailHref,parseHashRoute,setDetailDocumentTitle} from './detail-tab-nav.js';
 export default {
  components:{SettlementImport},
  props:{patients:{type:Array,default:()=>[]},rules:{type:Array,default:()=>[]},elements:{type:Array,default:()=>[]}},
@@ -33,8 +34,8 @@ export default {
  candidates(){if(!this.matchRow)return [];return this.patients.filter(p=>String(p.caseNo||p.id)===String(this.matchRow.caseNo)&&(!this.matchRow.type||p.type===this.matchRow.type)&&(!this.matchRow.institutionCode||p.institutionCode===this.matchRow.institutionCode))},
  retryCount(){return (this.active?.records||[]).filter(retryable).length}
  },
- created(){if(this.patients.length&&!this.tasks.some(t=>t.id==='QC-WORKFLOW-DEMO-V2'))this.commit([createWorkflowDemo(this.patients),...this.tasks]);this.ensureDemoCandidates()},
- beforeDestroy(){this.disposed=true},
+ created(){if(this.patients.length&&!this.tasks.some(t=>t.id==='QC-WORKFLOW-DEMO-V2'))this.commit([createWorkflowDemo(this.patients),...this.tasks]);this.ensureDemoCandidates();window.addEventListener('hashchange',this.syncFromHash);this.syncFromHash()},
+ beforeDestroy(){this.disposed=true;window.removeEventListener('hashchange',this.syncFromHash);setDetailDocumentTitle('')},
  methods:{
  ensureDemoCandidates(){
   const demo=this.tasks.find(t=>t.id==='QC-WORKFLOW-DEMO-V2');if(!demo)return;
@@ -57,6 +58,10 @@ export default {
  replaceTask(task){task={...task,patientIds:[...new Set(task.records.filter(r=>r.patientId).map(r=>r.patientId))]};return this.commit(this.tasks.map(t=>t.id===task.id?task:t))},
  patchRow(id,patch){return this.replaceTask({...this.active,records:this.active.records.map(r=>r.id===id?{...r,...patch}:r)})},
  search(){this.planTimeQuery=this.planTimeRange?[...this.planTimeRange]:[];this.page=1},reset(){this.planTimeRange=null;this.search()},
+ taskDetailHref(t){return buildDetailHref('qualityTasks',t?.id)},
+ patientResultHref(row){return buildDetailHref('patients',row?.patientId)},
+ syncFromHash(){const route=parseHashRoute(window.location.hash);if(route.page!=='qualityTasks')return;if(!route.detailId){this.activeId=null;setDetailDocumentTitle('');return}const found=this.tasks.find(t=>String(t.id)===route.detailId);if(found){this.activeId=found.id;this.clearDetailFilters();setDetailDocumentTitle((found.name||'质控计划')+' · 计划明细')}},
+ closeDetail(){this.activeId=null;setDetailDocumentTitle('');if(parseHashRoute(window.location.hash).detailId){window.location.hash='qualityTasks'}},
  openDetail(t){this.activeId=t.id;this.clearDetailFilters()},
  searchDetail(){
   this.detailQuery={keyword:this.detailKeyword.trim(),match:this.matchFilter,qc:this.qcFilter,dept:this.deptFilter,admissionRange:this.admissionRange?[...this.admissionRange]:null,dischargeRange:this.dischargeRange?[...this.dischargeRange]:null};

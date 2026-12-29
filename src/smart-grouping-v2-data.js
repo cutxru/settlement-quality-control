@@ -246,7 +246,7 @@ export function getRelationAnalysis(patient, scheme) {
   const diagnosis = (scheme.diagnoses || []).find(d => d.role === '主要诊断') || scheme.diagnoses?.[0] || null;
   const operation = (scheme.procedures || [])[0] || null;
   if (!diagnosis) {
-    return { hasPair: false, summary: '当前方案缺少主要诊断，无法生成主诊与手术关联分析。', dimensions: [] };
+    return { hasPair: false, summary: '当前方案缺少主要诊断，无法生成主诊与主手术关联分析。', dimensions: [] };
   }
 
   const hasError = (scheme.qcAlerts || []).some(a => a.type === 'error');
@@ -530,7 +530,7 @@ export function createInitialPatients() {
           segments: [
             { text: 'I50.100（急性左心衰竭）在 FM1 核心组内属于 ' },
             { text: '严重并发症/合并症（MCC）', highlight: true },
-            { text: '，完整填报可由 FM15 准确入组至 FM11（RW 3.12）。' },
+            { text: '，完整填报可由 FM15 准确入组至 FM11（权重 3.12）。' },
           ],
           codes: ['I50.1', 'I50.100'],
           displayCode: 'I50.1',

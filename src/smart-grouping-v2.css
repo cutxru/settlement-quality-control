@@ -1208,18 +1208,23 @@
   appearance: none;
   border: 0;
   background: transparent;
-  color: #98a2b3;
-  width: 22px;
-  height: 22px;
+  color: #64748b;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  border-radius: 4px;
+  border-radius: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  opacity: 0.72;
+  opacity: 0.78;
   transition: color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.sg2-copy-btn svg {
+  width: 17px;
+  height: 17px;
 }
 
 .sg2-copy-btn:hover {
@@ -1293,10 +1298,17 @@
 .sg2-rel-badge.is-warn { background: #fffbeb; color: #b45309; }
 
 .sg2-rel-summary {
+  display: block;
+  width: 100%;
   margin: 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #f4f6f9;
   font-size: 14.5px;
-  color: #475467;
-  line-height: 1.6;
+  color: #334155;
+  line-height: 1.65;
+  white-space: pre-line;
+  word-break: break-word;
 }
 
 .sg2-rel-pair {

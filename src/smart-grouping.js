@@ -1,6 +1,12 @@
 import './smart-grouping.css';
 import template from './smart-grouping.html?raw';
 import SmartGroupingDetail from './smart-grouping-detail.js';
+import {
+  buildDetailHref,
+  openDetailInNewTab,
+  parseHashRoute,
+  setDetailDocumentTitle,
+} from './detail-tab-nav.js';
 
 const settlementMethods = [
   '职工',
@@ -165,6 +171,7 @@ export default {
       page: 1,
       pageSize: 10,
       current: null,
+      detailScene: '',
       busy: false,
       loading: true,
       fileUrl: '',
@@ -224,6 +231,7 @@ export default {
     },
     actionColumnWidth() {
       if (this.activeTab === 'failed' && this.filtered.some(row => !row.sample)) return 132;
+      if (this.activeTab === 'completed' && this.filtered.some(row => this.canShowExtraSceneLinks(row))) return 232;
       return this.activeTab === 'failed' ? 104 : 96;
     },
     timeDialogSteps() {
@@ -278,9 +286,12 @@ export default {
   },
   async created() {
     window.addEventListener('message', this.handleFrameMessage);
+    window.addEventListener('hashchange', this.syncFromHash);
+    this.syncFromHash();
     try {
       const records = await accessRecords('readonly', store => store.getAll());
       this.uploads = records.sort((left, right) => right.uploadedAt - left.uploadedAt);
+      this.syncFromHash();
     } catch {
       this.$message.error('暂时无法读取已上传病历');
     } finally {
@@ -289,7 +300,9 @@ export default {
   },
   beforeDestroy() {
     window.removeEventListener('message', this.handleFrameMessage);
+    window.removeEventListener('hashchange', this.syncFromHash);
     document.body.classList.remove('sg-detail-active');
+    setDetailDocumentTitle('');
     this.releasePreview();
   },
   methods: {
@@ -310,12 +323,45 @@ export default {
     canViewDetail(row) {
       return this.rowStatus(row) === '已完成';
     },
+    canShowExtraSceneLinks(row) {
+      return !!(row && row.admission === 'SIM9969980' && this.canViewDetail(row));
+    },
     rowClassName({ row }) {
       return this.canViewDetail(row) ? 'sg-row-clickable' : 'sg-row-static';
     },
-    handleRowClick(row) {
+    detailHref(row, scene = '') {
+      if (!row) return '#smartGrouping';
+      return buildDetailHref('smartGrouping', row.admission || row.id, scene ? { scene } : {});
+    },
+    syncFromHash() {
+      const route = parseHashRoute(window.location.hash);
+      if (route.page && route.page !== 'smartGrouping') return;
+      if (!route.detailId) {
+        if (this.current) {
+          this.releasePreview();
+          this.current = null;
+          this.detailScene = '';
+          setDetailDocumentTitle('');
+        }
+        return;
+      }
+      const target = [...this.uploads, ...samplePatients].find(
+        row => String(row.admission || '') === route.detailId || String(row.id || '') === route.detailId,
+      );
+      if (target) {
+        this.detailScene = route.params?.scene || '';
+        if (!this.current || this.current.id !== target.id) {
+          this.open(target);
+        }
+        setDetailDocumentTitle(`${target.name || '患者'} · 智能分组详情`);
+      }
+    },
+    handleRowClick(row, column, event) {
       if (!this.canViewDetail(row)) return;
-      this.open(row);
+      if (event && event.target && event.target.closest('a, button')) return;
+      const selection = window.getSelection ? String(window.getSelection()) : '';
+      if (selection) return;
+      openDetailInNewTab(this.detailHref(row));
     },
     openTimeDialog(row) {
       this.timeDialogRow = row;
@@ -418,6 +464,11 @@ export default {
     back() {
       this.releasePreview();
       this.current = null;
+      this.detailScene = '';
+      setDetailDocumentTitle('');
+      if (parseHashRoute(window.location.hash).detailId) {
+        window.location.hash = 'smartGrouping';
+      }
     },
     releasePreview() {
       if (this.fileUrl) URL.revokeObjectURL(this.fileUrl);

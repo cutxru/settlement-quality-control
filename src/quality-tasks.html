@@ -6,16 +6,16 @@
 <section class="panel">
 <div class="qc-action-bar"><el-button type="primary" icon="el-icon-plus" @click="importError='';importOpen=true">创建计划</el-button></div>
 <el-table :data="rows" border size="small" class="qc-data-table" empty-text="暂无质控计划">
-<el-table-column label="计划名称" min-width="210"><template slot-scope="s"><el-button type="text" @click="openDetail(s.row)">{{s.row.name}}</el-button></template></el-table-column>
+<el-table-column label="计划名称" min-width="210"><template slot-scope="s"><a class="el-button el-button--text el-button--small qc-link-btn" :href="taskDetailHref(s.row)" target="_blank" rel="noopener noreferrer">{{s.row.name}}</a></template></el-table-column>
 <el-table-column v-for="col in [{key:'cases',label:'病例数'},{key:'matched',label:'已匹配清单'},{key:'missing',label:'缺少清单'},{key:'success',label:'质控成功'},{key:'failed',label:'质控失败'}]" :key="col.key" :label="col.label" min-width="94" align="center"><template slot-scope="s"><span :class="{'qc-task-success':col.key==='success','qc-task-danger':col.key==='failed'&&stats(s.row)[col.key],'qc-task-warning':['missing','conflicts'].includes(col.key)&&stats(s.row)[col.key]}">{{stats(s.row)[col.key]}}</span></template></el-table-column>
 <el-table-column label="状态" width="105" align="center"><template slot-scope="s"><el-tag size="mini" :type="color(stats(s.row).state)">{{stats(s.row).state}}</el-tag></template></el-table-column>
 <el-table-column prop="time" label="创建时间" width="155"/>
-<el-table-column label="操作" fixed="right" width="210"><template slot-scope="s"><el-button type="text" @click="openDetail(s.row)">查看明细</el-button></template></el-table-column>
+<el-table-column label="操作" fixed="right" width="210"><template slot-scope="s"><a class="el-button el-button--text el-button--small qc-link-btn" :href="taskDetailHref(s.row)" target="_blank" rel="noopener noreferrer">查看明细</a></template></el-table-column>
 </el-table><div class="qc-pagination"><el-pagination background :current-page.sync="page" :page-size.sync="size" :page-sizes="[10,20,50]" :total="filtered.length" layout="total, sizes, prev, pager, next" @size-change="page=1"/></div>
 </section>
 </template>
 <template v-else>
-<section class="panel qc-task-detail-heading"><h2>{{active.name}}</h2><el-button type="text" icon="el-icon-arrow-left" :disabled="busy" @click="activeId=null">返回计划列表</el-button></section>
+<section class="panel qc-task-detail-heading"><h2>{{active.name}}</h2><el-button type="text" icon="el-icon-arrow-left" :disabled="busy" @click="closeDetail">返回计划列表</el-button></section>
 
 <section class="panel">
 <input ref="supplementSettlements" hidden type="file" multiple accept=".json" @change="supplement($event,'settlements')"><input ref="supplementCases" hidden type="file" multiple accept=".json" @change="supplement($event,'cases')">
@@ -40,7 +40,7 @@
 <el-table-column label="问题数" width="75" align="center"><template slot-scope="s"><span :class="{'qc-task-danger':s.row.issues>0}">{{s.row.status==='质控成功'?s.row.issues:'—'}}</span></template></el-table-column>
 <el-table-column prop="reason" label="异常原因" min-width="240" show-overflow-tooltip><template slot-scope="s">{{s.row.reason||'—'}}</template></el-table-column>
 <el-table-column label="操作" fixed="right" width="205"><template slot-scope="s">
-<el-button v-if="s.row.status==='质控成功'" type="text" :disabled="busy" @click="viewResult(s.row)">查看结果</el-button>
+<a v-if="s.row.status==='质控成功' && s.row.patientId" class="el-button el-button--text el-button--small qc-link-btn" :href="patientResultHref(s.row)" target="_blank" rel="noopener noreferrer">查看结果</a>
 <el-button v-if="retryable(s.row)" type="text" :disabled="busy" @click="run('failed',s.row)">重新质控</el-button>
 <el-button v-if="['待补充清单','待确认'].includes(s.row.status)" type="text" :disabled="busy" @click="showMatch(s.row)">{{s.row.status==='待确认'?'确认匹配':'补充清单'}}</el-button>
 <el-button v-if="s.row.status==='待质控'" type="text" :disabled="busy" @click="run('pending',s.row)">开始质控</el-button>
