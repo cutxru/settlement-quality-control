@@ -561,6 +561,37 @@
   color: #94a3b8;
 }
 
+.de-detail-entry-btn {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 6px;
+  background: #f5f9ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.de-detail-entry-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.de-detail-entry-btn svg {
+  flex: 0 0 auto;
+}
+
 .de-other-schemes-btn {
   height: 32px;
   padding: 0 12px;
@@ -1038,46 +1069,39 @@
   flex-shrink: 0;
 }
 
-/* Card 2: Underline Tabs */
+/* Card 2: Solid Active Segment Tabs */
 .de-seg-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
   border-bottom: 1px solid #eef2f6;
-  background: #ffffff;
-  padding: 0 8px;
+  background: #f8fafc;
+  padding: 8px 10px;
 }
 
 .de-seg-tab {
   position: relative;
-  height: 44px;
+  height: 36px;
   border: 0;
+  border-radius: 6px;
   background: transparent;
   color: #475467;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.14s ease;
+  transition: background 0.14s ease, color 0.14s ease;
 }
 
 .de-seg-tab:hover:not(.is-active) {
-  color: #2563eb;
+  background: #eff6ff;
+  color: #2489ff;
 }
 
 .de-seg-tab.is-active {
-  color: #2563eb;
+  background: #2489ff;
+  color: #ffffff;
   font-weight: 600;
-}
-
-.de-seg-tab.is-active::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 0;
-  height: 2.5px;
-  background: #2563eb;
-  border-radius: 2px 2px 0 0;
 }
 
 /* Clinical Lists */
@@ -1101,9 +1125,9 @@
 }
 
 .de-group-marker {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
   flex-shrink: 0;
 }
 
@@ -1138,24 +1162,21 @@
 .de-group-items {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .de-clinical-item {
-  border: 1px solid #e6ebf2;
-  border-radius: 8px;
-  background: #ffffff;
-  padding: 12px 14px;
-  transition: border-color 0.15s ease;
+  border: 0;
+  border-left: 3px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  padding: 11px 13px 11px 12px;
+  transition: background 0.15s ease, border-left-color 0.15s ease;
 }
 
 .de-clinical-item:hover {
-  border-color: #cbd5e1;
-}
-
-.de-clinical-item.is-primary {
-  border-color: #d6e6ff;
-  background: #fbfdff;
+  background: #f1f5f9;
+  border-left-color: #94a3b8;
 }
 
 .de-clinical-item-main {
@@ -1184,18 +1205,27 @@
   color: #16a34a;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  cursor: help;
+  border-radius: 50%;
+  outline: none;
+  transition: color 0.14s ease;
+}
+
+.de-strong-icon:hover {
+  color: #15803d;
+}
+
+.de-strong-icon:focus-visible {
+  outline: 2px solid #2489ff;
+  outline-offset: 2px;
 }
 
 .de-code-text {
   font-size: 14.5px;
   font-weight: 500;
   color: #64748b;
-}
-
-.de-code-text.is-primary-code {
-  color: #2563eb;
-  font-weight: 600;
 }
 
 .de-name-text {
@@ -1460,4 +1490,55 @@
   .de-span-4 {
     grid-column: span 2;
   }
+}
+
+.sgd-correction-tip.el-tooltip__popper {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-radius: 6px;
+  padding: 8px 11px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+  max-width: 280px;
+}
+
+.sgd-correction-tip.el-tooltip__popper[x-placement^="top"] .popper__arrow,
+.sgd-correction-tip.el-tooltip__popper[x-placement^="top"] .popper__arrow::after {
+  border-top-color: #1e293b !important;
+}
+
+.sgd-correction-tip.el-tooltip__popper[x-placement^="bottom"] .popper__arrow,
+.sgd-correction-tip.el-tooltip__popper[x-placement^="bottom"] .popper__arrow::after {
+  border-bottom-color: #1e293b !important;
+}
+
+.sgd-correction-tip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.45;
+  font-size: 12.5px;
+}
+
+.sgd-correction-tip-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-bottom: 1px;
+}
+
+.sgd-correction-tip-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sgd-correction-tip-label {
+  flex: 0 0 auto;
+  color: #94a3b8;
+}
+
+.sgd-correction-tip-value {
+  color: #f8fafc;
+  font-weight: 500;
+  word-break: break-word;
 }

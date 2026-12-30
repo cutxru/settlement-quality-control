@@ -75,6 +75,7 @@ export default {
     return {
       relationExpanded: true,
       processExpanded: this.layoutVariant === 'layout-c',
+      collapsedCodeGroups: {},
     };
   },
   computed: {
@@ -84,20 +85,29 @@ export default {
     isNoPaymentScene() {
       return this.scene === 'noPayment';
     },
+    isUngroupedScene() {
+      return this.scene === 'ungrouped';
+    },
     noPaymentReason() {
       const code = this.detail?.result?.code || '当前分组';
       const standard = this.detail?.result?.standard || '当前目录';
       return `${code} 在 ${standard} 下暂未匹配到支付标准与权重，可能因医保目录尚未发布该细分组标准，或该病例付费方式不参与按病组结算。`;
+    },
+    ungroupedReason() {
+      const standard = this.detail?.result?.standard || '当前地区目录';
+      return `在 ${standard} 下该地区没有相关综合病种，暂无法匹配到对应分组。`;
     },
   },
   watch: {
     layoutVariant(next) {
       this.relationExpanded = true;
       this.processExpanded = next === 'layout-c';
+      this.collapsedCodeGroups = {};
     },
     'detail.admission'() {
       this.relationExpanded = true;
       this.processExpanded = this.layoutVariant === 'layout-c';
+      this.collapsedCodeGroups = {};
     },
     feeEditing(isEditing) {
       if (!isEditing) return;
@@ -111,6 +121,13 @@ export default {
     },
   },
   methods: {
+    isGroupCollapsed(section, key) {
+      return !!this.collapsedCodeGroups[`${section}:${key}`];
+    },
+    toggleCodeGroup(section, key) {
+      const id = `${section}:${key}`;
+      this.$set(this.collapsedCodeGroups, id, !this.collapsedCodeGroups[id]);
+    },
     onActualCostInput(val) {
       this.$emit('update-actual-cost', String(val || '').trim());
     },

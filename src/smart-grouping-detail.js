@@ -49,6 +49,7 @@ export default {
       evidenceTab: 'medical',
       processExpanded: false,
       relationExpanded: true,
+      collapsedCodeGroups: {},
       expandedIds: {},
       copiedKey: '',
       copiedTimer: null,
@@ -79,11 +80,20 @@ export default {
     useModernTypography() {
       return this.layoutVariant !== 'classic';
     },
+    isUngroupedScene() {
+      return this.scene === 'ungrouped';
+    },
+    activeScene() {
+      if (this.isUngroupedScene && this.activeSchemeId !== 'scheme-1') {
+        return '';
+      }
+      return this.scene;
+    },
     rawSchemes() {
       return getSmartGroupingDetailSchemes(this.patient?.admission, this.patient);
     },
     schemeTabs() {
-      return this.rawSchemes.map(item => ({
+      const list = this.rawSchemes.map(item => ({
         id: item.id,
         tabName: item.tabName,
         sourceType: item.sourceType,
@@ -93,6 +103,7 @@ export default {
         detail: item.detail,
         settlement: computeDetailSettlement(item.detail, this.feeOverridesByScheme[item.id] || null),
       }));
+      return this.isUngroupedScene ? list.filter(item => item.id !== 'scheme-3') : list;
     },
     schemeComparison() {
       return buildSchemeComparisonModel(this.schemeTabs);
@@ -148,6 +159,14 @@ export default {
       this.feeErrorField = '';
       this.compareModalVisible = false;
       this.compareOnlyDiff = false;
+    },
+    scene() {
+      if (this.scene === 'ungrouped' && this.activeSchemeId === 'scheme-3') {
+        this.activeSchemeId = 'scheme-1';
+      }
+      if (this.scene === 'ungrouped') {
+        this.compareModalVisible = false;
+      }
     },
   },
   mounted() {
@@ -282,6 +301,13 @@ export default {
     resetFocus() {
       this.focusKey = 'all';
       this.docType = 'all';
+    },
+    isGroupCollapsed(section, key) {
+      return !!this.collapsedCodeGroups[`${section}:${key}`];
+    },
+    toggleCodeGroup(section, key) {
+      const id = `${section}:${key}`;
+      this.$set(this.collapsedCodeGroups, id, !this.collapsedCodeGroups[id]);
     },
     isExpanded(id) {
       return !!this.expandedIds[id];

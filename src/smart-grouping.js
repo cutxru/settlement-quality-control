@@ -22,17 +22,15 @@ const settlementMethods = [
 
 const groupingStatuses = ['未开始', '执行中', '已完成', '分组失败'];
 
-const samplePatients = [
-  ['顾明远', 'SIM20260718', '心血管内科', '2026-07-10', '2026-07-18', '职工', '北京市 DRG 2.0', '已完成', true, '', '2026-07-18 14:20:05', '2026-07-18 14:20:14', '2026-07-18 14:21:03', '2026-07-18 14:21:18'],
-  ['沈明辉', 'SIM4978068', '心血管内科', '2026-05-01', '2026-05-21', '职工', '韶关市 DIP 2.0', '已完成', true, '', '2026-05-21 10:15:02', '2026-05-21 10:15:10', '2026-05-21 10:16:08', '2026-05-21 10:16:24'],
-  ['周丽华', 'SIM20260519', '神经内科', '2026-05-14', '2026-05-20', '贫困救助', '北京市 DRG 2.0', '执行中', false, '正在解析病历诊断、手术记录并匹配分组规则，请稍候查看结果。', '2026-05-20 14:22:18', '2026-05-20 14:22:26', '', ''],
-  ['郑志远', 'SIM9969980', '呼吸内科', '2026-05-01', '2026-07-15', '居民', '北京市 DRG 2.0', '已完成', true, '', '2026-07-15 09:05:31', '2026-07-15 09:05:40', '2026-07-15 09:06:52', '2026-07-15 09:07:11'],
-  ['陈建国', 'SIM20260518', '骨科', '2026-05-12', '2026-05-18', '全自费', '', '未开始', false, '该病历尚未提交智能分组，待触发分组任务后生成入组方案。', '2026-05-18 16:40:05', '', '', ''],
-  ['林启明', 'SIM1325468', '心血管内科', '2026-05-01', '2026-05-10', '职工', '北京市 DRG 2.0', '已完成', true, '', '2026-05-10 11:30:12', '2026-05-10 11:30:20', '2026-05-10 11:31:05', '2026-05-10 11:31:19'],
-  ['刘海涛', 'SIM20260515', '普外科', '2026-05-06', '2026-05-15', '全公费', '韶关市 DIP 2.0', '分组失败', false, '病历缺少主要诊断 ICD-10 编码，无法匹配有效入组目录，请核对病历后重试。', '2026-05-15 09:12:08', '2026-05-15 09:12:15', '2026-05-15 09:13:42', '2026-05-15 09:13:58'],
-  ['许桂芳', 'SIM1645499', '心血管内科', '2026-05-01', '2026-05-11', '新农合', '韶关市 DIP 2.0', '已完成', true, '', '2026-05-11 08:48:20', '2026-05-11 08:48:29', '2026-05-11 08:49:16', '2026-05-11 08:49:33'],
-  ['DRG示例患者', 'DRG001', '消化内科', '2026-05-01', '2026-05-09', '商保', '北京市 DRG 2.0', '已完成', true, '', '2026-05-09 15:10:04', '2026-05-09 15:10:12', '2026-05-09 15:10:58', '2026-05-09 15:11:15'],
-].map(([name, admission, department, admissionTime, dischargeTime, settlementMethod, groupingScheme, groupingStatus, hasWorkbench, statusNote, uploadedAt, parseStartedAt, parseCompletedAt, groupCompletedAt]) => ({
+const SCENE_ACTION_SOURCE_ID = 'SIM9969980';
+
+const SCENE_ACTION_BY_ADMISSION = {
+  SIM1325468: { scene: 'repeat' },
+  SIM1645499: { scene: 'noPayment' },
+  DRG001: { scene: 'ungrouped' },
+};
+
+const toPatientRow = ([name, admission, department, admissionTime, dischargeTime, settlementMethod, groupingScheme, groupingStatus, hasWorkbench, statusNote, uploadedAt, parseStartedAt, parseCompletedAt, groupCompletedAt]) => ({
   id: admission,
   name,
   admission,
@@ -49,7 +47,21 @@ const samplePatients = [
   parseCompletedAt,
   groupCompletedAt,
   sample: true,
-}));
+});
+
+const detailOnlyPatients = [
+  ['顾明远', 'SIM20260718', '心血管内科', '2026-07-10', '2026-07-18', '职工', '北京市 DRG 2.0', '已完成', true, '', '2026-07-18 14:20:05', '2026-07-18 14:20:14', '2026-07-18 14:21:03', '2026-07-18 14:21:18'],
+].map(toPatientRow);
+
+const samplePatients = [
+  ['周丽华', 'SIM20260519', '神经内科', '2026-05-14', '2026-05-20', '贫困救助', '北京市 DRG 2.0', '执行中', false, '正在解析病历诊断、手术记录并匹配分组规则，请稍候查看结果。', '2026-05-20 14:22:18', '2026-05-20 14:22:26', '', ''],
+  ['郑志远', 'SIM9969980', '呼吸内科', '2026-05-01', '2026-07-15', '居民', '北京市 DRG 2.0', '已完成', true, '', '2026-07-15 09:05:31', '2026-07-15 09:05:40', '2026-07-15 09:06:52', '2026-07-15 09:07:11'],
+  ['陈建国', 'SIM20260518', '骨科', '2026-05-12', '2026-05-18', '全自费', '', '未开始', false, '该病历尚未提交智能分组，待触发分组任务后生成入组方案。', '2026-05-18 16:40:05', '', '', ''],
+  ['林启明', 'SIM1325468', '心血管内科', '2026-05-01', '2026-05-10', '职工', '北京市 DRG 2.0', '已完成', true, '', '2026-05-10 11:30:12', '2026-05-10 11:30:20', '2026-05-10 11:31:05', '2026-05-10 11:31:19'],
+  ['刘海涛', 'SIM20260515', '普外科', '2026-05-06', '2026-05-15', '全公费', '韶关市 DIP 2.0', '分组失败', false, '病历缺少主要诊断 ICD-10 编码，无法匹配有效入组目录，请核对病历后重试。', '2026-05-15 09:12:08', '2026-05-15 09:12:15', '2026-05-15 09:13:42', '2026-05-15 09:13:58'],
+  ['许桂芳', 'SIM1645499', '心血管内科', '2026-05-01', '2026-05-11', '新农合', '韶关市 DIP 2.0', '已完成', true, '', '2026-05-11 08:48:20', '2026-05-11 08:48:29', '2026-05-11 08:49:16', '2026-05-11 08:49:33'],
+  ['赵志明', 'DRG001', '消化内科', '2026-05-01', '2026-05-09', '商保', '北京市 DRG 2.0', '已完成', true, '', '2026-05-09 15:10:04', '2026-05-09 15:10:12', '2026-05-09 15:10:58', '2026-05-09 15:11:15'],
+].map(toPatientRow);
 
 function normalizeSettlementMethod(raw) {
   const text = String(raw || '').trim();
@@ -231,7 +243,7 @@ export default {
     },
     actionColumnWidth() {
       if (this.activeTab === 'failed' && this.filtered.some(row => !row.sample)) return 132;
-      if (this.activeTab === 'completed' && this.filtered.some(row => this.canShowExtraSceneLinks(row))) return 232;
+      if (this.activeTab === 'completed') return 108;
       return this.activeTab === 'failed' ? 104 : 96;
     },
     timeDialogSteps() {
@@ -323,8 +335,19 @@ export default {
     canViewDetail(row) {
       return this.rowStatus(row) === '已完成';
     },
-    canShowExtraSceneLinks(row) {
-      return !!(row && row.admission === 'SIM9969980' && this.canViewDetail(row));
+    rowActionMeta(row) {
+      if (!row || !this.canViewDetail(row)) return null;
+      const mapped = SCENE_ACTION_BY_ADMISSION[row.admission];
+      if (mapped) {
+        return {
+          label: '详情',
+          href: buildDetailHref('smartGrouping', SCENE_ACTION_SOURCE_ID, { scene: mapped.scene }),
+        };
+      }
+      return {
+        label: '详情',
+        href: this.detailHref(row),
+      };
     },
     rowClassName({ row }) {
       return this.canViewDetail(row) ? 'sg-row-clickable' : 'sg-row-static';
@@ -345,7 +368,7 @@ export default {
         }
         return;
       }
-      const target = [...this.uploads, ...samplePatients].find(
+      const target = [...this.uploads, ...samplePatients, ...detailOnlyPatients].find(
         row => String(row.admission || '') === route.detailId || String(row.id || '') === route.detailId,
       );
       if (target) {
@@ -357,11 +380,12 @@ export default {
       }
     },
     handleRowClick(row, column, event) {
-      if (!this.canViewDetail(row)) return;
+      const action = this.rowActionMeta(row);
+      if (!action) return;
       if (event && event.target && event.target.closest('a, button')) return;
       const selection = window.getSelection ? String(window.getSelection()) : '';
       if (selection) return;
-      openDetailInNewTab(this.detailHref(row));
+      openDetailInNewTab(action.href);
     },
     openTimeDialog(row) {
       this.timeDialogRow = row;

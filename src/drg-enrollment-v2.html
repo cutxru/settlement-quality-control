@@ -241,6 +241,17 @@
 
     <!-- Tab: 医保入组预览 -->
     <div v-if="rightTab === 'preview'" class="de-right-body">
+      <button
+        type="button"
+        class="de-detail-entry-btn"
+        @click="openOtherSchemes"
+      >
+        <span>查看详情</span>
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+          <path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
       <!-- Card 1: DRG 分组结果 -->
       <section class="de-card de-drg-card">
         <div class="de-card-head">
@@ -248,16 +259,6 @@
             <h2 class="de-card-title">DRG 分组结果</h2>
             <span class="de-card-version">{{ activeScheme.version }}</span>
           </div>
-          <button
-            type="button"
-            class="de-other-schemes-btn"
-            @click="openOtherSchemes"
-          >
-            <span>其他方案</span>
-            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
         </div>
 
         <!-- 第 1 条：分组结果（默认显示编号、名称、结余，其余折叠） -->
@@ -398,31 +399,6 @@
             </li>
           </ol>
         </div>
-
-        <!-- 底部双栏展开/收起操作条 -->
-        <div class="de-drg-footer-bar">
-          <button
-            type="button"
-            class="de-drg-footer-btn"
-            :class="{ 'is-open': resultDetailsExpanded }"
-            :aria-expanded="String(resultDetailsExpanded)"
-            @click="resultDetailsExpanded = !resultDetailsExpanded"
-          >
-            <span>{{ resultDetailsExpanded ? '收起分组详情' : '展开分组详情' }}</span>
-            <span class="de-footer-caret" :class="{ 'is-open': resultDetailsExpanded }" aria-hidden="true">▾</span>
-          </button>
-          <span class="de-drg-footer-sep" aria-hidden="true"></span>
-          <button
-            type="button"
-            class="de-drg-footer-btn"
-            :class="{ 'is-open': processDetailsExpanded }"
-            :aria-expanded="String(processDetailsExpanded)"
-            @click="processDetailsExpanded = !processDetailsExpanded"
-          >
-            <span>{{ processDetailsExpanded ? '收起详细过程' : '展开详细过程' }}</span>
-            <span class="de-footer-caret" :class="{ 'is-open': processDetailsExpanded }" aria-hidden="true">▾</span>
-          </button>
-        </div>
       </section>
 
       <!-- Card 2: 诊断列表 / 手术列表 / 关联分析 -->
@@ -493,12 +469,30 @@
                 <div class="de-clinical-item-main">
                   <div class="de-clinical-item-left">
                     <div class="de-code-line">
-                      <span v-if="item.showStatusIcon && group.key === 'main'" class="de-strong-icon" title="强病历证据支持" aria-hidden="true">
-                        <svg viewBox="0 0 16 16" width="15" height="15">
-                          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.35"/>
-                          <path d="M8 4.7v3.8M8 10.9v.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        </svg>
-                      </span>
+                      <el-tooltip
+                        v-if="item.showStatusIcon && item.previousCoding"
+                        placement="top"
+                        :open-delay="60"
+                        popper-class="sgd-correction-tip"
+                      >
+                        <div slot="content" class="sgd-correction-tip-content">
+                          <div class="sgd-correction-tip-title">纠正前</div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">编码</span>
+                            <span class="sgd-correction-tip-value de-mono">{{ item.previousCoding.code }}</span>
+                          </div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">名称</span>
+                            <span class="sgd-correction-tip-value">{{ item.previousCoding.name }}</span>
+                          </div>
+                        </div>
+                        <span class="de-strong-icon" tabindex="0" aria-label="查看纠正前编码和名称">
+                          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                            <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                            <path d="M8 4.7v3.8M8 10.9v.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                          </svg>
+                        </span>
+                      </el-tooltip>
                       <span class="de-code-text de-mono" :class="{ 'is-primary-code': group.key === 'main' }">{{ item.code }}</span>
                       <button
                         type="button"
@@ -538,16 +532,6 @@
                     @click="toggleEvidence(item.code)"
                   >
                     <span>{{ item.supportLabel }}</span>
-                    <svg
-                      class="de-support-chevron"
-                      :class="{ 'is-open': expandedEvidence[item.code] }"
-                      viewBox="0 0 12 12"
-                      width="11"
-                      height="11"
-                      aria-hidden="true"
-                    >
-                      <path d="M2.5 4.2L6 7.7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
                   </button>
                 </div>
 
@@ -609,12 +593,30 @@
                 <div class="de-clinical-item-main">
                   <div class="de-clinical-item-left">
                     <div class="de-code-line">
-                      <span v-if="item.showStatusIcon && group.key === 'mainSurgery'" class="de-strong-icon" aria-hidden="true">
-                        <svg viewBox="0 0 16 16" width="15" height="15">
-                          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.35"/>
-                          <path d="M8 4.7v3.8M8 10.9v.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                        </svg>
-                      </span>
+                      <el-tooltip
+                        v-if="item.showStatusIcon && item.previousCoding"
+                        placement="top"
+                        :open-delay="60"
+                        popper-class="sgd-correction-tip"
+                      >
+                        <div slot="content" class="sgd-correction-tip-content">
+                          <div class="sgd-correction-tip-title">纠正前</div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">编码</span>
+                            <span class="sgd-correction-tip-value de-mono">{{ item.previousCoding.code }}</span>
+                          </div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">名称</span>
+                            <span class="sgd-correction-tip-value">{{ item.previousCoding.name }}</span>
+                          </div>
+                        </div>
+                        <span class="de-strong-icon" tabindex="0" aria-label="查看纠正前编码和名称">
+                          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                            <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.35"/>
+                            <path d="M8 4.7v3.8M8 10.9v.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                          </svg>
+                        </span>
+                      </el-tooltip>
                       <span class="de-code-text de-mono" :class="{ 'is-primary-code': group.key === 'mainSurgery' }">{{ item.code }}</span>
                       <button
                         type="button"
@@ -654,16 +656,6 @@
                     @click="toggleEvidence(item.code)"
                   >
                     <span>{{ item.supportLabel }}</span>
-                    <svg
-                      class="de-support-chevron"
-                      :class="{ 'is-open': expandedEvidence[item.code] }"
-                      viewBox="0 0 12 12"
-                      width="11"
-                      height="11"
-                      aria-hidden="true"
-                    >
-                      <path d="M2.5 4.2L6 7.7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
                   </button>
                 </div>
 

@@ -245,6 +245,12 @@
   color: #475569;
 }
 
+.sgd-scheme-tab-state.is-ungrouped {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #c2410c;
+}
+
 .sgd-scheme-bar-actions {
   flex: 0 0 auto;
   display: inline-flex;
@@ -1893,14 +1899,45 @@
   align-items: center;
   gap: 8px;
   padding: 2px 0 6px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 4px;
+}
+
+.sgd-code-group-head:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .sgd-code-group-head::after {
   content: '';
+  order: 1;
   flex: 1 1 auto;
   height: 1px;
   background: #e2e8f0;
   margin-left: 2px;
+}
+
+.sgd-code-group-toggle {
+  order: 2;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: #94a3b8;
+  transition: color 0.14s ease, background-color 0.14s ease, transform 0.16s ease;
+}
+
+.sgd-code-group-head:hover .sgd-code-group-toggle {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.sgd-code-group-toggle.is-collapsed {
+  transform: rotate(-90deg);
 }
 
 .sgd-code-group-dot {
@@ -1915,43 +1952,58 @@
   font-weight: 600;
   line-height: 1.45;
   padding: 2px 8px;
+  border: 0;
   border-radius: 4px;
   letter-spacing: 0.01em;
 }
 
-/* 1. 主诊 / 主手术：默认保持冷静中性，仅选中时高亮 */
+/* 1. 主诊 / 主手术：最突出但克制柔和（无边框浅蓝底 + 深蓝字） */
 .sgd-code-group.is-primary .sgd-code-group-title {
-  background: #f1f5f9;
-  color: #334155;
+  background: #e8f1ff;
+  border: 0;
+  color: #1d4ed8;
+  font-weight: 600;
+  padding: 2px 8px;
 }
 
-/* 2. 伴随诊断 / 其他手术：冷静浅灰标签 + 标准深色正文 */
+.sgd-code-group.is-primary .sgd-code-group-head::after {
+  background: #dbeafe;
+}
+
+/* 2. 伴随诊断 / 其他手术：无边框浅青灰底 + 青灰字 */
 .sgd-code-group.is-associated .sgd-code-group-title {
-  background: #f1f5f9;
-  color: #334155;
+  background: #f0fdfa;
+  border: 0;
+  color: #0f766e;
+  font-weight: 500;
+  padding: 2px 8px;
 }
 
-/* 3. 并发症与不良事件：克制暖琥珀标签（仅点缀标题，不铺整块黄底） */
+/* 3. 并发症与不良事件：无边框浅暖琥珀底 + 琥珀字 */
 .sgd-code-group.is-complication .sgd-code-group-title {
   background: #fff7ed;
+  border: 0;
   color: #b45309;
+  font-weight: 500;
+  padding: 2px 8px;
 }
 
-/* 4. 待确认或鉴别诊断：细虚线轻描边标签 + 浅灰低对比度文字 */
+/* 4. 待确认或鉴别诊断：无边框浅紫灰底 + 深紫字 */
 .sgd-code-group.is-differential .sgd-code-group-title {
-  background: transparent;
-  border: 1px dashed #cbd5e1;
-  color: #64748b;
+  background: #f5f3ff;
+  border: 0;
+  color: #6d28d9;
   font-weight: 500;
-  padding: 1px 7px;
+  padding: 2px 8px;
 }
 
-/* 5. 其他诊断：无底色纯文字标题，自然退居最轻层级 */
+/* 5. 其他诊断：无边框冷静中性浅灰底 + 灰字 */
 .sgd-code-group.is-other .sgd-code-group-title {
-  background: transparent;
-  color: #94a3b8;
+  background: #f1f5f9;
+  border: 0;
+  color: #475569;
   font-weight: 500;
-  padding: 2px 0;
+  padding: 2px 8px;
 }
 
 .sgd-code-group-count {
@@ -2899,14 +2951,16 @@
 }
 
 .sgd-compare-card-source {
-  margin-top: 4px;
-  font-size: 12.5px;
+  margin-top: 0;
+  font-size: 12px;
   color: #64748b;
+  font-weight: 400;
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .sgd-compare-card-source.is-settlement {
-  color: #334155;
+  color: #475569;
   font-weight: 500;
 }
 
@@ -3266,6 +3320,80 @@
   .sgd-scheme-bar {
     padding: 0 12px;
   }
+}
+
+/* 编码前感叹号图标与悬停“纠正前”提示 */
+.sgd-corrected-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 1px;
+  color: #16a34a;
+  cursor: help;
+  border-radius: 50%;
+  outline: none;
+  transition: color 0.14s ease, transform 0.14s ease;
+}
+
+.sgd-corrected-icon:hover {
+  color: #15803d;
+}
+
+.sgd-corrected-icon:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.sgd-correction-tip.el-tooltip__popper {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-radius: 6px;
+  padding: 8px 11px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+  max-width: 280px;
+}
+
+.sgd-correction-tip.el-tooltip__popper[x-placement^="top"] .popper__arrow,
+.sgd-correction-tip.el-tooltip__popper[x-placement^="top"] .popper__arrow::after {
+  border-top-color: #1e293b !important;
+}
+
+.sgd-correction-tip.el-tooltip__popper[x-placement^="bottom"] .popper__arrow,
+.sgd-correction-tip.el-tooltip__popper[x-placement^="bottom"] .popper__arrow::after {
+  border-bottom-color: #1e293b !important;
+}
+
+.sgd-correction-tip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.45;
+  font-size: 12.5px;
+}
+
+.sgd-correction-tip-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-bottom: 1px;
+}
+
+.sgd-correction-tip-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sgd-correction-tip-label {
+  flex: 0 0 auto;
+  color: #94a3b8;
+}
+
+.sgd-correction-tip-value {
+  color: #f8fafc;
+  font-weight: 500;
+  word-break: break-word;
 }
 
 

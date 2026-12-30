@@ -108,6 +108,7 @@ const PATIENT_DETAILS = {
       {
         key: 'dx:I20.000',
         code: 'I20.000',
+        previousCoding: { code: 'I20.900', name: '心绞痛，未特指' },
         name: '不稳定型心绞痛',
         isPrimary: true,
         category: 'mainDiagnosis',
@@ -120,6 +121,7 @@ const PATIENT_DETAILS = {
       {
         key: 'dx:I25.103',
         code: 'I25.103',
+        previousCoding: { code: 'I25.100', name: '动脉粥样硬化性心脏病' },
         name: '冠状动脉粥样硬化性心脏病',
         isPrimary: false,
         category: 'associated',
@@ -254,6 +256,7 @@ const PATIENT_DETAILS = {
       {
         key: 'proc:36.0700',
         code: '36.0700',
+        previousCoding: { code: '36.0600', name: '经皮冠状动脉非药物洗脱支架置入术' },
         name: '经皮冠状动脉药物洗脱支架置入术',
         isPrimary: true,
         category: 'mainProcedure',
@@ -870,6 +873,7 @@ const PATIENT_DETAILS = {
       {
         key: 'dx:I21.001',
         code: 'I21.001',
+        previousCoding: { code: 'I21.900', name: '急性心肌梗死，未特指' },
         name: '急性前壁心肌梗死',
         isPrimary: true,
         category: 'mainDiagnosis',
@@ -992,6 +996,7 @@ const PATIENT_DETAILS = {
       {
         key: 'proc:36.0600',
         code: '36.0600',
+        previousCoding: { code: '36.0100', name: '经皮腔内冠状动脉成形术' },
         name: '经皮冠状动脉药物洗脱支架置入术',
         isPrimary: true,
         category: 'mainProcedure',
@@ -1226,6 +1231,7 @@ const PATIENT_DETAILS = {
       {
         key: 'dx:J18.901',
         code: 'J18.901',
+        previousCoding: { code: 'J18.900', name: '肺炎，未特指' },
         name: '重症肺炎',
         isPrimary: true,
         category: 'mainDiagnosis',
@@ -1238,6 +1244,7 @@ const PATIENT_DETAILS = {
       {
         key: 'dx:J44.100',
         code: 'J44.100',
+        previousCoding: { code: 'J44.900', name: '慢性阻塞性肺疾病' },
         name: '慢性阻塞性肺疾病伴急性加重',
         isPrimary: false,
         category: 'associated',
@@ -1274,6 +1281,7 @@ const PATIENT_DETAILS = {
       {
         key: 'dx:J96.000',
         code: 'J96.000',
+        previousCoding: { code: 'J96.900', name: '呼吸衰竭，未特指' },
         name: '急性呼吸衰竭',
         isPrimary: false,
         category: 'complications',
@@ -1348,6 +1356,7 @@ const PATIENT_DETAILS = {
       {
         key: 'proc:96.7200',
         code: '96.7200',
+        previousCoding: { code: '96.7100', name: '持续侵入性机械通气（<96小时）' },
         name: '持续侵入性机械通气（≥96小时）',
         isPrimary: true,
         category: 'mainProcedure',
@@ -1360,6 +1369,7 @@ const PATIENT_DETAILS = {
       {
         key: 'proc:33.2400',
         code: '33.2400',
+        previousCoding: { code: '33.2200', name: '纤维支气管镜检查' },
         name: '纤维支气管镜支气管肺泡灌洗术',
         isPrimary: false,
         category: 'otherProcedures',
@@ -1551,6 +1561,7 @@ const PATIENT_DETAILS = {
       {
         key: 'dx:I25.103',
         code: 'I25.103',
+        previousCoding: { code: 'I25.100', name: '动脉粥样硬化性心脏病' },
         name: '冠状动脉粥样硬化性心脏病',
         isPrimary: true,
         category: 'mainDiagnosis',
@@ -1649,6 +1660,7 @@ const PATIENT_DETAILS = {
       {
         key: 'proc:36.0700',
         code: '36.0700',
+        previousCoding: { code: '36.0600', name: '经皮冠状动脉非药物洗脱支架置入术' },
         name: '经皮冠状动脉药物洗脱支架置入术',
         isPrimary: true,
         category: 'mainProcedure',
@@ -1805,7 +1817,7 @@ const PATIENT_DETAILS = {
 
   DRG001: {
     admission: 'DRG001',
-    name: 'DRG示例患者',
+    name: '赵志明',
     sex: '男',
     age: 54,
     department: '消化内科',
@@ -2251,7 +2263,7 @@ const PATIENT_ALT_SCHEMES = {
     {
       result: {
         code: 'FM13-B',
-        name: '经皮冠状动脉支架植入（费用持平测算）',
+        name: '经皮冠状动脉支架植入',
         shortCategory: '外科手术组 · 持平参考',
         standardPay: 31130.5,
         weightValue: '2.43',
@@ -2291,7 +2303,7 @@ const PATIENT_ALT_SCHEMES = {
     {
       result: {
         code: 'I21.0:36.0600-B',
-        name: '急性前壁心肌梗死，行支架置入术（持平测算）',
+        name: '急性前壁心肌梗死，行支架置入术',
         shortCategory: '核心病种 · 持平参考',
         standardPay: 38940.5,
         weightValue: '324.50',
@@ -2312,7 +2324,7 @@ const PATIENT_ALT_SCHEMES = {
     {
       result: {
         code: 'ER11-S',
-        name: '呼吸系统感染/炎症，伴严重并发症（特病单议补偿）',
+        name: '呼吸系统感染/炎症，伴严重并发症',
         shortCategory: '内科组 · 伴 MCC · 特病单议通过',
         standardPay: 74240.0,
         weightValue: '5.80',
@@ -2331,7 +2343,7 @@ const PATIENT_ALT_SCHEMES = {
     {
       result: {
         code: 'ER11-E',
-        name: '呼吸系统感染/炎症（按实单议持平方案）',
+        name: '呼吸系统感染/炎症',
         shortCategory: '内科组 · 特病单议按实结算',
         standardPay: 68920.0,
         weightValue: '5.38',
@@ -2373,7 +2385,7 @@ const PATIENT_ALT_SCHEMES = {
     {
       result: {
         code: 'FM15-B',
-        name: '经皮冠状动脉支架植入（控费持平参考）',
+        name: '经皮冠状动脉支架植入',
         shortCategory: '外科手术组 · 持平参考',
         standardPay: 24650.0,
         weightValue: '1.93',
@@ -2413,7 +2425,7 @@ const PATIENT_ALT_SCHEMES = {
     {
       result: {
         code: 'I21.9:36.0600-E',
-        name: '急性心肌梗死，行冠脉介入（持平测算）',
+        name: '急性心肌梗死，行冠脉介入',
         shortCategory: '核心病种 · 持平参考',
         standardPay: 24860.0,
         weightValue: '207.17',
@@ -2454,7 +2466,7 @@ const PATIENT_ALT_SCHEMES = {
     {
       result: {
         code: 'GB23-B',
-        name: '胃镜下黏膜剥离术（持平测算）',
+        name: '胃镜下黏膜剥离术',
         shortCategory: '内镜手术组 · 持平参考',
         standardPay: 16240.0,
         weightValue: '1.27',
@@ -2497,7 +2509,7 @@ const SCHEME_SOURCE_DEFS = {
   emr: {
     sourceType: 'emr',
     sourceLabel: '仅病历推理',
-    sourceFullLabel: '仅病历文件推理（无需医保结算清单）',
+    sourceFullLabel: '仅病历文件推理',
   },
   settlement: {
     sourceType: 'settlement',
@@ -2574,7 +2586,7 @@ export function buildSchemeComparisonModel(schemeTabs = []) {
       tabName: item.tabName,
       sourceType: item.sourceType || 'emr',
       sourceLabel: item.sourceLabel || '仅病历推理',
-      sourceFullLabel: item.sourceFullLabel || '仅病历文件推理（无需医保结算清单）',
+      sourceFullLabel: item.sourceFullLabel || '仅病历文件推理',
       code: item.detail?.result?.code || '—',
       name: item.detail?.result?.name || '—',
       settlement: settle,
@@ -2606,17 +2618,17 @@ export function buildSchemeComparisonModel(schemeTabs = []) {
 
   const rows = [
     buildRow('source', '数据来源', (item) => ({
-      text: item.sourceFullLabel || item.sourceLabel || '仅病历文件推理（无需医保结算清单）',
+      text: item.sourceFullLabel || item.sourceLabel || '仅病历文件推理',
       compareKey: item.sourceType || 'emr',
       kind: 'source',
       sourceType: item.sourceType || 'emr',
     })),
     buildRow('confidence', '方案置信度', (item) => {
-      const conf = item.confidence || { score: 85, text: '85%', levelText: '较高置信度', note: '' };
+      const conf = item.confidence || { score: 85, text: '85%' };
       return {
         text: conf.text || `${conf.score}%`,
-        levelText: conf.levelText || '',
-        subText: conf.note || '',
+        levelText: '',
+        subText: '',
         compareKey: `${conf.score ?? conf.text}`,
         kind: 'confidence',
         mono: true,

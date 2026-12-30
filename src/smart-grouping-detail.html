@@ -58,12 +58,15 @@
       >
         <span class="sgd-scheme-tab-main">
           <span class="sgd-scheme-tab-name">{{tab.tabName}}</span>
-          <span class="sgd-scheme-tab-state" :class="'is-' + tab.settlement.balanceState">{{tab.settlement.balanceStateText}}</span>
+          <span
+            class="sgd-scheme-tab-state"
+            :class="(isUngroupedScene && tab.id === 'scheme-1') ? 'is-ungrouped' : ('is-' + tab.settlement.balanceState)"
+          >{{(isUngroupedScene && tab.id === 'scheme-1') ? '未入组' : tab.settlement.balanceStateText}}</span>
         </span>
         <span class="sgd-scheme-tab-source">{{tab.sourceLabel}}</span>
       </button>
     </div>
-    <div class="sgd-scheme-bar-actions">
+    <div v-if="!isUngroupedScene" class="sgd-scheme-bar-actions">
       <button
         type="button"
         class="sgd-compare-btn"
@@ -185,12 +188,23 @@
                   class="sgd-code-group"
                   :class="['is-' + group.tone, {'is-primary': group.isPrimary}]"
                 >
-                  <div class="sgd-code-group-head">
+                  <div
+                    role="button"
+                    tabindex="0"
+                    class="sgd-code-group-head"
+                    :aria-expanded="String(!isGroupCollapsed('dx', group.key))"
+                    @click="toggleCodeGroup('dx', group.key)"
+                    @keydown.enter.prevent="toggleCodeGroup('dx', group.key)"
+                    @keydown.space.prevent="toggleCodeGroup('dx', group.key)"
+                  >
                     <span class="sgd-code-group-dot" :class="'is-' + group.tone" aria-hidden="true"></span>
                     <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
                     <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                    <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed('dx', group.key)}" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                    </span>
                   </div>
-                  <div class="sgd-code-list" role="list">
+                  <div v-show="!isGroupCollapsed('dx', group.key)" class="sgd-code-list" role="list">
                     <div
                       v-for="item in group.items"
                       :key="item.key"
@@ -203,6 +217,36 @@
                     >
                       <div class="sgd-code-row-main">
                         <div class="sgd-code-field-line">
+                          <el-tooltip
+                            v-if="item.previousCoding"
+                            placement="top"
+                            :open-delay="60"
+                            popper-class="sgd-correction-tip"
+                          >
+                            <div slot="content" class="sgd-correction-tip-content">
+                              <div class="sgd-correction-tip-title">纠正前</div>
+                              <div class="sgd-correction-tip-row">
+                                <span class="sgd-correction-tip-label">编码</span>
+                                <span class="sgd-correction-tip-value sgd-mono">{{item.previousCoding.code}}</span>
+                              </div>
+                              <div class="sgd-correction-tip-row">
+                                <span class="sgd-correction-tip-label">名称</span>
+                                <span class="sgd-correction-tip-value">{{item.previousCoding.name}}</span>
+                              </div>
+                            </div>
+                            <span
+                              class="sgd-corrected-icon"
+                              tabindex="0"
+                              :aria-label="'纠正前：' + item.previousCoding.code + ' ' + item.previousCoding.name"
+                              @click.stop
+                            >
+                              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M8 4.7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                <circle cx="8" cy="11.2" r="0.85" fill="currentColor"/>
+                              </svg>
+                            </span>
+                          </el-tooltip>
                           <span class="sgd-code-row-code sgd-mono">{{item.code}}</span>
                           <button
                             type="button"
@@ -263,12 +307,23 @@
                   class="sgd-code-group"
                   :class="['is-' + group.tone, {'is-primary': group.isPrimary}]"
                 >
-                  <div class="sgd-code-group-head">
+                  <div
+                    role="button"
+                    tabindex="0"
+                    class="sgd-code-group-head"
+                    :aria-expanded="String(!isGroupCollapsed('proc', group.key))"
+                    @click="toggleCodeGroup('proc', group.key)"
+                    @keydown.enter.prevent="toggleCodeGroup('proc', group.key)"
+                    @keydown.space.prevent="toggleCodeGroup('proc', group.key)"
+                  >
                     <span class="sgd-code-group-dot" :class="'is-' + group.tone" aria-hidden="true"></span>
                     <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
                     <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                    <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed('proc', group.key)}" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                    </span>
                   </div>
-                  <div class="sgd-code-list" role="list">
+                  <div v-show="!isGroupCollapsed('proc', group.key)" class="sgd-code-list" role="list">
                     <div
                       v-for="item in group.items"
                       :key="item.key"
@@ -281,6 +336,36 @@
                     >
                       <div class="sgd-code-row-main">
                         <div class="sgd-code-field-line">
+                          <el-tooltip
+                            v-if="item.previousCoding"
+                            placement="top"
+                            :open-delay="60"
+                            popper-class="sgd-correction-tip"
+                          >
+                            <div slot="content" class="sgd-correction-tip-content">
+                              <div class="sgd-correction-tip-title">纠正前</div>
+                              <div class="sgd-correction-tip-row">
+                                <span class="sgd-correction-tip-label">编码</span>
+                                <span class="sgd-correction-tip-value sgd-mono">{{item.previousCoding.code}}</span>
+                              </div>
+                              <div class="sgd-correction-tip-row">
+                                <span class="sgd-correction-tip-label">名称</span>
+                                <span class="sgd-correction-tip-value">{{item.previousCoding.name}}</span>
+                              </div>
+                            </div>
+                            <span
+                              class="sgd-corrected-icon"
+                              tabindex="0"
+                              :aria-label="'纠正前：' + item.previousCoding.code + ' ' + item.previousCoding.name"
+                              @click.stop
+                            >
+                              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M8 4.7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                <circle cx="8" cy="11.2" r="0.85" fill="currentColor"/>
+                              </svg>
+                            </span>
+                          </el-tooltip>
                           <span class="sgd-code-row-code sgd-mono">{{item.code}}</span>
                           <button
                             type="button"
@@ -578,7 +663,7 @@
     <smart-grouping-detail-variants
       v-else-if="isCustomVariant"
       :layout-variant="layoutVariant"
-      :scene="scene"
+      :scene="activeScene"
       :detail="detail"
       :factor-items="factorItems"
       :diagnosis-groups="diagnosisGroups"
@@ -732,11 +817,22 @@
                 class="sgd-code-group"
                 :class="'is-' + group.tone"
               >
-                <div class="sgd-code-group-head">
+                <div
+                  role="button"
+                  tabindex="0"
+                  class="sgd-code-group-head"
+                  :aria-expanded="String(!isGroupCollapsed('dx', group.key))"
+                  @click="toggleCodeGroup('dx', group.key)"
+                  @keydown.enter.prevent="toggleCodeGroup('dx', group.key)"
+                  @keydown.space.prevent="toggleCodeGroup('dx', group.key)"
+                >
                   <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
                   <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                  <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed('dx', group.key)}" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                  </span>
                 </div>
-                <div class="sgd-item-list" role="list">
+                <div v-show="!isGroupCollapsed('dx', group.key)" class="sgd-item-list" role="list">
                   <button
                     v-for="item in group.items"
                     :key="item.key"
@@ -776,11 +872,22 @@
                 class="sgd-code-group"
                 :class="'is-' + group.tone"
               >
-                <div class="sgd-code-group-head">
+                <div
+                  role="button"
+                  tabindex="0"
+                  class="sgd-code-group-head"
+                  :aria-expanded="String(!isGroupCollapsed('proc', group.key))"
+                  @click="toggleCodeGroup('proc', group.key)"
+                  @keydown.enter.prevent="toggleCodeGroup('proc', group.key)"
+                  @keydown.space.prevent="toggleCodeGroup('proc', group.key)"
+                >
                   <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
                   <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                  <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed('proc', group.key)}" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                  </span>
                 </div>
-                <div class="sgd-item-list" role="list">
+                <div v-show="!isGroupCollapsed('proc', group.key)" class="sgd-item-list" role="list">
                   <button
                     v-for="item in group.items"
                     :key="item.key"
@@ -952,10 +1059,6 @@
         <div class="sgd-compare-title-wrap">
           <h2 id="sgd-compare-title" class="sgd-compare-title">分组方案对比</h2>
           <div class="sgd-compare-meta">
-            <span>{{detail.name}}</span>
-            <span class="sgd-dot" aria-hidden="true">·</span>
-            <span class="sgd-mono">{{detail.admission}}</span>
-            <span class="sgd-dot" aria-hidden="true">·</span>
             <span>{{detail.result.standard}}</span>
           </div>
         </div>
@@ -986,16 +1089,13 @@
             <div class="sgd-compare-card-top">
               <div class="sgd-compare-card-title-group">
                 <span class="sgd-compare-col-name">{{col.tabName}}</span>
+                <span class="sgd-compare-card-source" :class="{'is-settlement': col.sourceType === 'settlement'}">{{col.sourceLabel}}</span>
                 <span
                   class="sgd-scheme-tab-state"
                   :class="'is-' + col.settlement.balanceState"
                 >{{col.settlement.balanceStateText}}</span>
               </div>
               <span v-if="activeSchemeId === col.id" class="sgd-compare-current-flag">当前查看</span>
-            </div>
-
-            <div class="sgd-compare-card-source" :class="{'is-settlement': col.sourceType === 'settlement'}">
-              {{col.sourceLabel}}
             </div>
 
             <div class="sgd-compare-card-group">
@@ -1060,11 +1160,7 @@
 
                 <!-- 方案置信度 -->
                 <template v-else-if="cell.kind === 'confidence'">
-                  <div class="sgd-compare-confidence-main">
-                    <span class="sgd-compare-cell-main sgd-mono">{{cell.text}}</span>
-                    <span v-if="cell.levelText" class="sgd-compare-confidence-level">{{cell.levelText}}</span>
-                  </div>
-                  <div v-if="cell.subText" class="sgd-compare-cell-sub">{{cell.subText}}</div>
+                  <div class="sgd-compare-cell-main sgd-mono">{{cell.text}}</div>
                 </template>
 
                 <!-- 费用倍率 -->

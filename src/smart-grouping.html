@@ -22,10 +22,6 @@
           </div>
           <el-button v-if="hasActiveFilters" size="small" @click="resetFilters">重置</el-button>
         </div>
-        <div class="sg-actions">
-          <el-button type="primary" size="small" icon="el-icon-upload2" :loading="busy" :disabled="loading" @click="$refs.upload.click()">上传病历</el-button>
-          <input ref="upload" type="file" multiple accept=".pdf,.doc,.docx,.txt,.json,.png,.jpg,.jpeg" hidden @change="upload">
-        </div>
       </div>
       <nav class="sg-tabs" role="tablist" aria-label="患者分组状态">
         <button
@@ -43,6 +39,10 @@
         </button>
       </nav>
       <div class="sg-table-wrap">
+        <div class="sg-table-actions">
+          <el-button size="small" icon="el-icon-upload2" :loading="busy" :disabled="loading" @click="$refs.upload.click()">上传病历</el-button>
+          <input ref="upload" type="file" multiple accept=".pdf,.doc,.docx,.txt,.json,.png,.jpg,.jpeg" hidden @change="upload">
+        </div>
         <el-table :key="activeTab" :data="pageRows" v-loading="loading" row-key="id" :empty-text="emptyText" size="medium" :row-class-name="rowClassName" @row-click="handleRowClick">
           <el-table-column label="患者姓名" :min-width="activeTab === 'failed' ? 92 : 108">
             <template slot-scope="{row}">
@@ -87,36 +87,13 @@
             <template slot-scope="{row}">
               <div class="sg-op-actions">
                 <a
-                  v-if="canViewDetail(row)"
+                  v-if="rowActionMeta(row)"
                   class="sg-detail-link"
-                  :href="detailHref(row)"
+                  :href="rowActionMeta(row).href"
                   target="_blank"
                   rel="noopener noreferrer"
                   @click.stop
-                >详情</a>
-                <template v-if="canShowExtraSceneLinks(row)">
-                  <a
-                    class="sg-detail-link"
-                    :href="detailHref(row, 'repeat')"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    @click.stop
-                  >重复</a>
-                  <a
-                    class="sg-detail-link"
-                    :href="detailHref(row, 'noPayment')"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    @click.stop
-                  >无支付标准</a>
-                  <a
-                    class="sg-detail-link"
-                    :href="detailHref(row, 'ungrouped')"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    @click.stop
-                  >未入组</a>
-                </template>
+                >{{rowActionMeta(row).label}}</a>
                 <el-button v-if="activeTab === 'failed'" type="text" size="small" @click.stop="openTimeDialog(row)">分析时间</el-button>
                 <el-button v-if="!row.sample" type="text" size="small" class="sg-danger-btn" @click.stop="removeUpload(row)">删除</el-button>
               </div>
