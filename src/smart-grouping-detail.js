@@ -1,6 +1,7 @@
 import './smart-grouping-detail.css';
 import template from './smart-grouping-detail.html?raw';
 import SmartGroupingDetailVariants from './smart-grouping-detail-variants.js';
+import SmartGroupingDetailLinkVariants from './smart-grouping-detail-link-variants.js';
 import {
   buildDiagnosisGroups,
   buildFactorDocGroups,
@@ -25,7 +26,7 @@ function escapeHtml(text) {
 
 export default {
   name: 'SmartGroupingDetail',
-  components: { SmartGroupingDetailVariants },
+  components: { SmartGroupingDetailVariants, SmartGroupingDetailLinkVariants },
   template,
   props: {
     patient: {
@@ -77,6 +78,16 @@ export default {
         this.layoutVariant === 'layout-c'
       );
     },
+    isLinkVariant() {
+      return (
+        this.layoutVariant === 'layout-d' ||
+        this.layoutVariant === 'layout-e' ||
+        this.layoutVariant === 'layout-f'
+      );
+    },
+    isAnyVariant() {
+      return this.isCustomVariant || this.isLinkVariant;
+    },
     useModernTypography() {
       return this.layoutVariant !== 'classic';
     },
@@ -88,6 +99,20 @@ export default {
         return '';
       }
       return this.scene;
+    },
+    shouldSwapLayoutBColumns() {
+      return (
+        this.layoutVariant === 'layout-b' &&
+        !this.scene &&
+        this.activeSchemeId === 'scheme-2'
+      );
+    },
+    shouldUseVerticalScheme3() {
+      return (
+        this.layoutVariant === 'layout-b' &&
+        !this.scene &&
+        (this.activeSchemeId === 'scheme-1' || this.activeSchemeId === 'scheme-3')
+      );
     },
     rawSchemes() {
       return getSmartGroupingDetailSchemes(this.patient?.admission, this.patient);

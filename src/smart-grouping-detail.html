@@ -1,4 +1,4 @@
-<div class="sgd-page" :class="{'is-split': useModernTypography, ['is-' + layoutVariant]: isCustomVariant}" aria-label="智能分组详情">
+<div class="sgd-page" :class="{'is-split': useModernTypography, ['is-' + layoutVariant]: isAnyVariant}" aria-label="智能分组详情">
   <!-- 1. 患者基本信息顶栏（全宽） -->
   <header class="sgd-topbar" aria-label="患者基本信息">
     <div class="sgd-topbar-left">
@@ -86,7 +86,7 @@
     class="sgd-shell"
     role="tabpanel"
     :aria-labelledby="'sgd-scheme-tab-' + activeSchemeId"
-    :class="{'is-split': useModernTypography, ['is-' + layoutVariant]: isCustomVariant}"
+    :class="{'is-split': useModernTypography, ['is-' + layoutVariant]: isAnyVariant}"
   >
     <!-- 左 3 右 2 布局（顾明远单患者预览） -->
     <div v-if="splitLayout" class="sgd-split-grid">
@@ -287,7 +287,6 @@
                       </div>
                       <span class="sgd-code-row-support">
                         <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
-                        <span class="sgd-item-arrow" aria-hidden="true">›</span>
                       </span>
                     </div>
                   </div>
@@ -406,7 +405,6 @@
                       </div>
                       <span class="sgd-code-row-support">
                         <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
-                        <span class="sgd-item-arrow" aria-hidden="true">›</span>
                       </span>
                     </div>
                   </div>
@@ -664,6 +662,8 @@
       v-else-if="isCustomVariant"
       :layout-variant="layoutVariant"
       :scene="activeScene"
+      :swap-columns="shouldSwapLayoutBColumns"
+      :vertical-layout="shouldUseVerticalScheme3"
       :detail="detail"
       :factor-items="factorItems"
       :diagnosis-groups="diagnosisGroups"
@@ -689,6 +689,36 @@
       @update-actual-cost="updateActualCostDraft"
       @copy-field="copyField"
     ></smart-grouping-detail-variants>
+
+    <!-- 三套证据强联动方案（周明哲=方案一 / 孙雅琴=方案二 / 吴国强=方案三） -->
+    <smart-grouping-detail-link-variants
+      v-else-if="isLinkVariant"
+      :layout-variant="layoutVariant"
+      :detail="detail"
+      :factor-items="factorItems"
+      :diagnosis-groups="diagnosisGroups"
+      :procedure-groups="procedureGroups"
+      :settlement="settlement"
+      :evidence="evidence"
+      :focus-key="focusKey"
+      :doc-type="docType"
+      :evidence-tab="evidenceTab"
+      :copied-key="copiedKey"
+      :fee-editing="feeEditing"
+      :fee-draft="feeDraft"
+      :fee-error="feeError"
+      :highlight-text="highlightText"
+      @toggle-focus="toggleFocus"
+      @reset-focus="resetFocus"
+      @update:docType="docType = $event"
+      @update:evidenceTab="evidenceTab = $event"
+      @open-fee-editor="openFeeEditor"
+      @save-fee-edit="saveFeeEdit"
+      @cancel-fee-edit="cancelFeeEdit"
+      @confirm-reset-fee="confirmResetFee"
+      @update-actual-cost="updateActualCostDraft"
+      @copy-field="copyField"
+    ></smart-grouping-detail-link-variants>
 
     <!-- 原全宽三栏布局（其余患者保持不变） -->
     <template v-else>
@@ -851,7 +881,6 @@
                     </div>
                     <div class="sgd-item-right">
                       <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
-                      <span class="sgd-item-arrow" aria-hidden="true">›</span>
                     </div>
                   </button>
                 </div>
@@ -906,7 +935,6 @@
                     </div>
                     <div class="sgd-item-right">
                       <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
-                      <span class="sgd-item-arrow" aria-hidden="true">›</span>
                     </div>
                   </button>
                 </div>

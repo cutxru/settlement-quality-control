@@ -2225,9 +2225,40 @@ export function filterDetailEvidence(detail, { focusKey = 'all', docType = 'all'
   };
 }
 
+const DETAIL_ALIAS_MAP = {
+  SIM20260801: 'SIM9969980',
+  SIM20260802: 'SIM9969980',
+  SIM20260803: 'SIM9969980',
+};
+
+const ALIAS_PATIENT_META = {
+  SIM20260801: { name: '周明哲', sex: '男', age: 58, ageText: '58 岁', paymentMethod: '城镇职工基本医疗保险' },
+  SIM20260802: { name: '孙雅琴', sex: '女', age: 66, ageText: '66 岁', paymentMethod: '城乡居民基本医疗保险' },
+  SIM20260803: { name: '吴国强', sex: '男', age: 61, ageText: '61 岁', paymentMethod: '城镇职工基本医疗保险' },
+};
+
+function resolveDetailBaseId(admission) {
+  const id = String(admission || '').trim();
+  if (PATIENT_DETAILS[id]) return id;
+  if (DETAIL_ALIAS_MAP[id]) return DETAIL_ALIAS_MAP[id];
+  return 'SIM20260718';
+}
+
 export function getSmartGroupingDetail(admission, rowOverride = null) {
-  const base = PATIENT_DETAILS[admission] || PATIENT_DETAILS.SIM20260718;
+  const baseId = resolveDetailBaseId(admission);
+  const base = PATIENT_DETAILS[baseId] || PATIENT_DETAILS.SIM20260718;
   const clone = JSON.parse(JSON.stringify(base));
+  const aliasMeta = ALIAS_PATIENT_META[String(admission || '').trim()];
+  if (aliasMeta) {
+    clone.admission = String(admission).trim();
+    clone.name = aliasMeta.name;
+    clone.sex = aliasMeta.sex;
+    clone.age = aliasMeta.age;
+    if (clone.factors) {
+      clone.factors.ageText = aliasMeta.ageText;
+      clone.factors.paymentMethod = aliasMeta.paymentMethod;
+    }
+  }
   if (rowOverride) {
     if (rowOverride.name) clone.name = rowOverride.name;
     if (rowOverride.admission) clone.admission = rowOverride.admission;
@@ -2237,6 +2268,20 @@ export function getSmartGroupingDetail(admission, rowOverride = null) {
     if (rowOverride.groupingScheme) clone.result.standard = rowOverride.groupingScheme;
   }
   return clone;
+}
+
+export function getEvidenceForClinicalItem(detail, itemKey) {
+  if (!detail || !itemKey) {
+    return { medical: [], knowledge: [], total: 0 };
+  }
+  const filtered = filterDetailEvidence(detail, { focusKey: itemKey, docType: 'all' });
+  const medical = filtered.medicalRecords || [];
+  const knowledge = filtered.knowledgeItems || [];
+  return {
+    medical,
+    knowledge,
+    total: medical.length + knowledge.length,
+  };
 }
 
 const PATIENT_ALT_SCHEMES = {
@@ -2526,7 +2571,7 @@ const DEFAULT_SCHEME_CONFIDENCE = [
 
 export function getSmartGroupingDetailSchemes(admission, rowOverride = null) {
   const primary = getSmartGroupingDetail(admission, rowOverride);
-  const key = PATIENT_DETAILS[admission] ? admission : 'SIM20260718';
+  const key = resolveDetailBaseId(admission);
   const altPatches = PATIENT_ALT_SCHEMES[key] || [];
 
   const schemes = [
@@ -2902,6 +2947,9 @@ export function getDetailLayoutVariant(admission) {
   if (id === 'SIM4978068') return 'layout-a';
   if (id === 'SIM9969980') return 'layout-b';
   if (id === 'SIM1325468') return 'layout-c';
+  if (id === 'SIM20260801') return 'layout-d';
+  if (id === 'SIM20260802') return 'layout-e';
+  if (id === 'SIM20260803') return 'layout-f';
   return 'classic';
 }
 

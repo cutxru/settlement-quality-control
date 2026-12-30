@@ -14,6 +14,14 @@ export default {
       type: String,
       default: '',
     },
+    swapColumns: {
+      type: Boolean,
+      default: false,
+    },
+    verticalLayout: {
+      type: Boolean,
+      default: false,
+    },
     detail: {
       type: Object,
       required: true,
@@ -74,7 +82,8 @@ export default {
   data() {
     return {
       relationExpanded: true,
-      processExpanded: this.layoutVariant === 'layout-c',
+      b3RelationExpanded: false,
+      processExpanded: false,
       collapsedCodeGroups: {},
     };
   },
@@ -99,14 +108,14 @@ export default {
     },
   },
   watch: {
-    layoutVariant(next) {
+    layoutVariant() {
       this.relationExpanded = true;
-      this.processExpanded = next === 'layout-c';
+      this.processExpanded = false;
       this.collapsedCodeGroups = {};
     },
     'detail.admission'() {
       this.relationExpanded = true;
-      this.processExpanded = this.layoutVariant === 'layout-c';
+      this.processExpanded = false;
       this.collapsedCodeGroups = {};
     },
     feeEditing(isEditing) {
@@ -130,6 +139,64 @@ export default {
     },
     onActualCostInput(val) {
       this.$emit('update-actual-cost', String(val || '').trim());
+    },
+    evidenceCountFor(itemKey) {
+      const records = this.detail?.medicalRecords || [];
+      return records.filter(rec => Array.isArray(rec.linkedKeys) && rec.linkedKeys.includes(itemKey)).length;
+    },
+    shortCategoryLabel(item, kind) {
+      if (kind === 'proc') {
+        return item.isPrimary ? '主手术' : '其他手术';
+      }
+      if (item.isPrimary || item.category === 'mainDiagnosis') return '主诊';
+      const map = {
+        associated: '伴随诊断',
+        comorbidity: '伴随诊断',
+        complications: '并发症',
+        complication: '并发症',
+        differential: '待确认',
+        pending: '待确认',
+        other: '其他诊断',
+      };
+      return map[item.category] || item.roleLabel || '其他诊断';
+    },
+    shortCategoryTone(item, kind) {
+      if (kind === 'proc') {
+        return item.isPrimary ? 'primary' : 'other';
+      }
+      if (item.isPrimary || item.category === 'mainDiagnosis') return 'primary';
+      const map = {
+        associated: 'comorbidity',
+        comorbidity: 'comorbidity',
+        complications: 'complication',
+        complication: 'complication',
+        differential: 'pending',
+        pending: 'pending',
+        other: 'other',
+      };
+      return map[item.category] || 'other';
+    },
+    formatCardLinks(linkedKeys) {
+      const items = (Array.isArray(linkedKeys) ? linkedKeys : [])
+        .filter(k => typeof k === 'string' && (k.startsWith('dx:') || k.startsWith('proc:')))
+        .map(k => {
+          const isDx = k.startsWith('dx:');
+          return {
+            key: k,
+            prefix: isDx ? '诊' : '术',
+            code: k.slice(isDx ? 3 : 5),
+            type: isDx ? 'dx' : 'proc',
+          };
+        });
+      return {
+        visible: items.slice(0, 4),
+        overflow: Math.max(0, items.length - 4),
+      };
+    },
+    formatShortTime(timeStr) {
+      const raw = String(timeStr || '').trim();
+      if (!raw) return '';
+      return /^\d{4}-/.test(raw) ? raw.slice(5) : raw;
     },
   },
 };

@@ -1,0 +1,1366 @@
+<div class="sgdl-root" :class="'is-' + layoutVariant">
+  <!-- =========================================================
+       方案一（周明哲 / layout-d）& 方案二（孙雅琴 / layout-e）共用顶部紧凑总览条
+       ========================================================= -->
+  <template v-if="layoutVariant === 'layout-d' || layoutVariant === 'layout-e'">
+    <section class="sgdv-card sgdl-top-card" aria-label="分组结果与基础参数概览">
+      <div class="sgdl-top-main">
+        <!-- 分组身份与预计结余 -->
+        <div class="sgdl-top-identity">
+          <div class="sgdl-top-code-line">
+            <strong class="sgdl-top-code sgd-mono">{{detail.result.code}}</strong>
+            <span class="sgdv-scheme-pill">{{detail.result.standard}}</span>
+          </div>
+          <h2 class="sgdl-top-name">{{detail.result.name}}</h2>
+        </div>
+
+        <div class="sgdv-balance-box sgdl-top-balance" :class="'is-' + settlement.balanceState" aria-label="预计结余">
+          <div class="sgd-balance-top">
+            <span class="sgd-balance-label">预计结余</span>
+            <span class="sgd-balance-state" :class="'is-' + settlement.balanceState">{{settlement.balanceStateText}}</span>
+          </div>
+          <div class="sgd-balance-amount sgd-mono" :class="'is-' + settlement.balanceState">
+            {{settlement.balanceSign ? settlement.balanceSign + ' ' : ''}}¥ {{settlement.formattedAbsBalance}}
+          </div>
+        </div>
+
+        <!-- 结算核心指标 -->
+        <div class="sgdl-top-metrics" aria-label="结算指标">
+          <div class="sgdl-top-metric">
+            <span class="sgd-metric-label">支付标准</span>
+            <b class="sgd-metric-val sgd-mono">¥ {{settlement.formattedStandardPay}}</b>
+          </div>
+          <div class="sgdl-top-metric sgdl-top-metric-cost">
+            <div class="sgd-metric-head">
+              <span class="sgd-metric-label">实际费用</span>
+              <span v-if="!feeEditing" class="sgd-fee-actions">
+                <button type="button" class="sgd-fee-btn is-edit" @click="$emit('open-fee-editor')">修改</button>
+                <button
+                  type="button"
+                  class="sgd-fee-btn is-reset"
+                  :disabled="!settlement.isModified"
+                  :title="settlement.isModified ? '恢复原始费用' : '当前为原始费用'"
+                  @click="$emit('confirm-reset-fee')"
+                >重置</button>
+              </span>
+              <span v-else class="sgd-fee-actions">
+                <button type="button" class="sgd-fee-btn is-save" @click="$emit('save-fee-edit')">保存</button>
+                <button type="button" class="sgd-fee-btn is-cancel" @click="$emit('cancel-fee-edit')">取消</button>
+              </span>
+            </div>
+            <b v-if="!feeEditing" class="sgd-metric-val sgd-mono" :class="{'is-modified': settlement.isModified}">
+              ¥ {{settlement.formattedActualCost}}
+            </b>
+            <div v-else class="sgd-inline-cost-edit">
+              <span class="sgd-inline-cost-prefix sgd-mono">¥</span>
+              <input
+                ref="actualCostInput"
+                :value="feeDraft.actualCost"
+                type="text"
+                inputmode="decimal"
+                aria-label="修改实际费用"
+                placeholder="输入金额"
+                class="sgd-inline-cost-input sgd-mono"
+                @input="onActualCostInput($event.target.value)"
+                @keydown.enter.prevent="$emit('save-fee-edit')"
+                @keydown.esc.prevent="$emit('cancel-fee-edit')"
+              />
+            </div>
+            <p v-if="feeEditing && feeError" class="sgd-inline-cost-error" role="alert">{{feeError}}</p>
+          </div>
+          <div class="sgdl-top-metric">
+            <span class="sgd-metric-label">{{detail.result.weightLabel}}</span>
+            <b class="sgd-metric-val sgd-mono">{{detail.result.weightValue}}</b>
+          </div>
+          <div class="sgdl-top-metric">
+            <span class="sgd-metric-label">费用倍率</span>
+            <b class="sgd-metric-val sgd-mono" :class="'is-ratio-' + settlement.ratioTone">
+              {{settlement.ratio.toFixed(2)}}
+              <span class="sgdv-ratio-chip" :class="'is-' + settlement.ratioTone">{{settlement.ratioLabel}}</span>
+            </b>
+          </div>
+        </div>
+
+        <!-- 入组过程简略路径 -->
+        <div class="sgdl-top-process" aria-label="入组过程">
+          <div class="sgdl-top-process-head">
+            <span class="sgd-metric-label">入组过程</span>
+            <button
+              type="button"
+              class="sgd-expand-btn sgd-process-toggle"
+              :aria-expanded="String(processExpanded)"
+              @click="processExpanded = !processExpanded"
+            >
+              <span>{{processExpanded ? '收起过程' : '展开过程'}}</span>
+              <svg class="sgd-chevron" :class="{'is-open': processExpanded}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+              </svg>
+            </button>
+          </div>
+          <div class="sgdl-top-process-chain">
+            <span v-for="(step, idx) in detail.processSteps" :key="step.step" class="sgdv-step-chain-item">
+              <span v-if="idx > 0" class="sgdv-step-arrow" aria-hidden="true">→</span>
+              <strong class="sgdv-step-chain-code sgd-mono">{{step.value}}</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 展开的入组时间轴 -->
+      <ol v-if="processExpanded" class="sgd-split-steps sgdl-top-steps">
+        <li
+          v-for="(step, idx) in detail.processSteps"
+          :key="step.step"
+          class="sgd-split-step"
+          :class="{'is-final': idx === detail.processSteps.length - 1}"
+        >
+          <span class="sgd-split-step-dot" aria-hidden="true"></span>
+          <div class="sgd-split-step-content">
+            <div class="sgd-split-step-head">
+              <strong class="sgd-split-step-code sgd-mono">{{step.value}}</strong>
+              <strong class="sgd-split-step-name">{{step.title}}</strong>
+            </div>
+            <p class="sgd-split-step-detail">{{step.detail}}</p>
+          </div>
+        </li>
+      </ol>
+
+      <!-- 底部紧凑参数与关联分析栏 -->
+      <div class="sgdl-top-subbar">
+        <div class="sgdl-top-factors">
+          <div
+            v-for="group in factorDocGroups"
+            :key="group.docType"
+            class="sgdv-factor-group"
+          >
+            <span class="sgdv-factor-group-doc" :class="{'is-settlement': group.isSettlement}">{{group.docType}}</span>
+            <div class="sgdv-factor-group-items">
+              <span
+                v-for="item in group.items"
+                :key="item.key"
+                class="sgdv-factor-kv"
+                :class="{'is-empty': item.isEmpty}"
+              >
+                <span class="sgdv-factor-kv-label">{{item.label}}</span>
+                <strong
+                  class="sgdv-factor-kv-val"
+                  :class="[{'sgd-mono': item.mono && !item.isEmpty, 'is-empty': item.isEmpty}, item.tone ? 'is-' + item.tone : '']"
+                >{{item.displayValue}}</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="sgdl-relation-trigger"
+          :class="{'is-open': relationExpanded}"
+          :aria-expanded="String(relationExpanded)"
+          @click="relationExpanded = !relationExpanded"
+        >
+          <span class="sgdl-relation-trigger-label">主诊与主手术关联</span>
+          <span class="sgdl-relation-trigger-pair sgd-mono">
+            {{detail.relation.primaryDxCode}} ⇄ {{detail.relation.primaryProcCode}}
+          </span>
+          <svg class="sgd-chevron" :class="{'is-open': relationExpanded}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+          </svg>
+        </button>
+      </div>
+
+      <div v-if="relationExpanded" class="sgdl-top-relation-drawer">
+        <span class="sgdl-top-relation-pair">
+          <strong class="sgd-mono">{{detail.relation.primaryDxCode}}</strong> {{detail.relation.primaryDxName}}
+          <span class="sgd-pair-link" aria-hidden="true">⇄</span>
+          <strong class="sgd-mono">{{detail.relation.primaryProcCode}}</strong> {{detail.relation.primaryProcName}}
+        </span>
+        <p class="sgdl-top-relation-text">{{detail.relation.summary}}</p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         方案一（周明哲 / layout-d）：诊断/手术单列 Tab + 紧贴右侧证据的统一左右联动卡
+         ========================================================= -->
+    <section
+      v-if="layoutVariant === 'layout-d'"
+      class="sgdv-card sgdl-unified-card"
+      aria-label="诊断手术与证据左右联动工作区"
+    >
+      <!-- 左栏：诊断/手术切换列表 -->
+      <div class="sgdl-unified-left" aria-label="诊断与手术列表">
+        <div class="sgdl-pane-header">
+          <div class="sgdl-seg-tabs" role="tablist" aria-label="临床清单切换">
+            <button
+              type="button"
+              role="tab"
+              class="sgdl-seg-tab"
+              :class="{'is-active': clinicalTab === 'diagnosis'}"
+              :aria-selected="String(clinicalTab === 'diagnosis')"
+              @click="clinicalTab = 'diagnosis'"
+            >
+              <span>诊断列表</span>
+              <span class="sgdl-seg-count sgd-mono">{{detail.diagnoses.length}}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="sgdl-seg-tab"
+              :class="{'is-active': clinicalTab === 'procedure'}"
+              :aria-selected="String(clinicalTab === 'procedure')"
+              @click="clinicalTab = 'procedure'"
+            >
+              <span>手术列表</span>
+              <span class="sgdl-seg-count sgd-mono">{{detail.procedures.length}}</span>
+            </button>
+          </div>
+          <button
+            v-if="focusKey !== 'all'"
+            type="button"
+            class="sgdl-clear-link"
+            @click="$emit('reset-focus')"
+          >重置筛选</button>
+        </div>
+
+        <div class="sgd-pane-scroll sgdl-pane-scroll">
+          <div class="sgd-code-groups">
+            <div
+              v-for="group in activeClinicalGroups"
+              :key="activeClinicalSection + '-' + group.key"
+              class="sgd-code-group"
+              :class="['is-' + group.tone, {'is-primary': group.isPrimary}]"
+            >
+              <div
+                role="button"
+                tabindex="0"
+                class="sgd-code-group-head"
+                :aria-expanded="String(!isGroupCollapsed(activeClinicalSection, group.key))"
+                @click="toggleCodeGroup(activeClinicalSection, group.key)"
+                @keydown.enter.prevent="toggleCodeGroup(activeClinicalSection, group.key)"
+                @keydown.space.prevent="toggleCodeGroup(activeClinicalSection, group.key)"
+              >
+                <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
+                <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed(activeClinicalSection, group.key)}" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                </span>
+              </div>
+              <div v-show="!isGroupCollapsed(activeClinicalSection, group.key)" class="sgd-code-list" role="list">
+                <div
+                  v-for="item in group.items"
+                  :key="item.key"
+                  role="button"
+                  tabindex="0"
+                  class="sgd-code-row sgdv-code-row sgdl-linked-row"
+                  :class="['is-' + group.tone, {'is-primary-row': group.isPrimary, 'is-active': focusKey === item.key}]"
+                  :aria-pressed="String(focusKey === item.key)"
+                  @click="$emit('toggle-focus', item.key)"
+                  @keydown.enter.prevent="$emit('toggle-focus', item.key)"
+                  @keydown.space.prevent="$emit('toggle-focus', item.key)"
+                >
+                  <div class="sgd-code-row-main">
+                    <div class="sgd-code-field-line">
+                      <el-tooltip
+                        v-if="item.previousCoding"
+                        placement="top"
+                        :open-delay="60"
+                        popper-class="sgd-correction-tip"
+                      >
+                        <div slot="content" class="sgd-correction-tip-content">
+                          <div class="sgd-correction-tip-title">纠正前</div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">编码</span>
+                            <span class="sgd-correction-tip-value sgd-mono">{{item.previousCoding.code}}</span>
+                          </div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">名称</span>
+                            <span class="sgd-correction-tip-value">{{item.previousCoding.name}}</span>
+                          </div>
+                        </div>
+                        <span
+                          class="sgd-corrected-icon"
+                          tabindex="0"
+                          :aria-label="'纠正前：' + item.previousCoding.code + ' ' + item.previousCoding.name"
+                          @click.stop
+                        >
+                          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 4.7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <circle cx="8" cy="11.2" r="0.85" fill="currentColor"/>
+                          </svg>
+                        </span>
+                      </el-tooltip>
+                      <span class="sgd-code-row-code sgd-mono">{{item.code}}</span>
+                      <button
+                        type="button"
+                        class="sgd-copy-btn"
+                        :class="{'is-copied': copiedKey === item.key + ':code'}"
+                        :title="copiedKey === item.key + ':code' ? '已复制编码' : '复制编码 ' + item.code"
+                        :aria-label="'复制编码 ' + item.code"
+                        @click.stop="$emit('copy-field', item.code, '编码', item.key + ':code')"
+                      >
+                        <svg v-if="copiedKey === item.key + ':code'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                      </button>
+                    </div>
+                    <div class="sgd-code-field-line">
+                      <span class="sgd-code-row-name">{{item.name}}</span>
+                      <button
+                        type="button"
+                        class="sgd-copy-btn"
+                        :class="{'is-copied': copiedKey === item.key + ':name'}"
+                        :title="copiedKey === item.key + ':name' ? '已复制名称' : '复制名称 ' + item.name"
+                        :aria-label="'复制名称 ' + item.name"
+                        @click.stop="$emit('copy-field', item.name, '名称', item.key + ':name')"
+                      >
+                        <svg v-if="copiedKey === item.key + ':name'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="sgdl-row-meta">
+                    <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                    <span class="sgdl-ev-count sgd-mono" :class="{'is-active': focusKey === item.key}">
+                      {{getItemEvidence(item.key).total}} 条证据
+                    </span>
+                    <span class="sgdl-link-arrow" :class="{'is-active': focusKey === item.key}" aria-hidden="true">→</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右栏：紧贴证据区 -->
+      <aside class="sgdl-unified-right sgdv-evidence-pane" :class="{'is-linked': focusKey !== 'all'}" aria-label="循证依据">
+        <div class="sgd-ev-tabs-head sgdl-ev-head">
+          <div class="sgd-ev-tablist" role="tablist" aria-label="证据类型">
+            <button
+              type="button"
+              role="tab"
+              class="sgd-ev-tab"
+              :class="{'is-active': evidenceTab === 'medical'}"
+              :aria-selected="String(evidenceTab === 'medical')"
+              @click="$emit('update:evidenceTab', 'medical')"
+            >
+              <span>病历证据</span>
+              <span class="sgd-ev-tab-count sgd-mono">{{evidence.medicalForFocusCount}}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="sgd-ev-tab"
+              :class="{'is-active': evidenceTab === 'knowledge'}"
+              :aria-selected="String(evidenceTab === 'knowledge')"
+              @click="$emit('update:evidenceTab', 'knowledge')"
+            >
+              <span>知识库证据</span>
+              <span class="sgd-ev-tab-count sgd-mono">{{evidence.knowledgeItems.length}}</span>
+            </button>
+          </div>
+          <span v-if="focusKey === 'all'" class="sgd-ev-link-hint">点击左侧诊断或手术，紧贴查看对应证据</span>
+        </div>
+
+        <div v-if="focusKey !== 'all'" class="sgdl-focus-banner" role="status">
+          <span class="sgdl-focus-banner-text">
+            当前关联：<strong>{{evidence.focusLabel}}</strong>（病历 {{evidence.medicalForFocusCount}} 条 · 知识库 {{evidence.knowledgeItems.length}} 条）
+          </span>
+          <button type="button" class="sgdl-focus-banner-clear" @click="$emit('reset-focus')">查看全部</button>
+        </div>
+
+        <template v-if="evidenceTab === 'medical'">
+          <div class="sgdv-doc-pills" role="tablist" aria-label="文书类型筛选">
+            <button
+              v-for="tab in evidence.docTabs"
+              :key="tab.key"
+              type="button"
+              role="tab"
+              class="sgdv-doc-pill"
+              :class="{'is-active': evidence.effectiveDocType === tab.key}"
+              :aria-selected="String(evidence.effectiveDocType === tab.key)"
+              @click="$emit('update:docType', tab.key)"
+            >
+              <span>{{tab.label}}</span>
+              <span class="sgdv-doc-pill-num sgd-mono">{{tab.count}}</span>
+            </button>
+          </div>
+
+          <div class="sgd-pane-scroll sgdv-ev-scroll">
+            <div v-if="evidence.medicalRecords.length" class="sgdv-ev-card-list">
+              <article v-for="rec in evidence.medicalRecords" :key="rec.id" class="sgdv-ev-card">
+                <div class="sgd-record-top">
+                  <div class="sgd-record-title-line">
+                    <strong class="sgd-record-title">{{rec.sectionTitle || rec.docType}}</strong>
+                    <span v-if="rec.sectionTitle && rec.docType" class="sgd-record-field">{{rec.docType}}</span>
+                  </div>
+                  <span v-if="rec.time && String(rec.time).trim()" class="sgd-record-time sgd-mono">{{rec.time}}</span>
+                </div>
+                <p class="sgd-record-text">{{rec.summary}}</p>
+              </article>
+            </div>
+            <div v-else class="sgd-ev-empty">
+              <p>当前筛选条件下暂无对应病历证据</p>
+              <button type="button" class="sgd-reset-btn" @click="$emit('reset-focus')">查看全部证据</button>
+            </div>
+          </div>
+        </template>
+
+        <template v-else>
+          <div class="sgd-pane-scroll sgdv-ev-scroll">
+            <div v-if="evidence.knowledgeItems.length" class="sgdv-ev-card-list">
+              <article v-for="kb in evidence.knowledgeItems" :key="kb.id" class="sgdv-ev-card">
+                <strong class="sgd-kb-title">{{kb.title || kb.source}}</strong>
+                <div class="sgd-kb-source">{{kb.source}}<template v-if="kb.chapter"> · {{kb.chapter}}</template></div>
+                <p class="sgd-kb-content">{{kb.content}}</p>
+              </article>
+            </div>
+            <div v-else class="sgd-ev-empty">
+              <p>当前条目暂无直接关联的知识库规范</p>
+              <button v-if="focusKey !== 'all'" type="button" class="sgd-reset-btn" @click="$emit('reset-focus')">显示全部规范</button>
+            </div>
+          </div>
+        </template>
+      </aside>
+    </section>
+
+    <!-- =========================================================
+         方案二（孙雅琴 / layout-e）：同一张白底大卡内三栏紧贴（诊断 | 手术 | 证据）
+         ========================================================= -->
+    <section
+      v-else
+      class="sgdv-card sgdl-tri-card"
+      aria-label="诊断手术与证据三栏一体化工作区"
+    >
+      <!-- 第 1 列：诊断列表 -->
+      <div class="sgdl-tri-col sgdl-col-dx" aria-label="诊断列表">
+        <div class="sgdl-tri-col-head">
+          <h4>诊断列表</h4>
+          <span class="sgd-section-count">共 {{detail.diagnoses.length}} 项</span>
+        </div>
+        <div class="sgd-pane-scroll sgdl-pane-scroll">
+          <div class="sgd-code-groups">
+            <div
+              v-for="group in diagnosisGroups"
+              :key="'e-dx-' + group.key"
+              class="sgd-code-group"
+              :class="['is-' + group.tone, {'is-primary': group.isPrimary}]"
+            >
+              <div
+                role="button"
+                tabindex="0"
+                class="sgd-code-group-head"
+                :aria-expanded="String(!isGroupCollapsed('dx', group.key))"
+                @click="toggleCodeGroup('dx', group.key)"
+                @keydown.enter.prevent="toggleCodeGroup('dx', group.key)"
+                @keydown.space.prevent="toggleCodeGroup('dx', group.key)"
+              >
+                <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
+                <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed('dx', group.key)}" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                </span>
+              </div>
+              <div v-show="!isGroupCollapsed('dx', group.key)" class="sgd-code-list" role="list">
+                <div
+                  v-for="item in group.items"
+                  :key="item.key"
+                  role="button"
+                  tabindex="0"
+                  class="sgd-code-row sgdv-code-row"
+                  :class="['is-' + group.tone, {'is-primary-row': group.isPrimary, 'is-active': focusKey === item.key}]"
+                  :aria-pressed="String(focusKey === item.key)"
+                  @click="$emit('toggle-focus', item.key)"
+                  @keydown.enter.prevent="$emit('toggle-focus', item.key)"
+                  @keydown.space.prevent="$emit('toggle-focus', item.key)"
+                >
+                  <div class="sgd-code-row-main">
+                    <div class="sgd-code-field-line">
+                      <el-tooltip
+                        v-if="item.previousCoding"
+                        placement="top"
+                        :open-delay="60"
+                        popper-class="sgd-correction-tip"
+                      >
+                        <div slot="content" class="sgd-correction-tip-content">
+                          <div class="sgd-correction-tip-title">纠正前</div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">编码</span>
+                            <span class="sgd-correction-tip-value sgd-mono">{{item.previousCoding.code}}</span>
+                          </div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">名称</span>
+                            <span class="sgd-correction-tip-value">{{item.previousCoding.name}}</span>
+                          </div>
+                        </div>
+                        <span
+                          class="sgd-corrected-icon"
+                          tabindex="0"
+                          :aria-label="'纠正前：' + item.previousCoding.code + ' ' + item.previousCoding.name"
+                          @click.stop
+                        >
+                          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 4.7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <circle cx="8" cy="11.2" r="0.85" fill="currentColor"/>
+                          </svg>
+                        </span>
+                      </el-tooltip>
+                      <span class="sgd-code-row-code sgd-mono">{{item.code}}</span>
+                      <button
+                        type="button"
+                        class="sgd-copy-btn"
+                        :class="{'is-copied': copiedKey === item.key + ':code'}"
+                        :title="copiedKey === item.key + ':code' ? '已复制编码' : '复制编码 ' + item.code"
+                        :aria-label="'复制编码 ' + item.code"
+                        @click.stop="$emit('copy-field', item.code, '编码', item.key + ':code')"
+                      >
+                        <svg v-if="copiedKey === item.key + ':code'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                      </button>
+                    </div>
+                    <div class="sgd-code-field-line">
+                      <span class="sgd-code-row-name">{{item.name}}</span>
+                      <button
+                        type="button"
+                        class="sgd-copy-btn"
+                        :class="{'is-copied': copiedKey === item.key + ':name'}"
+                        :title="copiedKey === item.key + ':name' ? '已复制名称' : '复制名称 ' + item.name"
+                        :aria-label="'复制名称 ' + item.name"
+                        @click.stop="$emit('copy-field', item.name, '名称', item.key + ':name')"
+                      >
+                        <svg v-if="copiedKey === item.key + ':name'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <span class="sgd-code-row-support">
+                    <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第 2 列：手术列表 -->
+      <div class="sgdl-tri-col sgdl-col-proc" aria-label="手术列表">
+        <div class="sgdl-tri-col-head">
+          <h4>手术列表</h4>
+          <span class="sgd-section-count">共 {{detail.procedures.length}} 项</span>
+        </div>
+        <div class="sgd-pane-scroll sgdl-pane-scroll">
+          <div class="sgd-code-groups">
+            <div
+              v-for="group in procedureGroups"
+              :key="'e-proc-' + group.key"
+              class="sgd-code-group"
+              :class="['is-' + group.tone, {'is-primary': group.isPrimary}]"
+            >
+              <div
+                role="button"
+                tabindex="0"
+                class="sgd-code-group-head"
+                :aria-expanded="String(!isGroupCollapsed('proc', group.key))"
+                @click="toggleCodeGroup('proc', group.key)"
+                @keydown.enter.prevent="toggleCodeGroup('proc', group.key)"
+                @keydown.space.prevent="toggleCodeGroup('proc', group.key)"
+              >
+                <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
+                <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed('proc', group.key)}" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                </span>
+              </div>
+              <div v-show="!isGroupCollapsed('proc', group.key)" class="sgd-code-list" role="list">
+                <div
+                  v-for="item in group.items"
+                  :key="item.key"
+                  role="button"
+                  tabindex="0"
+                  class="sgd-code-row sgdv-code-row"
+                  :class="['is-' + group.tone, {'is-primary-row': group.isPrimary, 'is-active': focusKey === item.key}]"
+                  :aria-pressed="String(focusKey === item.key)"
+                  @click="$emit('toggle-focus', item.key)"
+                  @keydown.enter.prevent="$emit('toggle-focus', item.key)"
+                  @keydown.space.prevent="$emit('toggle-focus', item.key)"
+                >
+                  <div class="sgd-code-row-main">
+                    <div class="sgd-code-field-line">
+                      <el-tooltip
+                        v-if="item.previousCoding"
+                        placement="top"
+                        :open-delay="60"
+                        popper-class="sgd-correction-tip"
+                      >
+                        <div slot="content" class="sgd-correction-tip-content">
+                          <div class="sgd-correction-tip-title">纠正前</div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">编码</span>
+                            <span class="sgd-correction-tip-value sgd-mono">{{item.previousCoding.code}}</span>
+                          </div>
+                          <div class="sgd-correction-tip-row">
+                            <span class="sgd-correction-tip-label">名称</span>
+                            <span class="sgd-correction-tip-value">{{item.previousCoding.name}}</span>
+                          </div>
+                        </div>
+                        <span
+                          class="sgd-corrected-icon"
+                          tabindex="0"
+                          :aria-label="'纠正前：' + item.previousCoding.code + ' ' + item.previousCoding.name"
+                          @click.stop
+                        >
+                          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8 4.7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <circle cx="8" cy="11.2" r="0.85" fill="currentColor"/>
+                          </svg>
+                        </span>
+                      </el-tooltip>
+                      <span class="sgd-code-row-code sgd-mono">{{item.code}}</span>
+                      <button
+                        type="button"
+                        class="sgd-copy-btn"
+                        :class="{'is-copied': copiedKey === item.key + ':code'}"
+                        :title="copiedKey === item.key + ':code' ? '已复制编码' : '复制编码 ' + item.code"
+                        :aria-label="'复制编码 ' + item.code"
+                        @click.stop="$emit('copy-field', item.code, '编码', item.key + ':code')"
+                      >
+                        <svg v-if="copiedKey === item.key + ':code'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                      </button>
+                    </div>
+                    <div class="sgd-code-field-line">
+                      <span class="sgd-code-row-name">{{item.name}}</span>
+                      <button
+                        type="button"
+                        class="sgd-copy-btn"
+                        :class="{'is-copied': copiedKey === item.key + ':name'}"
+                        :title="copiedKey === item.key + ':name' ? '已复制名称' : '复制名称 ' + item.name"
+                        :aria-label="'复制名称 ' + item.name"
+                        @click.stop="$emit('copy-field', item.name, '名称', item.key + ':name')"
+                      >
+                        <svg v-if="copiedKey === item.key + ':name'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                        <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <span class="sgd-code-row-support">
+                    <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第 3 列：紧贴证据区 -->
+      <aside class="sgdl-tri-ev sgdv-evidence-pane" :class="{'is-linked': focusKey !== 'all'}" aria-label="循证依据">
+        <div class="sgd-ev-tabs-head sgdl-ev-head">
+          <div class="sgd-ev-tablist" role="tablist" aria-label="证据类型">
+            <button
+              type="button"
+              role="tab"
+              class="sgd-ev-tab"
+              :class="{'is-active': evidenceTab === 'medical'}"
+              :aria-selected="String(evidenceTab === 'medical')"
+              @click="$emit('update:evidenceTab', 'medical')"
+            >
+              <span>病历证据</span>
+              <span class="sgd-ev-tab-count sgd-mono">{{evidence.medicalForFocusCount}}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="sgd-ev-tab"
+              :class="{'is-active': evidenceTab === 'knowledge'}"
+              :aria-selected="String(evidenceTab === 'knowledge')"
+              @click="$emit('update:evidenceTab', 'knowledge')"
+            >
+              <span>知识库证据</span>
+              <span class="sgd-ev-tab-count sgd-mono">{{evidence.knowledgeItems.length}}</span>
+            </button>
+          </div>
+          <span v-if="focusKey === 'all'" class="sgd-ev-link-hint">点左侧诊断/手术筛选</span>
+        </div>
+
+        <div v-if="focusKey !== 'all'" class="sgdl-focus-banner" role="status">
+          <span class="sgdl-focus-banner-text">
+            已选：<strong>{{evidence.focusLabel}}</strong>
+          </span>
+          <button type="button" class="sgdl-focus-banner-clear" @click="$emit('reset-focus')">查看全部</button>
+        </div>
+
+        <template v-if="evidenceTab === 'medical'">
+          <div class="sgdv-doc-pills" role="tablist" aria-label="文书类型筛选">
+            <button
+              v-for="tab in evidence.docTabs"
+              :key="tab.key"
+              type="button"
+              role="tab"
+              class="sgdv-doc-pill"
+              :class="{'is-active': evidence.effectiveDocType === tab.key}"
+              :aria-selected="String(evidence.effectiveDocType === tab.key)"
+              @click="$emit('update:docType', tab.key)"
+            >
+              <span>{{tab.label}}</span>
+              <span class="sgdv-doc-pill-num sgd-mono">{{tab.count}}</span>
+            </button>
+          </div>
+
+          <div class="sgd-pane-scroll sgdv-ev-scroll">
+            <div v-if="evidence.medicalRecords.length" class="sgdv-ev-card-list">
+              <article v-for="rec in evidence.medicalRecords" :key="rec.id" class="sgdv-ev-card">
+                <div class="sgd-record-top">
+                  <div class="sgd-record-title-line">
+                    <strong class="sgd-record-title">{{rec.sectionTitle || rec.docType}}</strong>
+                    <span v-if="rec.sectionTitle && rec.docType" class="sgd-record-field">{{rec.docType}}</span>
+                  </div>
+                  <span v-if="rec.time && String(rec.time).trim()" class="sgd-record-time sgd-mono">{{rec.time}}</span>
+                </div>
+                <p class="sgd-record-text">{{rec.summary}}</p>
+              </article>
+            </div>
+            <div v-else class="sgd-ev-empty">
+              <p>当前筛选条件下暂无对应病历证据</p>
+              <button type="button" class="sgd-reset-btn" @click="$emit('reset-focus')">查看全部证据</button>
+            </div>
+          </div>
+        </template>
+
+        <template v-else>
+          <div class="sgd-pane-scroll sgdv-ev-scroll">
+            <div v-if="evidence.knowledgeItems.length" class="sgdv-ev-card-list">
+              <article v-for="kb in evidence.knowledgeItems" :key="kb.id" class="sgdv-ev-card">
+                <strong class="sgd-kb-title">{{kb.title || kb.source}}</strong>
+                <div class="sgd-kb-source">{{kb.source}}<template v-if="kb.chapter"> · {{kb.chapter}}</template></div>
+                <p class="sgd-kb-content">{{kb.content}}</p>
+              </article>
+            </div>
+            <div v-else class="sgd-ev-empty">
+              <p>当前条目暂无直接关联的知识库规范</p>
+              <button v-if="focusKey !== 'all'" type="button" class="sgd-reset-btn" @click="$emit('reset-focus')">显示全部规范</button>
+            </div>
+          </div>
+        </template>
+      </aside>
+    </section>
+  </template>
+
+  <!-- =========================================================
+       方案三（吴国强 / layout-f）：保留双栏大布局 + 行内就地展开核心证据
+       ========================================================= -->
+  <template v-else>
+    <div class="sgdv-b-grid">
+      <!-- 左侧大卡片：分组参数（点击诊断/手术就地展开关联证据） -->
+      <section class="sgdv-card sgdv-b-left" aria-label="分组参数">
+        <div class="sgd-pane-head sgdv-b-left-head">
+          <h3>分组参数</h3>
+          <span class="sgdv-scheme-pill">{{detail.result.standard}}</span>
+        </div>
+
+        <div class="sgdv-b-left-body">
+          <div class="sgdv-b-factors">
+            <div class="sgdv-factor-groups">
+              <div
+                v-for="group in factorDocGroups"
+                :key="group.docType"
+                class="sgdv-factor-group"
+              >
+                <span class="sgdv-factor-group-doc" :class="{'is-settlement': group.isSettlement}">{{group.docType}}</span>
+                <div class="sgdv-factor-group-items">
+                  <span
+                    v-for="item in group.items"
+                    :key="item.key"
+                    class="sgdv-factor-kv"
+                    :class="{'is-empty': item.isEmpty}"
+                  >
+                    <span class="sgdv-factor-kv-label">{{item.label}}</span>
+                    <strong
+                      class="sgdv-factor-kv-val"
+                      :class="[{'sgd-mono': item.mono && !item.isEmpty, 'is-empty': item.isEmpty}, item.tone ? 'is-' + item.tone : '']"
+                    >{{item.displayValue}}</strong>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <p
+              v-if="detail.factors.isSevere && detail.factors.severeDetail"
+              class="sgdv-factors-detail-note is-severe"
+            >{{detail.factors.severeDetail}}</p>
+          </div>
+
+          <section
+            class="sgdv-b-subcard sgdv-relation-card"
+            :class="{'is-focused': focusKey === detail.relation.key}"
+            aria-label="主诊与主手术关联分析"
+          >
+            <div
+              role="button"
+              tabindex="0"
+              class="sgd-split-relation-bar"
+              :aria-expanded="String(relationExpanded)"
+              @click="relationExpanded = !relationExpanded"
+              @keydown.enter.prevent="relationExpanded = !relationExpanded"
+            >
+              <div class="sgd-split-relation-left">
+                <h4>主诊与主手术关联分析</h4>
+                <span
+                  class="sgd-split-relation-preview"
+                  :title="detail.relation.primaryDxCode + ' ' + detail.relation.primaryDxName + ' ⇄ ' + detail.relation.primaryProcCode + ' ' + detail.relation.primaryProcName"
+                >
+                  <span class="sgd-mono">{{detail.relation.primaryDxCode}}</span>
+                  <span class="sgd-split-relation-preview-name">{{detail.relation.primaryDxName}}</span>
+                  <span class="sgd-pair-link" aria-hidden="true">⇄</span>
+                  <span class="sgd-mono">{{detail.relation.primaryProcCode}}</span>
+                  <span class="sgd-split-relation-preview-name">{{detail.relation.primaryProcName}}</span>
+                </span>
+              </div>
+              <div class="sgd-split-relation-actions">
+                <span class="sgd-expand-btn sgd-relation-toggle">
+                  <span>{{relationExpanded ? '收起分析' : '展开分析'}}</span>
+                  <svg class="sgd-chevron" :class="{'is-open': relationExpanded}" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div v-if="relationExpanded" class="sgdv-relation-body">
+              <p class="sgd-relation-summary">{{detail.relation.summary}}</p>
+            </div>
+          </section>
+
+          <div class="sgdv-b-dual">
+            <!-- 诊断列表（支持行内展开证据） -->
+            <section class="sgdv-b-subcard sgdv-list-card" aria-label="诊断列表">
+              <div class="sgdv-card-head">
+                <h4>诊断列表</h4>
+                <span class="sgd-section-count">共 {{detail.diagnoses.length}} 项 · 点击就地看证据</span>
+              </div>
+              <div class="sgd-pane-scroll sgdv-list-scroll">
+                <div class="sgd-code-groups">
+                  <div
+                    v-for="group in diagnosisGroups"
+                    :key="'f-dx-' + group.key"
+                    class="sgd-code-group"
+                    :class="['is-' + group.tone, {'is-primary': group.isPrimary}]"
+                  >
+                    <div
+                      role="button"
+                      tabindex="0"
+                      class="sgd-code-group-head"
+                      :aria-expanded="String(!isGroupCollapsed('dx', group.key))"
+                      @click="toggleCodeGroup('dx', group.key)"
+                      @keydown.enter.prevent="toggleCodeGroup('dx', group.key)"
+                      @keydown.space.prevent="toggleCodeGroup('dx', group.key)"
+                    >
+                      <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
+                      <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                      <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed('dx', group.key)}" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                      </span>
+                    </div>
+                    <div v-show="!isGroupCollapsed('dx', group.key)" class="sgd-code-list" role="list">
+                      <div
+                        v-for="item in group.items"
+                        :key="item.key"
+                        class="sgdl-inline-wrap"
+                        :class="{'is-expanded': inlineExpandedKey === item.key}"
+                      >
+                        <div
+                          role="button"
+                          tabindex="0"
+                          class="sgd-code-row sgdv-code-row sgdl-inline-row"
+                          :class="['is-' + group.tone, {'is-primary-row': group.isPrimary, 'is-active': inlineExpandedKey === item.key}]"
+                          :aria-expanded="String(inlineExpandedKey === item.key)"
+                          @click="toggleInlineItem(item.key)"
+                          @keydown.enter.prevent="toggleInlineItem(item.key)"
+                          @keydown.space.prevent="toggleInlineItem(item.key)"
+                        >
+                          <div class="sgd-code-row-main">
+                            <div class="sgd-code-field-line">
+                              <el-tooltip
+                                v-if="item.previousCoding"
+                                placement="top"
+                                :open-delay="60"
+                                popper-class="sgd-correction-tip"
+                              >
+                                <div slot="content" class="sgd-correction-tip-content">
+                                  <div class="sgd-correction-tip-title">纠正前</div>
+                                  <div class="sgd-correction-tip-row">
+                                    <span class="sgd-correction-tip-label">编码</span>
+                                    <span class="sgd-correction-tip-value sgd-mono">{{item.previousCoding.code}}</span>
+                                  </div>
+                                  <div class="sgd-correction-tip-row">
+                                    <span class="sgd-correction-tip-label">名称</span>
+                                    <span class="sgd-correction-tip-value">{{item.previousCoding.name}}</span>
+                                  </div>
+                                </div>
+                                <span
+                                  class="sgd-corrected-icon"
+                                  tabindex="0"
+                                  :aria-label="'纠正前：' + item.previousCoding.code + ' ' + item.previousCoding.name"
+                                  @click.stop
+                                >
+                                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                    <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M8 4.7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <circle cx="8" cy="11.2" r="0.85" fill="currentColor"/>
+                                  </svg>
+                                </span>
+                              </el-tooltip>
+                              <span class="sgd-code-row-code sgd-mono">{{item.code}}</span>
+                              <button
+                                type="button"
+                                class="sgd-copy-btn"
+                                :class="{'is-copied': copiedKey === item.key + ':code'}"
+                                :title="copiedKey === item.key + ':code' ? '已复制编码' : '复制编码 ' + item.code"
+                                :aria-label="'复制编码 ' + item.code"
+                                @click.stop="$emit('copy-field', item.code, '编码', item.key + ':code')"
+                              >
+                                <svg v-if="copiedKey === item.key + ':code'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                                <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                              </button>
+                            </div>
+                            <div class="sgd-code-field-line">
+                              <span class="sgd-code-row-name">{{item.name}}</span>
+                              <button
+                                type="button"
+                                class="sgd-copy-btn"
+                                :class="{'is-copied': copiedKey === item.key + ':name'}"
+                                :title="copiedKey === item.key + ':name' ? '已复制名称' : '复制名称 ' + item.name"
+                                :aria-label="'复制名称 ' + item.name"
+                                @click.stop="$emit('copy-field', item.name, '名称', item.key + ':name')"
+                              >
+                                <svg v-if="copiedKey === item.key + ':name'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                                <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                              </button>
+                            </div>
+                          </div>
+                          <span class="sgd-code-row-support">
+                            <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                            <svg class="sgdl-inline-caret" :class="{'is-open': inlineExpandedKey === item.key}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                          </span>
+                        </div>
+
+                        <!-- 行内就地展开的循证依据抽屉 -->
+                        <div v-if="inlineExpandedKey === item.key" class="sgdl-inline-ev" role="region" :aria-label="item.name + ' 关联证据'">
+                          <div class="sgdl-inline-ev-head">
+                            <span class="sgdl-inline-ev-label">
+                              关联依据（病历 {{getItemEvidence(item.key).medical.length}} · 知识库 {{getItemEvidence(item.key).knowledge.length}}）
+                            </span>
+                            <button type="button" class="sgdl-inline-ev-close" @click.stop="toggleInlineItem(item.key)">收起</button>
+                          </div>
+                          <div v-if="!getItemEvidence(item.key).total" class="sgdl-inline-ev-empty">
+                            暂无直接关联的病历或知识库摘录
+                          </div>
+                          <div v-else class="sgdl-inline-ev-list">
+                            <article
+                              v-for="rec in getItemEvidence(item.key).medical"
+                              :key="'inline-m-' + rec.id"
+                              class="sgdl-inline-ev-item"
+                            >
+                              <div class="sgdl-inline-ev-meta">
+                                <strong class="sgdl-inline-ev-title">{{rec.sectionTitle || rec.docType}}</strong>
+                                <span v-if="rec.sectionTitle && rec.docType" class="sgd-record-field">{{rec.docType}}</span>
+                                <span v-if="rec.time && String(rec.time).trim()" class="sgdl-inline-ev-time sgd-mono">{{rec.time}}</span>
+                              </div>
+                              <p class="sgdl-inline-ev-text">{{rec.summary}}</p>
+                            </article>
+                            <article
+                              v-for="kb in getItemEvidence(item.key).knowledge"
+                              :key="'inline-k-' + kb.id"
+                              class="sgdl-inline-ev-item is-kb"
+                            >
+                              <div class="sgdl-inline-ev-meta">
+                                <span class="sgdl-inline-kb-tag">知识库</span>
+                                <strong class="sgdl-inline-ev-title">{{kb.title || kb.source}}</strong>
+                              </div>
+                              <p class="sgdl-inline-ev-text">{{kb.content}}</p>
+                            </article>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 手术列表（支持行内展开证据） -->
+            <section class="sgdv-b-subcard sgdv-list-card" aria-label="手术列表">
+              <div class="sgdv-card-head">
+                <h4>手术列表</h4>
+                <span class="sgd-section-count">共 {{detail.procedures.length}} 项 · 点击就地看证据</span>
+              </div>
+              <div class="sgd-pane-scroll sgdv-list-scroll">
+                <div class="sgd-code-groups">
+                  <div
+                    v-for="group in procedureGroups"
+                    :key="'f-proc-' + group.key"
+                    class="sgd-code-group"
+                    :class="['is-' + group.tone, {'is-primary': group.isPrimary}]"
+                  >
+                    <div
+                      role="button"
+                      tabindex="0"
+                      class="sgd-code-group-head"
+                      :aria-expanded="String(!isGroupCollapsed('proc', group.key))"
+                      @click="toggleCodeGroup('proc', group.key)"
+                      @keydown.enter.prevent="toggleCodeGroup('proc', group.key)"
+                      @keydown.space.prevent="toggleCodeGroup('proc', group.key)"
+                    >
+                      <span class="sgd-code-group-title" :class="{'is-primary': group.isPrimary}">{{group.label}}</span>
+                      <span v-if="!group.isPrimary" class="sgd-code-group-count">{{group.items.length}} 项</span>
+                      <span class="sgd-code-group-toggle" :class="{'is-collapsed': isGroupCollapsed('proc', group.key)}" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+                      </span>
+                    </div>
+                    <div v-show="!isGroupCollapsed('proc', group.key)" class="sgd-code-list" role="list">
+                      <div
+                        v-for="item in group.items"
+                        :key="item.key"
+                        class="sgdl-inline-wrap"
+                        :class="{'is-expanded': inlineExpandedKey === item.key}"
+                      >
+                        <div
+                          role="button"
+                          tabindex="0"
+                          class="sgd-code-row sgdv-code-row sgdl-inline-row"
+                          :class="['is-' + group.tone, {'is-primary-row': group.isPrimary, 'is-active': inlineExpandedKey === item.key}]"
+                          :aria-expanded="String(inlineExpandedKey === item.key)"
+                          @click="toggleInlineItem(item.key)"
+                          @keydown.enter.prevent="toggleInlineItem(item.key)"
+                          @keydown.space.prevent="toggleInlineItem(item.key)"
+                        >
+                          <div class="sgd-code-row-main">
+                            <div class="sgd-code-field-line">
+                              <el-tooltip
+                                v-if="item.previousCoding"
+                                placement="top"
+                                :open-delay="60"
+                                popper-class="sgd-correction-tip"
+                              >
+                                <div slot="content" class="sgd-correction-tip-content">
+                                  <div class="sgd-correction-tip-title">纠正前</div>
+                                  <div class="sgd-correction-tip-row">
+                                    <span class="sgd-correction-tip-label">编码</span>
+                                    <span class="sgd-correction-tip-value sgd-mono">{{item.previousCoding.code}}</span>
+                                  </div>
+                                  <div class="sgd-correction-tip-row">
+                                    <span class="sgd-correction-tip-label">名称</span>
+                                    <span class="sgd-correction-tip-value">{{item.previousCoding.name}}</span>
+                                  </div>
+                                </div>
+                                <span
+                                  class="sgd-corrected-icon"
+                                  tabindex="0"
+                                  :aria-label="'纠正前：' + item.previousCoding.code + ' ' + item.previousCoding.name"
+                                  @click.stop
+                                >
+                                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                    <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M8 4.7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <circle cx="8" cy="11.2" r="0.85" fill="currentColor"/>
+                                  </svg>
+                                </span>
+                              </el-tooltip>
+                              <span class="sgd-code-row-code sgd-mono">{{item.code}}</span>
+                              <button
+                                type="button"
+                                class="sgd-copy-btn"
+                                :class="{'is-copied': copiedKey === item.key + ':code'}"
+                                :title="copiedKey === item.key + ':code' ? '已复制编码' : '复制编码 ' + item.code"
+                                :aria-label="'复制编码 ' + item.code"
+                                @click.stop="$emit('copy-field', item.code, '编码', item.key + ':code')"
+                              >
+                                <svg v-if="copiedKey === item.key + ':code'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                                <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                              </button>
+                            </div>
+                            <div class="sgd-code-field-line">
+                              <span class="sgd-code-row-name">{{item.name}}</span>
+                              <button
+                                type="button"
+                                class="sgd-copy-btn"
+                                :class="{'is-copied': copiedKey === item.key + ':name'}"
+                                :title="copiedKey === item.key + ':name' ? '已复制名称' : '复制名称 ' + item.name"
+                                :aria-label="'复制名称 ' + item.name"
+                                @click.stop="$emit('copy-field', item.name, '名称', item.key + ':name')"
+                              >
+                                <svg v-if="copiedKey === item.key + ':name'" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+                                <svg v-else width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>
+                              </button>
+                            </div>
+                          </div>
+                          <span class="sgd-code-row-support">
+                            <span class="sgd-support-text" :class="'is-' + item.supportTone">{{item.supportLabel}}</span>
+                            <svg class="sgdl-inline-caret" :class="{'is-open': inlineExpandedKey === item.key}" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                          </span>
+                        </div>
+
+                        <!-- 行内就地展开的循证依据抽屉 -->
+                        <div v-if="inlineExpandedKey === item.key" class="sgdl-inline-ev" role="region" :aria-label="item.name + ' 关联证据'">
+                          <div class="sgdl-inline-ev-head">
+                            <span class="sgdl-inline-ev-label">
+                              关联依据（病历 {{getItemEvidence(item.key).medical.length}} · 知识库 {{getItemEvidence(item.key).knowledge.length}}）
+                            </span>
+                            <button type="button" class="sgdl-inline-ev-close" @click.stop="toggleInlineItem(item.key)">收起</button>
+                          </div>
+                          <div v-if="!getItemEvidence(item.key).total" class="sgdl-inline-ev-empty">
+                            暂无直接关联的病历或知识库摘录
+                          </div>
+                          <div v-else class="sgdl-inline-ev-list">
+                            <article
+                              v-for="rec in getItemEvidence(item.key).medical"
+                              :key="'inline-pm-' + rec.id"
+                              class="sgdl-inline-ev-item"
+                            >
+                              <div class="sgdl-inline-ev-meta">
+                                <strong class="sgdl-inline-ev-title">{{rec.sectionTitle || rec.docType}}</strong>
+                                <span v-if="rec.sectionTitle && rec.docType" class="sgd-record-field">{{rec.docType}}</span>
+                                <span v-if="rec.time && String(rec.time).trim()" class="sgdl-inline-ev-time sgd-mono">{{rec.time}}</span>
+                              </div>
+                              <p class="sgdl-inline-ev-text">{{rec.summary}}</p>
+                            </article>
+                            <article
+                              v-for="kb in getItemEvidence(item.key).knowledge"
+                              :key="'inline-pk-' + kb.id"
+                              class="sgdl-inline-ev-item is-kb"
+                            >
+                              <div class="sgdl-inline-ev-meta">
+                                <span class="sgdl-inline-kb-tag">知识库</span>
+                                <strong class="sgdl-inline-ev-title">{{kb.title || kb.source}}</strong>
+                              </div>
+                              <p class="sgdl-inline-ev-text">{{kb.content}}</p>
+                            </article>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧窄栏：分组结果 + 完整证据库 -->
+      <div class="sgdv-b-right">
+        <section class="sgdv-card sgdv-b-result-card" aria-label="分组结果">
+          <div class="sgdv-b-result-top">
+            <div class="sgdv-b-identity">
+              <strong class="sgdv-b-code sgd-mono">{{detail.result.code}}</strong>
+              <h2 class="sgdv-b-title">{{detail.result.name}}</h2>
+            </div>
+            <div class="sgdv-balance-box sgdv-b-balance" :class="'is-' + settlement.balanceState" aria-label="预计结余">
+              <div class="sgd-balance-top">
+                <span class="sgd-balance-label">预计结余</span>
+                <span class="sgd-balance-state" :class="'is-' + settlement.balanceState">{{settlement.balanceStateText}}</span>
+              </div>
+              <div class="sgd-balance-amount sgd-mono" :class="'is-' + settlement.balanceState">
+                {{settlement.balanceSign ? settlement.balanceSign + ' ' : ''}}¥ {{settlement.formattedAbsBalance}}
+              </div>
+            </div>
+          </div>
+
+          <div class="sgdv-b-metrics-2x2" aria-label="结算指标">
+            <div class="sgdv-b-cell">
+              <span class="sgd-metric-label">支付标准</span>
+              <b class="sgd-metric-val sgd-mono">¥ {{settlement.formattedStandardPay}}</b>
+            </div>
+            <div class="sgdv-b-cell">
+              <div class="sgd-metric-head">
+                <span class="sgd-metric-label">实际费用</span>
+                <span v-if="!feeEditing" class="sgd-fee-actions">
+                  <button type="button" class="sgd-fee-btn is-edit" @click="$emit('open-fee-editor')">修改</button>
+                  <button
+                    type="button"
+                    class="sgd-fee-btn is-reset"
+                    :disabled="!settlement.isModified"
+                    :title="settlement.isModified ? '恢复原始费用' : '当前为原始费用'"
+                    @click="$emit('confirm-reset-fee')"
+                  >重置</button>
+                </span>
+                <span v-else class="sgd-fee-actions">
+                  <button type="button" class="sgd-fee-btn is-save" @click="$emit('save-fee-edit')">保存</button>
+                  <button type="button" class="sgd-fee-btn is-cancel" @click="$emit('cancel-fee-edit')">取消</button>
+                </span>
+              </div>
+              <b v-if="!feeEditing" class="sgd-metric-val sgd-mono" :class="{'is-modified': settlement.isModified}">
+                ¥ {{settlement.formattedActualCost}}
+              </b>
+              <div v-else class="sgd-inline-cost-edit">
+                <span class="sgd-inline-cost-prefix sgd-mono">¥</span>
+                <input
+                  ref="actualCostInput"
+                  :value="feeDraft.actualCost"
+                  type="text"
+                  inputmode="decimal"
+                  aria-label="修改实际费用"
+                  placeholder="输入金额"
+                  class="sgd-inline-cost-input sgd-mono"
+                  @input="onActualCostInput($event.target.value)"
+                  @keydown.enter.prevent="$emit('save-fee-edit')"
+                  @keydown.esc.prevent="$emit('cancel-fee-edit')"
+                />
+              </div>
+              <p v-if="feeEditing && feeError" class="sgd-inline-cost-error" role="alert">{{feeError}}</p>
+            </div>
+            <div class="sgdv-b-cell">
+              <span class="sgd-metric-label">{{detail.result.weightLabel}}</span>
+              <b class="sgd-metric-val sgd-mono">{{detail.result.weightValue}}</b>
+            </div>
+            <div class="sgdv-b-cell">
+              <span class="sgd-metric-label">费用倍率</span>
+              <b class="sgd-metric-val sgd-mono" :class="'is-ratio-' + settlement.ratioTone">
+                {{settlement.ratio.toFixed(2)}}
+                <span class="sgdv-ratio-chip" :class="'is-' + settlement.ratioTone">{{settlement.ratioLabel}}</span>
+              </b>
+            </div>
+          </div>
+
+          <div class="sgdv-b-process" aria-label="入组过程">
+            <div
+              role="button"
+              tabindex="0"
+              class="sgdv-b-process-head"
+              :aria-expanded="String(processExpanded)"
+              @click="processExpanded = !processExpanded"
+              @keydown.enter.prevent="processExpanded = !processExpanded"
+            >
+              <strong class="sgdv-b-process-title">入组过程</strong>
+              <span class="sgd-expand-btn sgd-process-toggle">
+                <span>{{processExpanded ? '收起过程' : '展开过程'}}</span>
+                <svg class="sgd-chevron" :class="{'is-open': processExpanded}" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m4.2 6.2 3.8 3.8 3.8-3.8"/>
+                </svg>
+              </span>
+            </div>
+            <div v-if="!processExpanded" class="sgdv-b-process-chain">
+              <span v-for="(step, idx) in detail.processSteps" :key="step.step" class="sgdv-step-chain-item">
+                <span v-if="idx > 0" class="sgdv-step-arrow" aria-hidden="true">→</span>
+                <strong class="sgdv-step-chain-code sgd-mono">{{step.value}}</strong>
+              </span>
+            </div>
+            <ol v-else class="sgd-split-steps sgdv-b-steps">
+              <li
+                v-for="(step, idx) in detail.processSteps"
+                :key="step.step"
+                class="sgd-split-step"
+                :class="{'is-final': idx === detail.processSteps.length - 1}"
+              >
+                <span class="sgd-split-step-dot" aria-hidden="true"></span>
+                <div class="sgd-split-step-content">
+                  <div class="sgd-split-step-head">
+                    <strong class="sgd-split-step-code sgd-mono">{{step.value}}</strong>
+                    <strong class="sgd-split-step-name">{{step.title}}</strong>
+                  </div>
+                  <p class="sgd-split-step-detail">{{step.detail}}</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- 完整证据库 -->
+        <aside class="sgdv-card sgdv-evidence-pane sgdv-b-evidence-card" aria-label="完整证据库">
+          <div class="sgd-ev-tabs-head">
+            <div class="sgd-ev-tablist" role="tablist" aria-label="证据类型">
+              <button
+                type="button"
+                role="tab"
+                class="sgd-ev-tab"
+                :class="{'is-active': evidenceTab === 'medical'}"
+                :aria-selected="String(evidenceTab === 'medical')"
+                @click="$emit('update:evidenceTab', 'medical')"
+              >
+                <span>病历证据</span>
+                <span class="sgd-ev-tab-count sgd-mono">{{evidence.medicalForFocusCount}}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="sgd-ev-tab"
+                :class="{'is-active': evidenceTab === 'knowledge'}"
+                :aria-selected="String(evidenceTab === 'knowledge')"
+                @click="$emit('update:evidenceTab', 'knowledge')"
+              >
+                <span>知识库证据</span>
+                <span class="sgd-ev-tab-count sgd-mono">{{evidence.knowledgeItems.length}}</span>
+              </button>
+            </div>
+            <div class="sgd-ev-focus-slot">
+              <span v-if="focusKey === 'all'" class="sgd-ev-link-hint">完整证据库</span>
+              <div v-else class="sgd-ev-focus-chip" :title="evidence.focusLabel">
+                <span class="sgd-ev-focus-chip-text">{{evidence.focusLabel}}</span>
+                <button
+                  type="button"
+                  class="sgd-ev-focus-chip-clear"
+                  aria-label="清除筛选，显示全部证据"
+                  title="显示全部"
+                  @click="$emit('reset-focus')"
+                >×</button>
+              </div>
+            </div>
+          </div>
+
+          <template v-if="evidenceTab === 'medical'">
+            <div class="sgdv-doc-pills" role="tablist" aria-label="文书类型筛选">
+              <button
+                v-for="tab in evidence.docTabs"
+                :key="tab.key"
+                type="button"
+                role="tab"
+                class="sgdv-doc-pill"
+                :class="{'is-active': evidence.effectiveDocType === tab.key}"
+                :aria-selected="String(evidence.effectiveDocType === tab.key)"
+                @click="$emit('update:docType', tab.key)"
+              >
+                <span>{{tab.label}}</span>
+                <span class="sgdv-doc-pill-num sgd-mono">{{tab.count}}</span>
+              </button>
+            </div>
+
+            <div class="sgd-pane-scroll sgdv-ev-scroll">
+              <div v-if="evidence.medicalRecords.length" class="sgdv-ev-card-list">
+                <article v-for="rec in evidence.medicalRecords" :key="rec.id" class="sgdv-ev-card">
+                  <div class="sgd-record-top">
+                    <div class="sgd-record-title-line">
+                      <strong class="sgd-record-title">{{rec.sectionTitle || rec.docType}}</strong>
+                      <span v-if="rec.sectionTitle && rec.docType" class="sgd-record-field">{{rec.docType}}</span>
+                    </div>
+                    <span v-if="rec.time && String(rec.time).trim()" class="sgd-record-time sgd-mono">{{rec.time}}</span>
+                  </div>
+                  <p class="sgd-record-text">{{rec.summary}}</p>
+                </article>
+              </div>
+              <div v-else class="sgd-ev-empty">
+                <p>当前筛选条件下暂无对应病历证据</p>
+                <button type="button" class="sgd-reset-btn" @click="$emit('reset-focus')">查看全部证据</button>
+              </div>
+            </div>
+          </template>
+
+          <template v-else>
+            <div class="sgd-pane-scroll sgdv-ev-scroll">
+              <div v-if="evidence.knowledgeItems.length" class="sgdv-ev-card-list">
+                <article v-for="kb in evidence.knowledgeItems" :key="kb.id" class="sgdv-ev-card">
+                  <strong class="sgd-kb-title">{{kb.title || kb.source}}</strong>
+                  <div class="sgd-kb-source">{{kb.source}}<template v-if="kb.chapter"> · {{kb.chapter}}</template></div>
+                  <p class="sgd-kb-content">{{kb.content}}</p>
+                </article>
+              </div>
+              <div v-else class="sgd-ev-empty">
+                <p>当前条目暂无直接关联的知识库规范</p>
+                <button v-if="focusKey !== 'all'" type="button" class="sgd-reset-btn" @click="$emit('reset-focus')">显示全部规范</button>
+              </div>
+            </div>
+          </template>
+        </aside>
+      </div>
+    </div>
+  </template>
+</div>

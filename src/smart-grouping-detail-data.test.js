@@ -10,6 +10,7 @@ import {
   filterDetailEvidence,
   getDetailLayoutVariant,
   getDocumentTypeTabs,
+  getEvidenceForClinicalItem,
   getSmartGroupingDetail,
   getSmartGroupingDetailSchemes,
   listAllDetailIds,
@@ -229,8 +230,28 @@ test('getDetailLayoutVariant assigns each patient starting from 沈明辉 to its
   assert.equal(getDetailLayoutVariant('SIM4978068'), 'layout-a');
   assert.equal(getDetailLayoutVariant('SIM9969980'), 'layout-b');
   assert.equal(getDetailLayoutVariant('SIM1325468'), 'layout-c');
+  assert.equal(getDetailLayoutVariant('SIM20260801'), 'layout-d');
+  assert.equal(getDetailLayoutVariant('SIM20260802'), 'layout-e');
+  assert.equal(getDetailLayoutVariant('SIM20260803'), 'layout-f');
   assert.equal(getDetailLayoutVariant('SIM1645499'), 'classic');
   assert.equal(getDetailLayoutVariant('DRG001'), 'classic');
+});
+
+test('linked-evidence alias patients resolve full 3-scheme data and per-item evidence lookup', () => {
+  for (const [id, expectedName] of [
+    ['SIM20260801', '周明哲'],
+    ['SIM20260802', '孙雅琴'],
+    ['SIM20260803', '吴国强'],
+  ]) {
+    const schemes = getSmartGroupingDetailSchemes(id);
+    assert.equal(schemes.length, 3, `${id} has 3 schemes`);
+    assert.equal(schemes[0].detail.name, expectedName);
+    assert.equal(schemes[0].detail.admission, id);
+    const firstDx = schemes[0].detail.diagnoses[0];
+    const matched = getEvidenceForClinicalItem(schemes[0].detail, firstDx.key);
+    assert.ok(matched.medical.length >= 1, `${id} primary diagnosis matches medical evidence`);
+    assert.equal(matched.total, matched.medical.length + matched.knowledge.length);
+  }
 });
 
 test('computeDetailSettlement accurately distinguishes 结余, 超支, and 持平 states', () => {

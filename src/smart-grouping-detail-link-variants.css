@@ -1,0 +1,629 @@
+/* =========================================================================
+   三种证据强联动布局方案（周明哲=方案一 / 孙雅琴=方案二 / 吴国强=方案三）
+   ========================================================================= */
+.sgd-page.is-split.is-layout-d .sgd-topbar,
+.sgd-page.is-split.is-layout-e .sgd-topbar,
+.sgd-page.is-split.is-layout-f .sgd-topbar {
+  padding: 10px 24px;
+}
+
+.sgd-page.is-layout-d .sgd-scheme-bar,
+.sgd-page.is-layout-e .sgd-scheme-bar,
+.sgd-page.is-layout-f .sgd-scheme-bar {
+  padding: 0 24px;
+}
+
+.sgd-page.is-layout-d .sgd-scheme-tabs,
+.sgd-page.is-layout-e .sgd-scheme-tabs,
+.sgd-page.is-layout-f .sgd-scheme-tabs {
+  gap: 28px;
+}
+
+.sgd-page.is-layout-d .sgd-scheme-tab,
+.sgd-page.is-layout-e .sgd-scheme-tab,
+.sgd-page.is-layout-f .sgd-scheme-tab {
+  padding: 7px 0 8px;
+}
+
+.sgd-page.is-layout-d .sgd-scheme-tab:hover,
+.sgd-page.is-layout-e .sgd-scheme-tab:hover,
+.sgd-page.is-layout-f .sgd-scheme-tab:hover {
+  background: transparent;
+}
+
+.sgd-page.is-layout-d .sgd-scheme-tab.is-active::after,
+.sgd-page.is-layout-e .sgd-scheme-tab.is-active::after,
+.sgd-page.is-layout-f .sgd-scheme-tab.is-active::after {
+  left: 0;
+  right: 0;
+}
+
+.sgd-shell.is-layout-d,
+.sgd-shell.is-layout-e,
+.sgd-shell.is-layout-f {
+  padding: 16px 24px 18px;
+}
+
+.sgdl-root {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+/* =========================================================================
+   顶部紧凑总览条（方案一 & 方案二共用）
+   ========================================================================= */
+.sgdl-top-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sgdl-top-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 18px;
+  flex-wrap: wrap;
+}
+
+.sgdl-top-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 190px;
+  max-width: 300px;
+}
+
+.sgdl-top-code-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sgdl-top-code {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1d4ed8;
+  line-height: 1.15;
+}
+
+.sgdl-top-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.35;
+}
+
+.sgdl-top-balance {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+}
+
+.sgdl-top-metrics {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.sgdl-top-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sgdl-top-metric-cost {
+  min-width: 126px;
+}
+
+.sgdl-top-process {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: auto;
+  max-width: 340px;
+}
+
+.sgdl-top-process-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sgdl-top-process-chain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 5px;
+  line-height: 1.35;
+}
+
+.sgdl-top-steps {
+  padding: 12px 18px 14px;
+  border-top: 1px solid #eef2f6;
+  background: #fafbfd;
+}
+
+.sgdl-top-subbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  border-top: 1px solid #eef2f6;
+  background: #fafbfd;
+}
+
+.sgdl-top-factors {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sgdl-relation-trigger {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid #dbe4f0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.sgdl-relation-trigger:hover,
+.sgdl-relation-trigger.is-open {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.sgdl-relation-trigger-label {
+  font-weight: 600;
+}
+
+.sgdl-relation-trigger-pair {
+  font-size: 12.5px;
+  color: #2563eb;
+}
+
+.sgdl-top-relation-drawer {
+  padding: 10px 18px 12px;
+  border-top: 1px solid #eef2f6;
+  background: #f8fbff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sgdl-top-relation-pair {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.sgdl-top-relation-text {
+  margin: 0;
+  font-size: 14px;
+  color: #334155;
+  line-height: 1.6;
+}
+
+/* =========================================================================
+   方案一（周明哲 / layout-d）：统一左右联动卡
+   ========================================================================= */
+.sgdl-unified-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(420px, 44%) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.sgdl-unified-left {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid #e6ebf2;
+  background: #ffffff;
+}
+
+.sgdl-pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #eef2f6;
+  flex-shrink: 0;
+}
+
+.sgdl-seg-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 7px;
+  background: #f1f5f9;
+}
+
+.sgdl-seg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.sgdl-seg-tab:hover:not(.is-active) {
+  color: #1e293b;
+}
+
+.sgdl-seg-tab.is-active {
+  background: #ffffff;
+  color: #1d4ed8;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.sgdl-seg-count {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.sgdl-seg-tab.is-active .sgdl-seg-count {
+  color: #2563eb;
+}
+
+.sgdl-clear-link {
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.sgdl-clear-link:hover {
+  background: #eff6ff;
+}
+
+.sgdl-pane-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 14px 16px;
+}
+
+.sgdl-linked-row,
+.sgdl-linked-row.is-primary-row {
+  position: relative;
+  margin: 0;
+  border-left: 3px solid transparent;
+  padding-left: 10px !important;
+}
+
+.sgdl-linked-row.is-active,
+.sgdl-linked-row.is-primary-row.is-active {
+  border-left-color: #2563eb;
+  background: #eff6ff !important;
+  box-shadow: none;
+}
+
+.sgdl-row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sgdl-ev-count {
+  font-size: 12.5px;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.sgdl-ev-count.is-active {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.sgdl-link-arrow {
+  font-size: 14px;
+  color: #cbd5e1;
+  transition: color 0.14s ease, transform 0.14s ease;
+}
+
+.sgdl-linked-row:hover .sgdl-link-arrow {
+  color: #64748b;
+  transform: translateX(2px);
+}
+
+.sgdl-link-arrow.is-active {
+  color: #2563eb;
+  font-weight: 700;
+  transform: translateX(2px);
+}
+
+.sgdl-unified-right {
+  background: #fafbfd;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.15s ease;
+}
+
+.sgdl-unified-right.is-linked {
+  box-shadow: inset 2px 0 0 #2563eb;
+}
+
+.sgdl-ev-head {
+  background: #ffffff;
+}
+
+.sgdl-focus-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #eff6ff;
+  border-bottom: 1px solid #dbeafe;
+  font-size: 13.5px;
+  color: #1e3a8a;
+  flex-shrink: 0;
+}
+
+.sgdl-focus-banner-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sgdl-focus-banner-clear {
+  flex: 0 0 auto;
+  border: 0;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid #bfdbfe;
+  cursor: pointer;
+}
+
+.sgdl-focus-banner-clear:hover {
+  background: #dbeafe;
+}
+
+/* =========================================================================
+   方案二（孙雅琴 / layout-e）：统一三栏一体化大卡（诊断 | 手术 | 证据）
+   ========================================================================= */
+.sgdl-tri-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(360px, 1.15fr);
+  overflow: hidden;
+}
+
+.sgdl-tri-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid #e6ebf2;
+  background: #ffffff;
+}
+
+.sgdl-tri-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eef2f6;
+  flex-shrink: 0;
+}
+
+.sgdl-tri-col-head h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sgdl-tri-ev {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #fafbfd;
+  transition: box-shadow 0.15s ease;
+}
+
+.sgdl-tri-ev.is-linked {
+  box-shadow: inset 2px 0 0 #2563eb;
+}
+
+/* =========================================================================
+   方案三（吴国强 / layout-f）：行内就地展开关联证据
+   ========================================================================= */
+.sgdl-inline-wrap {
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+}
+
+.sgdl-inline-wrap .sgdl-inline-row.is-primary-row {
+  margin: 0;
+}
+
+.sgdl-inline-wrap.is-expanded {
+  background: #f8fbff;
+  border: 1px solid #bfdbfe;
+  overflow: hidden;
+}
+
+.sgdl-inline-wrap.is-expanded .sgdl-inline-row,
+.sgdl-inline-wrap.is-expanded .sgdl-inline-row.is-primary-row {
+  background: #eff6ff;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sgdl-inline-caret {
+  color: #94a3b8;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.sgdl-inline-caret.is-open {
+  transform: rotate(180deg);
+  color: #2563eb;
+}
+
+.sgdl-inline-ev {
+  padding: 10px 12px 12px 14px;
+  border-top: 1px solid #dbeafe;
+  background: #ffffff;
+  border-left: 3px solid #2563eb;
+}
+
+.sgdl-inline-ev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sgdl-inline-ev-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+.sgdl-inline-ev-close {
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.sgdl-inline-ev-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.sgdl-inline-ev-empty {
+  font-size: 13px;
+  color: #64748b;
+  padding: 4px 0;
+}
+
+.sgdl-inline-ev-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sgdl-inline-ev-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #eef2f6;
+}
+
+.sgdl-inline-ev-item.is-kb {
+  background: #fafbff;
+  border-color: #e2e8f0;
+}
+
+.sgdl-inline-ev-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.sgdl-inline-kb-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.sgdl-inline-ev-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sgdl-inline-ev-time {
+  margin-left: auto;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.sgdl-inline-ev-text {
+  margin: 0;
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.55;
+}
+
+/* 响应式回退 */
+@media (max-width: 1260px) {
+  .sgdl-root {
+    overflow: visible;
+  }
+
+  .sgdl-unified-card,
+  .sgdl-tri-card {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .sgdl-unified-left,
+  .sgdl-tri-col {
+    border-right: 0;
+    border-bottom: 1px solid #e6ebf2;
+  }
+}
