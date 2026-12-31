@@ -811,9 +811,16 @@
   white-space: nowrap;
 }
 
-.sgdv-b3-slash {
-  color: #94a3b8;
-  font-weight: 400;
+.sgdv-b3-kv-val.is-modified {
+  color: #2563eb;
+}
+
+.sgdv-b3-kv-val.is-ratio-high {
+  color: #b91c1c;
+}
+
+.sgdv-b3-kv-val.is-ratio-low {
+  color: #b45309;
 }
 
 .sgdv-b3-process-chain {

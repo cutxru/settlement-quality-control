@@ -593,13 +593,17 @@
                 </div>
                 <p v-if="feeEditing && feeError" class="sgd-inline-cost-error" role="alert">{{feeError}}</p>
               </div>
-              <div class="sgdv-b3-kv-row">
-                <span class="sgdv-b3-kv-label">{{detail.result.weightLabel}} / 倍率</span>
-                <strong class="sgdv-b3-kv-val sgd-mono">
-                  <span>{{detail.result.weightValue}}</span>
-                  <span class="sgdv-b3-slash"> / </span>
-                  <span :class="'is-ratio-' + settlement.ratioTone" :title="settlement.ratioLabel">{{settlement.ratio.toFixed(2)}}</span>
-                </strong>
+              <div v-if="detail.result.payMode === 'DIP'" class="sgdv-b3-kv-row">
+                <span class="sgdv-b3-kv-label">倍率</span>
+                <strong
+                  class="sgdv-b3-kv-val sgd-mono"
+                  :class="'is-ratio-' + settlement.ratioTone"
+                  :title="settlement.ratioLabel"
+                >{{settlement.ratio.toFixed(2)}}</strong>
+              </div>
+              <div v-else class="sgdv-b3-kv-row">
+                <span class="sgdv-b3-kv-label">权重</span>
+                <strong class="sgdv-b3-kv-val sgd-mono">{{detail.result.weightValue}}</strong>
               </div>
             </div>
           </section>

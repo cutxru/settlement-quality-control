@@ -38,8 +38,8 @@
 .rule-edit-modal .rule-identity{grid-template-columns:1fr 1fr;gap:18px}.patient-qc-table{min-width:1250px}.patient-qc-table th:nth-child(3){min-width:70px}.patient-qc-table th:nth-child(4){min-width:50px}.patient-qc-table th:nth-child(5){min-width:60px}.patient-qc-table th:nth-child(6){min-width:90px}.patient-qc-table th:nth-child(8){min-width:165px}
 .rule-basis-fields{margin-top:14px}
 
-.settlement-sections-body{padding:0 20px 22px}.settlement-info-section{padding:20px 0;border-bottom:1px solid #edf1f6}.settlement-info-section:last-child{border-bottom:0}.settlement-info-section h3{font-size:16px;font-weight:500;color:#3c5573;margin:0 0 16px;padding-left:10px;border-left:3px solid #409eff}.settlement-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}.settlement-info-field{padding:10px 12px;border-radius:3px;min-width:0;background:#f8fafc;border:1px solid transparent;scroll-margin-top:20px}.settlement-info-field label{display:flex;align-items:center;gap:6px;font-size:14px;color:#91a0b4;margin-bottom:6px}.settlement-info-field input{display:block;width:100%;min-width:0;border:0;background:transparent;padding:0;height:25px;color:#4d637f;font-size:15px;outline:none}.settlement-info-field:focus-within{border-color:#a6cfff;background:#fff}.settlement-info-field.highlight{border-color:#e6a23c;background:#fff8eb}.settlement-info-field.has-issue label{color:#d3954f}.settlement-cost-table{min-width:610px;font-size:15px}.settlement-cost-table th,.settlement-cost-table td{padding:9px 8px}.settlement-cost-table input{width:100%;min-width:0;height:25px;border:0;background:transparent;text-align:right;font-size:15px;padding:0;color:#526b8d}.settlement-cost-table td.highlight{background:#fff8eb;outline:1px solid #e6a23c}.detail-grid>.settlement-sections{min-width:0}@media(max-width:1300px){.settlement-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.settlement-info-section h3 small{margin-left:12px;color:#91a0b4;font-size:13px;font-weight:400}.settlement-record-table{min-width:760px;width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}.diagnosis-record-table{min-width:900px}.operation-record-table{min-width:1260px}.icu-record-table{min-width:680px}.settlement-record-table th,.settlement-record-table td{border:1px solid #e5ebf2;padding:8px 10px;text-align:left;vertical-align:middle;height:42px;overflow-wrap:anywhere}.settlement-record-table thead th{background:#f3f6fa;color:#61758f;font-weight:500}.settlement-record-table tbody th{background:#f8fafc;color:#61758f;font-weight:500;width:130px}.settlement-record-table td.highlight{background:#fff8eb;outline:1px solid #e6a23c}.settlement-record-table td.has-issue{background:#fff8eb}.settlement-record-table input{width:100%;min-width:0;border:0;background:transparent;outline:none;color:#4d637f;font-size:14px}.settlement-record-table input:focus{background:#fff}.settlement-record-footer{margin-top:12px}.issue-count-link{font-weight:600;min-width:30px}.issue-count-link:focus-visible{outline:2px solid #409eff;outline-offset:2px}
+.detail-grid>.settlement-sections{min-width:0}
+.issue-count-link{font-weight:600;min-width:30px}.issue-count-link:focus-visible{outline:2px solid #409eff;outline-offset:2px}
 .patient-run-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.patient-run-toolbar .toolbar-note{margin-left:12px}.patient-run-toolbar select{min-width:112px;height:32px;border:1px solid #d8dfe9;border-radius:3px;background:#fff;color:#526174;padding:0 8px}.patient-select-col{width:44px!important;min-width:44px!important;text-align:center!important}.patient-select-col input{width:16px;height:16px;vertical-align:middle;cursor:pointer}
 .patient-qc-table{min-width:1180px}.patient-qc-table th:nth-child(1){min-width:110px}.patient-qc-table th:nth-child(2){min-width:125px}.patient-qc-table th:nth-child(3){min-width:70px}.patient-qc-table th:nth-child(4){min-width:50px}.patient-qc-table th:nth-child(5){min-width:60px}.patient-qc-table th:nth-child(6){min-width:90px}.patient-qc-table th:nth-child(8){min-width:165px}
 
@@ -77,3 +77,56 @@ body:has(.detail-grid>.issue-panel){background:#fff}
 .detail-grid:has(>.issue-panel)>.settlement-sheet{position:sticky;top:14px;height:calc(100vh - 28px);height:calc(100dvh - 28px);display:flex;flex-direction:column;min-height:0}
 .detail-grid:has(>.issue-panel)>.settlement-sheet>.section-title{flex-shrink:0}
 .detail-grid:has(>.issue-panel)>.settlement-sheet>.settlement-sections-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+
+/* Reference document style for the left settlement sheet in 清单质控详情页 */
+.settlement-sections{background:#fff;border:1px solid #e8ecf1;border-radius:4px;box-shadow:0 1px 4px rgba(15,23,42,.04);overflow:hidden}
+.settlement-sections>.section-title{display:flex;align-items:center;justify-content:center;padding:18px 28px 16px;font-size:18px;font-weight:600;color:#262626;letter-spacing:.5px;background:#fff;border-bottom:1px solid #f0f2f5;box-shadow:0 4px 12px rgba(15,23,42,.05);position:relative;z-index:2}
+.settlement-sections-body{padding:4px 32px 28px}
+.settlement-info-section{padding:22px 0 24px;border-bottom:1px solid #ebedf0}
+.settlement-info-section:last-child{border-bottom:0}
+.settlement-info-section h3{position:relative;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#262626;margin:0 0 18px;padding-left:12px;border-left:0;line-height:1.4}
+.settlement-info-section h3::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:4px;height:15px;background:#cbd2dc;border-radius:1px}
+.settlement-info-section h3 small{margin-left:8px;color:#8c95a3;font-size:13px;font-weight:400}
+.settlement-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 20px;align-items:center}
+.settlement-info-field{display:flex;align-items:center;gap:8px;padding:3px 6px;margin:0 -6px;border-radius:3px;min-width:0;background:transparent;border:1px solid transparent;scroll-margin-top:24px;transition:background-color .15s ease,border-color .15s ease}
+.settlement-info-field.is-wide{grid-column:span 2}
+.settlement-info-field label{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;min-width:56px;font-size:13.5px;font-weight:400;color:#8c95a3;margin:0;line-height:1.5;white-space:nowrap}
+.settlement-info-field input{flex:1 1 0;width:100%;min-width:0;border:0;background:transparent;padding:0;height:28px;color:#262626;font-size:14px;font-weight:400;outline:none;text-overflow:ellipsis}
+.settlement-info-field input::placeholder{color:#c0c6cf}
+.settlement-info-field:hover{background:#f8fafc}
+.settlement-info-field:focus-within{border-color:#91caff;background:#fafcff}
+.settlement-info-field.has-issue{background:#fffaf0}
+.settlement-info-field.has-issue label{color:#c8741e}
+.settlement-info-field.highlight{border-color:#e6a23c;background:#fff4dd}
+.settlement-info-grid+.table-wrap{margin-top:16px}
+.settlement-record-footer{margin-top:14px}
+.settlement-sections .table-wrap{overflow-x:auto}
+.settlement-record-table,.settlement-cost-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;background:#fff}
+.settlement-record-table{min-width:760px}
+.diagnosis-record-table{min-width:860px}
+.diagnosis-record-table thead th:nth-child(1){width:104px}
+.diagnosis-record-table thead th:nth-child(2){width:26%}
+.diagnosis-record-table thead th:nth-child(3){width:12%}
+.diagnosis-record-table thead th:nth-child(4){width:9%}
+.diagnosis-record-table thead th:nth-child(5){width:20%}
+.diagnosis-record-table thead th:nth-child(6){width:12%}
+.diagnosis-record-table thead th:nth-child(7){width:9%}
+.operation-record-table{min-width:1220px}
+.icu-record-table{min-width:660px}
+.settlement-cost-table{min-width:610px}
+.settlement-record-table th,.settlement-record-table td,.settlement-cost-table th,.settlement-cost-table td{border:1px solid #e6e8ec;padding:9px 12px;text-align:left;vertical-align:middle;height:42px;overflow-wrap:anywhere;scroll-margin-top:24px}
+.settlement-record-table thead th,.settlement-cost-table thead th{background:#f5f7fa;color:#262626;font-weight:600;font-size:13.5px;line-height:1.45}
+.settlement-record-table tbody th{background:#fafbfc;color:#596373;font-weight:500;width:128px}
+.diagnosis-record-table tbody th{width:104px}
+.settlement-record-table tbody td,.settlement-cost-table tbody td{background:#fff;color:#262626}
+.settlement-record-table input,.settlement-cost-table input{width:100%;min-width:0;height:24px;border:0;background:transparent;outline:none;color:#262626;font-size:13.5px;padding:0}
+.settlement-record-table input::placeholder,.settlement-cost-table input::placeholder{color:#c0c6cf}
+.settlement-record-table td:focus-within,.settlement-cost-table td:focus-within{background:#f8fbff;box-shadow:inset 0 0 0 1px #91caff}
+.settlement-record-table td.has-issue,.settlement-cost-table td.has-issue{background:#fffaf0}
+.settlement-record-table td.highlight,.settlement-cost-table td.highlight{background:#fff4dd!important;box-shadow:inset 0 0 0 1.5px #e6a23c}
+.settlement-cost-table thead th:not(:first-child){text-align:right}
+.settlement-cost-table tbody td:first-child{color:#596373;font-weight:500;width:160px}
+.settlement-cost-table input{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:1320px){.settlement-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.settlement-sections-body{padding:4px 24px 24px}}
+@media(max-width:960px){.settlement-info-grid{grid-template-columns:1fr}.settlement-info-field.is-wide{grid-column:span 1}}
+
